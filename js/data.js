@@ -7,7 +7,7 @@
     u: "var(--u)",
     l: "var(--l)",
     o: "var(--o)",
-    n: "var(--n)"
+    n: "var(--n-dot)"
   };
 
   const NAT = [
@@ -30,7 +30,16 @@
     ["c", "Men"]
   ];
 
-  const K = (c, t) => `<b class="k" style="background:var(--${c})">${t}</b>`;
+  const K = (c, t) => `<b class="k" style="background:color-mix(in srgb,var(--${c}) 30%,#ffffff)">${t}</b>`;
+
+  const MINI_PERSON_SHAPES =
+    '<circle cx="12" cy="6" r="5.5"/><rect x="4" y="13" width="16" height="15" rx="6"/>' +
+    '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+    '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+    '<rect x="6.5" y="24" width="4.5" height="15" rx="2"/><rect x="13" y="24" width="4.5" height="15" rx="2"/>';
+
+  const P = (n, col) =>
+    `<span class="pnum">${n}<svg class="inline-person inline-person-sm" viewBox="0 0 24 40" aria-hidden="true" style="fill:var(--${col})">${MINI_PERSON_SHAPES}</svg></span>`;
 
   // Simplified KOSTAT (2018) provincial boundaries for South Korea (viewBox -60 0 440 379)
   const MP = {
@@ -86,25 +95,25 @@
     "Busan": [300, 250, "start"]
   };
 
-  // Province stats: [2025 total, 2026 total, 2026 women, 2026 language course]
+  // Province stats: [2016 total, 2026 total, 2026 women, 2026 language course]
   const PR = {
-    "Seoul": [82911, 96078, 66100, 19872],
-    "Busan": [18630, 24328, 12410, 5293],
-    "Daegu": [7457, 8929, 5111, 3069],
-    "Incheon": [5440, 5875, 3422, 1030],
-    "Gwangju": [6640, 7984, 3940, 1752],
-    "Daejeon": [13478, 14371, 7619, 3282],
-    "Ulsan": [1333, 1555, 683, 378],
-    "Sejong": [1169, 1356, 634, 65],
-    "Gyeonggi": [49040, 59669, 31103, 13269],
-    "Gangwon": [7565, 8650, 3905, 878],
-    "Chungbuk": [10537, 14454, 5715, 1462],
-    "Chungnam": [13871, 16477, 7943, 4747],
-    "Jeonbuk": [8650, 12272, 5761, 1829],
-    "Jeonnam": [5126, 6178, 2599, 1076],
-    "Gyeongbuk": [16109, 22456, 10095, 3353],
-    "Gyeongnam": [4162, 5427, 2605, 1649],
-    "Jeju": [1316, 1405, 707, 266]
+    "Seoul": [49500, 96078, 66100, 19872],
+    "Busan": [7166, 24328, 12410, 5293],
+    "Daegu": [3329, 8929, 5111, 3069],
+    "Incheon": [2159, 5875, 3422, 1030],
+    "Gwangju": [3471, 7984, 3940, 1752],
+    "Daejeon": [5991, 14371, 7619, 3282],
+    "Ulsan": [1096, 1555, 683, 378],
+    "Sejong": [722, 1356, 634, 65],
+    "Gyeonggi": [8660, 59669, 31103, 13269],
+    "Gangwon": [2185, 8650, 3905, 878],
+    "Chungbuk": [2966, 14454, 5715, 1462],
+    "Chungnam": [5081, 16477, 7943, 4747],
+    "Jeonbuk": [3057, 12272, 5761, 1829],
+    "Jeonnam": [1364, 6178, 2599, 1076],
+    "Gyeongbuk": [4737, 22456, 10095, 3353],
+    "Gyeongnam": [1429, 5427, 2605, 1649],
+    "Jeju": [1349, 1405, 707, 266]
   };
 
   // Historical total international students (1999-2026)
@@ -114,8 +123,18 @@
     160165, 153695, 152281, 166892, 181842, 208962, 253434, 307464
   ];
 
-  // Nationality breakdown by year: [China, Vietnam, Uzbekistan, Mongolia, Others]
+  // Nationality breakdown by year (KEDI April 1 annual statistics, 2010-2026):
+  // [China, Vietnam, Uzbekistan, Mongolia, Others]
+  // Note: 2010-2014 include ethnic-Korean diaspora rows (재XX동포) with their home country to match KEDI's post-2014 methodology.
   const NY = {
+    2010: [59490, 1919, 427, 3335, 18671],
+    2011: [60935, 2332, 521, 3700, 22049],
+    2012: [57399, 2458, 546, 3799, 22676],
+    2013: [52313, 3013, 628, 3904, 26065],
+    2014: [50336, 3181, 754, 3126, 27494],
+    2015: [54214, 4451, 1066, 3138, 28463],
+    2016: [60136, 7459, 1588, 4456, 30623],
+    2017: [68184, 14614, 2716, 5384, 32960],
     2018: [68537, 27061, 5496, 6768, 34343],
     2019: [71067, 37426, 7492, 7381, 36799],
     2020: [67030, 38337, 9104, 6842, 32382],
@@ -124,63 +143,73 @@
     2023: [68065, 43361, 10409, 10375, 49632],
     2024: [72020, 56003, 12025, 12317, 56597],
     2025: [76541, 75144, 15786, 15270, 70693],
-    2026: [78890, 96834, 20876, 0, 110864]
+    2026: [78890, 96834, 20876, 17189, 93675]
   };
 
-  // Country drill-down for "Others" (April 2025, total = 85,963)
+  // Country drill-down for "Others" (April 2026, excluding China, Vietnam & Uzbekistan; total = 110,864 across 188 countries)
   const DR = [
-    ["Mongolia", 15270],
-    ["Nepal", 12784],
-    ["Myanmar", 8114],
-    ["Japan", 5395],
-    ["United States", 3331],
-    ["Bangladesh", 3218],
-    ["Russia", 3125],
-    ["Indonesia", 2446],
-    ["France", 2435],
-    ["Taiwan", 2060],
-    ["Kyrgyzstan", 2002],
-    ["Pakistan", 1801],
-    ["174 more countries", 23982]
+    ["Nepal", 20118],
+    ["Mongolia", 17189],
+    ["Myanmar", 11372],
+    ["Bangladesh", 6564],
+    ["Japan", 5560],
+    ["Russia", 3654],
+    ["United States", 3537],
+    ["Indonesia", 2897],
+    ["Kyrgyzstan", 2860],
+    ["France", 2853],
+    ["Kazakhstan", 2630],
+    ["Pakistan", 2439],
+    ["176 more countries", 29191]
   ];
 
   // Section 1: Historical timeline & nationality race steps
-  const LINE_NOTE = "2026* from press reports of the Ministry release · Others = everyone except China, Vietnam and Uzbekistan";
+  const LINE_NOTE = "Source: KEDI annual statistics (2010–2026) · Others = everyone except China, Vietnam and Uzbekistan";
 
   const TS = [
     {
       h: "1999–2007: the first wave",
-      t: "In 1999 Korea hosted 3,418 international students. By 2007 there were 49,270, and by 2010 the count had reached 83,842.",
+      t: `In 1999 Korea hosted ${P("3,418", "c")} international students. By 2007 there were ${P("49,270", "l")}, and by 2010 the count had reached ${P("83,842", "u")}.`,
+      from: 1999,
       lim: 2007,
+      col: "c",
       mode: "t"
     },
     {
       h: "2008–2014: growth stalls",
-      t: "The total peaked at 89,537 in 2011 and then slipped to 84,891 by 2014.",
+      t: `The total peaked at ${P("89,537", "o")} in 2011 and then slipped to ${P("84,891", "v")} by 2014.`,
+      from: 2008,
       lim: 2014,
+      col: "l",
       mode: "t"
     },
     {
       h: "2015–2019: the rebound",
-      t: "From 91,332 in 2015 to 160,165 in 2019, the number of students grew by three quarters in just four years.",
+      t: `From ${P("91,332", "u")} in 2015 to ${P("160,165", "c")} in 2019, the number of students grew by three quarters in just four years.`,
+      from: 2015,
       lim: 2019,
+      col: "u",
       mode: "t"
     },
     {
       h: "2020–21: the pandemic pause",
-      t: "The pandemic years saw the total dip to 153,695 in 2020 and 152,281 in 2021.",
+      t: `The pandemic years saw the total dip to ${P("153,695", "o")} in 2020 and ${P("152,281", "l")} in 2021.`,
+      from: 2020,
       lim: 2021,
+      col: "o",
       mode: "t"
     },
     {
       h: "2022–2026: the surge",
-      t: "208,962 in 2024, 253,434 in 2025 and 307,464 in 2026. The total is now almost double the pre-pandemic level of 2019.",
+      t: `${P("208,962", "c")} in 2024, ${P("253,434", "u")} in 2025 and ${P("307,464", "v")} in 2026. The total is now almost double the pre-pandemic level of 2019.`,
+      from: 2022,
       lim: 2026,
+      col: "v",
       mode: "t"
     },
     {
       h: "Now, where did they come from?",
-      t: "Nationality figures in our files start in 2018, so the chart zooms in on 2018–2026. Keep scrolling and the race begins: every line grows year by year.",
+      t: "To compare countries from a shared 2010 baseline, the chart zooms in on 2010–2026. Keep scrolling and the race begins: every line grows year by year.",
       lim: 2026,
       mode: "l",
       yr: 0,
@@ -188,47 +217,56 @@
       note: LINE_NOTE
     },
     {
-      h: "2018–2020: China leads",
-      t: "China starts far ahead with 68,537 students in 2018, about 2.5 times Vietnam’s 27,061.",
+      h: "2010–2014: China dominates, then dips",
+      t: `In 2010 China starts far ahead with ${P("59,490", "c")} students — 71% of the total — before easing to ${P("50,336", "c")} in 2014, while Vietnam sits at ${P("3,181", "v")} and other countries climb to ${P("30,620", "o")}.`,
       lim: 2026,
       mode: "l",
-      yr: 2,
-      hl: ["c"],
+      yr: 4,
+      hl: ["c", "o"],
       note: LINE_NOTE
     },
     {
-      h: "2021–2023: Vietnam climbs",
-      t: "Vietnam grows from 35,843 in 2021 to 43,361 in 2023, while Uzbekistan edges up to 10,409.",
+      h: "2015–2019: Vietnam takes off",
+      t: `China rebounds to ${P("71,067", "c")} by 2019, while Vietnam surges more than eightfold from ${P("4,451", "v")} in 2015 to ${P("37,426", "v")} in 2019 and Uzbekistan reaches ${P("7,492", "u")}.`,
       lim: 2026,
       mode: "l",
-      yr: 5,
+      yr: 9,
+      hl: ["v", "u"],
+      note: LINE_NOTE
+    },
+    {
+      h: "2020–2023: pandemic pause, then climb",
+      t: `China stays flat near ${P("68,065", "c")} in 2023 while Vietnam climbs to ${P("43,361", "v")} and Uzbekistan passes ${P("10,409", "u")}.`,
+      lim: 2026,
+      mode: "l",
+      yr: 13,
       hl: ["v", "u"],
       note: LINE_NOTE
     },
     {
       h: "2024–2025: the gap closes",
-      t: "Vietnam leaps from 43,361 in 2023 to 75,144 in 2025, almost level with China’s 76,541.",
+      t: `Vietnam leaps from ${P("43,361", "o")} in 2023 to ${P("75,144", "v")} in 2025, almost level with China’s ${P("76,541", "c")}.`,
       lim: 2026,
       mode: "l",
-      yr: 7,
+      yr: 15,
       hl: ["c", "v"],
       note: LINE_NOTE
     },
     {
       h: "2026: Vietnam takes the lead",
-      t: "Vietnam reaches 96,834 students and overtakes China’s 78,890 to become the largest sender.",
+      t: `Vietnam reaches ${P("96,834", "v")} students and overtakes China’s ${P("78,890", "c")} to become the largest sender.`,
       lim: 2026,
       mode: "l",
-      yr: 8,
+      yr: 16,
       hl: ["v", "c"],
       note: LINE_NOTE
     },
     {
       h: "Everyone else is rising too",
-      t: "Uzbekistan grew from 5,496 to 20,876, and all other countries combined, including Mongolia, Japan and the US, from 41,111 to 110,864. Click “Others” to see which countries it holds.",
+      t: `Since 2010, Uzbekistan grew from ${P("427", "u")} to ${P("20,876", "c")}, and all other countries combined — led in 2026 by Nepal (${P("20,118", "l")}), Mongolia (${P("17,189", "o")}) and Myanmar (${P("11,372", "v")}) — rose from ${P("22,006", "u")} to ${P("110,864", "o")}. Click “Others” to see the full 2026 breakdown.`,
       lim: 2026,
       mode: "l",
-      yr: 8,
+      yr: 16,
       hl: ["u", "o"],
       note: LINE_NOTE
     }
@@ -238,53 +276,61 @@
   const S = [
     {
       h: "More than nine in ten come from Asia",
-      t: `In 2025, ${K("u", "92")} of every 100 students came from ${K("u", "Asia")}. ${K("c", "Europe")} sent about 5, and ${K("o", "Africa, the Americas and Oceania")} together sent fewer than 4.`,
+      t: `In 2026, ${K("u", "92")} of every 100 students came from ${K("u", "Asia")} (283,138). ${K("v", "Europe")} sent about 5 (14,065), and ${K("l", "Africa, the Americas and Oceania")} together fewer than 4 (10,261).`,
       ppl: 1,
-      a: [["u", 92], ["c", 5], ["o", 3]],
-      lg: [["u", "Asia"], ["c", "Europe"], ["o", "Rest of the world"]]
+      a: [["u", 92], ["v", 5], ["l", 3]],
+      lg: [["u", "Asia"], ["v", "Europe"], ["l", "Rest of the world"]]
     },
     {
-      h: "2018: one country dominated",
-      t: `Nearly half of all students, ${K("c", "48")} in 100, were Chinese (68,537). Vietnam was second with 27,061, or 19 in 100.`,
-      a: [["c", 48], ["v", 19], ["u", 4], ["l", 5], ["o", 24]],
+      h: "2010: one country dominated",
+      t: `More than seven in ten students, ${K("c", "71")} in 100, were Chinese (59,490 of 83,842). Vietnam accounted for just 2 in 100 (1,919) — fewer than Mongolia’s 4 in 100 (3,335).`,
+      a: [["c", 71], ["v", 2], ["u", 1], ["l", 4], ["o", 22]],
       lg: NAT
     },
     {
       h: "2025: Vietnam nearly catches China",
-      t: `Vietnam almost tripled to 75,144 students while China grew only 12% to 76,541. Each country now accounts for about ${K("v", "30")} in 100.`,
+      t: `Since 2010, Vietnam multiplied 39-fold to 75,144 students while China grew 29% to 76,541. Each country now accounts for about ${K("v", "30")} in 100.`,
       a: [["c", 30], ["v", 30], ["u", 6], ["l", 6], ["o", 28]],
       lg: NAT
     },
     {
       h: "2026: Vietnam takes the lead",
-      t: "Press reports of the 2026 release put Vietnam first with 96,834 students (31.5%), ahead of China at 78,890 (25.7%) and Uzbekistan at 20,876 (6.8%). Tap a legend item to highlight a group.",
-      a: [["v", 32], ["c", 26], ["u", 7], ["o", 35]],
-      lg: [["v", "Vietnam"], ["c", "China"], ["u", "Uzbekistan"], ["o", "Others"]]
+      t: "Official April 2026 figures put Vietnam first with 96,834 students (31.5%), ahead of China at 78,890 (25.7%), Uzbekistan at 20,876 (6.8%) and Nepal at 20,118 (6.5%), overtaking Mongolia (17,189).",
+      a: [["v", 31], ["c", 26], ["u", 7], ["l", 7], ["o", 29]],
+      lg: [["v", "Vietnam"], ["c", "China"], ["u", "Uzbekistan"], ["l", "Nepal"], ["o", "Others"]]
     },
     {
       h: "China",
-      t: `Same headline numbers, very different journeys. Of every 100 Chinese students in 2025, ${K("o", "39")} were in graduate school and just 7 in language courses.`,
+      t: `Same headline numbers, very different journeys. Of every 100 Chinese students in 2026, ${K("o", "37")} were in graduate school (28,896) and fewer than 6 in language courses (4,339).`,
       flag: "cn",
-      a: [["l", 7], ["c", 50], ["o", 39], ["n", 4]],
+      a: [["l", 5], ["c", 53], ["o", 37], ["n", 5]],
       lg: PRG
     },
     {
       h: "Vietnam",
-      t: `Among Vietnamese students, ${K("l", "45")} in 100 were in language courses and only 11 in graduate school. Many use Korean courses as a stepping stone.`,
+      t: `Among Vietnamese students in 2026, ${K("l", "39")} in 100 were in language courses (37,424) and 12 in graduate school (11,839), while nearly half (${K("c", "48")} in 100) were undergraduates.`,
       flag: "vn",
-      a: [["l", 45], ["c", 43], ["o", 11], ["n", 1]],
+      a: [["l", 39], ["c", 48], ["o", 12], ["n", 1]],
       lg: PRG
     },
     {
       h: "Nepal",
-      t: `${K("c", "87")} of every 100 Nepalese students were in undergraduate programs and only 1 in a language course.`,
+      t: `In 2026, ${K("c", "87")} of every 100 Nepalese students (17,383 of 20,118) were in undergraduate programs and only 3 in language courses.`,
       flag: "np",
-      a: [["l", 1], ["c", 87], ["o", 12]],
+      a: [["l", 3], ["c", 87], ["o", 10]],
       lg: PRG.slice(0, 3)
     },
     {
+      h: "From 191 countries to Korea",
+      t: "International students arrive in Korea from 191 countries and territories across every continent. Drag the Earth to rotate the globe, and click any country to see how many students come from there.",
+      globe: true,
+      lg: []
+    },
+    {
       h: "Seven in ten are in degree programs",
-      t: `In 2026, ${K("c", "73")} of every 100 are pursuing a degree (223,191 students). Language courses account for 63,270 and other training for 21,003.`,
+      t: `Across all 191 countries in 2026, ${K("c", "73")} of every 100 international students are pursuing a degree (223,191 of 307,464). Language courses account for 63,270 and other training for 21,003.`,
+      title: "What do they study?",
+      cap: "All international students (307,464 across 191 countries)",
       a: [["c", 51], ["o", 17], ["u", 5], ["l", 20], ["n", 7]],
       lg: [
         ["c", "Bachelor’s"],
@@ -301,50 +347,53 @@
         max: 140,
         base: 100,
         baseLabel: "April 2025",
-        cap: "Enrollment relative to April 2025 (2025 = 100) → April 2026",
+        title: "Enrollment overview in one year",
+        cap: "April 2025 to April 2026",
         rows: [
-          ["Other training", 136, "o", "+36%", "D-2-6 / D-2-8 / D-4 visas · Non-degree students outside language courses: exchange, visiting and short-term programs"],
-          ["Bachelor’s", 130, "c", "+30%", "D-2-2 visa (D-2-1 associate) · Undergraduate degree programs"],
-          ["Master’s", 124, "u", "+24%", "D-2-3 visa · Master’s degree programs"],
-          ["Language", 108, "l", "+8%", "D-4-1 visa · Korean language courses"],
-          ["Doctorate", 92, "v", "−8%", "D-2-4 visa · Doctoral (Ph.D.) programs"]
+          ["Other training", 136, "o", "+36%", "D-2-6 / D-2-8 / D-4 visas · 15,480 → 21,003 students · Exchange, visiting & short-term programs"],
+          ["Bachelor’s", 130, "c", "+30%", "D-2-2 / D-2-1 visas · 120,150 → 155,778 students · Undergraduate & junior college degrees"],
+          ["Master’s", 124, "u", "+24%", "D-2-3 visa · 41,278 → 51,106 students · Master’s degree programs"],
+          ["Language", 108, "l", "+8%", "D-4-1 visa · 58,764 → 63,270 students · Korean language courses"],
+          ["Doctorate", 92, "v", "−8%", "D-2-4 visa · 17,762 → 16,307 students · Doctoral (Ph.D.) programs"]
         ]
       },
       lg: []
     },
     {
       h: "Nine in ten pay their own way",
-      t: `${K("u", "93")} of every 100 students in 2025 were self-funded. Only about 5 in 100 held a government, university or home-country scholarship.`,
-      a: [["u", 93], ["l", 7]],
+      t: `${K("u", "94")} of every 100 students in 2026 (289,988) were self-funded. Only about 4 in 100 (12,688) held a government, university or home-country scholarship.`,
+      a: [["u", 94], ["l", 6]],
       lg: [["u", "Self-funded"], ["l", "Scholarship or other"]]
     },
     {
       h: "A majority are women",
-      t: `${K("v", "55")} of every 100 students are women (170,352 vs 137,112 men). The share peaked near 60% between 2016 and 2022 and has eased since.`,
+      t: `${K("v", "55")} of every 100 students are women (170,352 vs 137,112 men) — virtually the same share as in 2010 (55%), after peaking just above 60% in 2022–2023.`,
       a: [["v", 55], ["c", 45]],
       lg: GEN
     },
     {
       h: "In Seoul, nearly 7 in 10 are women",
       t: `Seoul hosts 96,078 international students, and ${K("v", "69")} of every 100 are women (66,100).`,
+      illust: "seoul",
       a: [["v", 69], ["c", 31]],
       lg: GEN
     },
     {
       h: "In Chungbuk, the balance flips",
-      t: `In North Chungcheong province only ${K("v", "40")} in 100 are women (5,715 of 14,454). Gyeongbuk is similar at 45%.`,
+      t: `In North Chungcheong province, ${K("c", "60")} of every 100 students are men (8,739 of 14,454). Gyeongbuk is similar at 55%.`,
+      illust: "chungbuk",
       a: [["v", 40], ["c", 60]],
       lg: GEN
     },
     {
-      h: "A gender map of Korea",
-      t: "Women outnumber men in Seoul (69%), Incheon (58%) and Daegu (57%), while they are a minority in Chungbuk (40%), Jeonnam (42%) and Ulsan (44%).",
+      h: "Students by gender",
+      t: `${K("v", "Women")} outnumber ${K("c", "men")} in Seoul (69%), Incheon (58%) and Daegu (57%), while they are a minority in Chungbuk (40%), Jeonnam (42%) and Ulsan (44%).`,
       map: "women",
       lg: []
     },
     {
       h: "Seoul is no longer the only destination",
-      t: `In 1999, 55% of international students studied in Seoul; in 2026 it is 31%. ${K("u", "47")} in 100 now study outside the capital region (Seoul, Incheon, Gyeonggi), up from 45.8% in 2025.`,
+      t: `In 2010, 40% of international students studied in Seoul (33,406 of 83,842); in 2026 it is 31%. ${K("u", "47")} in 100 now study outside the capital region (Seoul, Incheon, Gyeonggi), up from 45.8% in 2025.`,
       a: [["v", 31], ["o", 20], ["c", 2], ["u", 47]],
       lg: [
         ["v", "Seoul"],
@@ -355,56 +404,46 @@
     },
     {
       h: "Two regions host half of everyone",
-      t: "Seoul and Gyeonggi together hold 50.7% of students. Each person icon is about 3,000 students; behind the capital region comes a second tier led by Busan (24,328) and Gyeongbuk (22,456). Hover or tap a province for details.",
+      t: "Seoul and Gyeonggi together hold 50.7% of students. Each icon is about 3,000 students; behind the capital region comes a second tier led by Busan (24,328) and Gyeongbuk (22,456). Click or tap any region to highlight it and see details.",
       map: "dots",
       lg: []
     },
     {
-      h: "The regions are growing fastest",
-      t: "Jeonbuk (+42%), Gyeongbuk (+39%) and Chungbuk (+37%) grew more than twice as fast as Seoul (+16%) in one year. Growth is strongest outside the capital region.",
-      map: "growth",
-      lg: []
-    },
-    {
-      h: "Where language courses matter most",
-      t: "Language courses are about a third of students in Daegu (34%) and close to 30% in Gyeongnam and Chungnam, but only 10% in Chungbuk and Gangwon and 5% in Sejong.",
-      map: "lang",
-      lg: []
-    },
-    {
-      h: "The top ten campuses",
-      t: "Hanyang University hosts the most international students, followed by Yonsei and Gachon. Eight of the ten largest hosts are in Seoul.",
-      bars: {
-        max: 9500,
-        cap: "International students by university, April 2025",
-        rows: [
-          ["Hanyang", 8919, "v"],
-          ["Yonsei", 7036, "v"],
-          ["Gachon", 6668, "c"],
-          ["Kyung Hee", 6184, "v"],
-          ["Korea Univ.", 6117, "v"],
-          ["Chung-Ang", 5987, "v"],
-          ["Sungkyunkwan", 5407, "v"],
-          ["Seojeong", 5092, "c"],
-          ["Sejong", 4854, "v"],
-          ["Dongguk", 4517, "v"]
-        ]
-      },
+      h: "All 389 host campuses",
+      t: "Every higher-education institution in Korea hosting international students in 2026 — 389 campuses and 307,464 students in total. Drag or slide horizontally across the graph to explore from #1 Hanyang all the way to #389, switch views, or search any campus.",
+      univ: true,
       lg: []
     },
     {
       h: "From “how many” to “how well”",
       t: "In September 2026 the Ministry of Education shifted its focus from attracting as many students as possible to educating them as skilled talent. Closer monitoring of overstays and dropouts had already reduced dropout rates.",
+      scene: "walkways",
+      wide: true,
       a: [["o", 100]],
       lg: []
     },
     {
-      h: "Every person icon is a real person",
-      t: "Behind each person icon is someone learning a language, finding a room, working part-time and building a life far from home. The question now is how to support them.",
-      a: [["v", 32], ["c", 26], ["u", 7], ["o", 35]],
+      h: "Every icon is a real person",
+      t: "Behind each icon is someone learning a language, finding a room, working part-time and building a life far from home. The question now is how to support them.",
+      scene: "walkways",
+      alive: true,
+      wide: true,
+      a: [["v", 31], ["c", 26], ["u", 7], ["l", 7], ["o", 29]],
       lg: []
     }
   ];
+
+  // All 389 Korean higher-education institutions hosting international students (April 2026, KEDI)
+  // [engName, korName, regionIdx, typeIdx, total, ug, ma, phd, lang, oth]
+  const UNIV_REGIONS = [
+    "Seoul", "Gyeonggi", "Incheon", "Busan", "Daegu", "Daejeon", "Gwangju",
+    "Ulsan", "Sejong", "Gangwon", "Chungbuk", "Chungnam", "Jeonbuk",
+    "Jeonnam", "Gyeongbuk", "Gyeongnam", "Jeju"
+  ];
+
+  const UNIV_TYPES = ["4-Year University", "Junior College", "Graduate School", "Cyber & Polytechnic"];
+
+  const UNIV = [["Hanyang University", "한양대학교", 0, 0, 9693, 4398, 2012, 669, 1526, 1088], ["Sungkyunkwan University", "성균관대학교", 0, 0, 9267, 2431, 1056, 357, 695, 4728], ["Gachon University", "가천대학교", 1, 0, 7413, 4232, 1387, 333, 1398, 63], ["Korea University", "고려대학교", 0, 0, 7188, 4271, 966, 213, 882, 856], ["Yonsei University", "연세대학교", 0, 0, 6991, 2738, 1264, 359, 1724, 906], ["Chung-Ang University", "중앙대학교", 0, 0, 6699, 2890, 750, 216, 2305, 538], ["Kyung Hee University", "경희대학교", 0, 0, 6000, 2433, 2102, 295, 611, 559], ["Seojeong University", "서정대학교", 1, 1, 5775, 5193, 0, 0, 579, 3], ["Dongguk University", "동국대학교", 0, 0, 5249, 2242, 1072, 192, 1544, 199], ["Sejong University", "세종대학교", 0, 0, 5136, 1945, 1577, 538, 879, 197], ["Cheongju University", "청주대학교", 10, 0, 4107, 1502, 2288, 204, 107, 6], ["Keimyung University", "계명대학교", 4, 0, 4083, 1975, 440, 83, 1385, 200], ["Hankuk Univ. of Foreign Studies", "한국외국어대학교", 0, 0, 3903, 2331, 757, 145, 299, 371], ["Konkuk University", "건국대학교", 0, 0, 3718, 2530, 292, 64, 562, 270], ["Jeonbuk National University", "전북대학교", 12, 0, 3622, 853, 491, 367, 321, 1590], ["Sun Moon University", "선문대학교", 11, 0, 3615, 1615, 506, 23, 1463, 8], ["Ewha Womans University", "이화여자대학교", 0, 0, 3444, 1607, 820, 132, 530, 355], ["Sogang University", "서강대학교", 0, 0, 3315, 1177, 655, 48, 1169, 266], ["Daeshin University", "대신대학교", 14, 0, 3202, 2811, 285, 1, 105, 0], ["Ajou University", "아주대학교", 1, 0, 3200, 1183, 488, 47, 1351, 131], ["Woosong University", "우송대학교", 5, 0, 3165, 2048, 405, 168, 186, 358], ["Kyungsung University", "경성대학교", 3, 0, 3160, 1936, 729, 23, 355, 117], ["Soongsil University", "숭실대학교", 0, 0, 3009, 1629, 626, 33, 597, 124], ["Myongji University", "명지대학교", 1, 0, 2921, 1481, 209, 279, 746, 206], ["Kangwon National University", "강원대학교", 9, 0, 2907, 1695, 487, 391, 200, 134], ["Shinhan University", "신한대학교", 1, 0, 2772, 1325, 825, 295, 283, 44], ["Catholic Univ. of Korea", "가톨릭대학교", 1, 0, 2665, 1058, 381, 175, 975, 76], ["Inha University", "인하대학교", 2, 0, 2658, 1085, 601, 86, 576, 310], ["Yeungnam University", "영남대학교", 14, 0, 2626, 1020, 566, 344, 617, 79], ["Joongbu University", "중부대학교", 11, 0, 2599, 771, 1253, 408, 159, 8], ["Kookmin University", "국민대학교", 0, 0, 2584, 1242, 570, 367, 261, 144], ["Dong-A University", "동아대학교", 3, 0, 2533, 857, 281, 119, 1189, 87], ["Seoul National University", "서울대학교", 0, 0, 2435, 200, 637, 316, 824, 458], ["Daegu University", "대구대학교", 14, 0, 2399, 1574, 514, 60, 180, 71], ["Dongshin University", "동신대학교", 13, 0, 2397, 1184, 684, 297, 228, 4], ["Kyungpook National University", "경북대학교", 4, 0, 2342, 743, 377, 231, 776, 215], ["Daegu Catholic University", "대구가톨릭대학교", 14, 0, 2326, 1229, 495, 184, 398, 20], ["Calvin University", "칼빈대학교", 1, 0, 2202, 2115, 83, 4, 0, 0], ["Hongik University", "홍익대학교", 0, 0, 2154, 978, 530, 119, 514, 13], ["Namseoul University", "남서울대학교", 11, 0, 2123, 839, 533, 127, 500, 124], ["Busan Univ. of Foreign Studies", "부산외국어대학교", 3, 0, 2099, 1070, 510, 49, 322, 148], ["Woosuk University", "우석대학교", 12, 0, 2095, 961, 720, 125, 118, 171], ["Daegu Haany University", "대구한의대학교", 14, 0, 2060, 1892, 73, 3, 92, 0], ["Shin Ansan University", "신안산대학교", 1, 1, 2047, 1843, 0, 0, 204, 0], ["Hannam University", "한남대학교", 5, 0, 2042, 609, 218, 32, 1150, 33], ["Tongmyong University", "동명대학교", 3, 0, 2020, 1380, 500, 63, 63, 14], ["Jangan University", "장안대학교", 1, 1, 2009, 1802, 0, 0, 207, 0], ["Kyungdong University", "경동대학교", 9, 0, 2007, 1491, 225, 0, 250, 41], ["Baekseok University", "백석대학교", 11, 0, 1918, 470, 1074, 109, 233, 32], ["Pusan National University", "부산대학교", 3, 0, 1904, 649, 396, 209, 419, 231], ["Silla University", "신라대학교", 3, 0, 1876, 1048, 230, 162, 419, 17], ["Seokyeong University", "서경대학교", 0, 0, 1863, 886, 276, 107, 594, 0], ["Mokwon University", "목원대학교", 5, 0, 1850, 790, 242, 229, 548, 41], ["Youngsan University", "영산대학교", 3, 0, 1812, 923, 425, 73, 384, 7], ["Chungbuk National University", "충북대학교", 10, 0, 1791, 478, 507, 153, 424, 229], ["Dongseo University", "동서대학교", 3, 0, 1747, 486, 167, 43, 480, 571], ["Pukyong National University", "국립부경대학교", 3, 0, 1744, 752, 245, 243, 432, 72], ["Chonnam National University", "전남대학교", 6, 0, 1709, 392, 326, 269, 255, 467], ["Sungshin Women's University", "성신여자대학교", 0, 0, 1701, 383, 108, 64, 977, 169], ["Kyungwoon University", "경운대학교", 14, 0, 1697, 942, 656, 14, 77, 8], ["Hansung University", "한성대학교", 0, 0, 1683, 373, 959, 28, 306, 17], ["Seoyeong University", "서영대학교", 6, 1, 1679, 1480, 0, 0, 199, 0], ["Honam University", "호남대학교", 6, 0, 1643, 684, 450, 77, 410, 22], ["SeoulTech", "서울과학기술대학교", 0, 0, 1577, 799, 226, 54, 354, 144], ["Yewon Arts University", "예원예술대학교", 12, 0, 1534, 1107, 312, 4, 111, 0], ["Dankook University", "단국대학교", 1, 0, 1519, 806, 204, 180, 148, 181], ["Dong-Eui University", "동의대학교", 3, 0, 1513, 711, 623, 77, 10, 92], ["Seoul Women's University", "서울여자대학교", 0, 0, 1457, 1095, 21, 3, 298, 40], ["Kyungil University", "경일대학교", 14, 0, 1452, 645, 227, 146, 434, 0], ["Kyonggi University", "경기대학교", 1, 0, 1412, 548, 177, 114, 496, 77], ["Sookmyung Women's University", "숙명여자대학교", 0, 0, 1409, 500, 128, 57, 593, 131], ["Daejeon Inst. of Science & Tech", "대전과학기술대학교", 5, 1, 1354, 1222, 0, 0, 132, 0], ["Inje University", "인제대학교", 15, 0, 1340, 408, 99, 44, 786, 3], ["Kyungmin University", "경민대학교", 1, 1, 1336, 873, 0, 0, 463, 0], ["Hyejeon College", "혜전대학교", 11, 1, 1327, 1031, 0, 0, 296, 0], ["Daewon University College", "대원대학교", 10, 1, 1325, 1165, 0, 0, 148, 12], ["Pai Chai University", "배재대학교", 5, 0, 1321, 450, 105, 91, 511, 164], ["Yeungjin University", "영진전문대학교", 4, 1, 1298, 741, 0, 0, 557, 0], ["Seoul Christian University", "서울기독대학교", 0, 0, 1283, 1213, 47, 23, 0, 0], ["KAIST", "한국과학기술원", 5, 0, 1280, 384, 305, 360, 0, 231], ["Seowon University", "서원대학교", 10, 0, 1269, 1216, 26, 0, 27, 0], ["Hoseo University", "호서대학교", 11, 0, 1268, 370, 444, 253, 180, 21], ["Daekyeung University", "대경대학교", 14, 1, 1247, 843, 0, 0, 396, 8], ["Kunjang University College", "군장대학교", 12, 1, 1223, 1035, 0, 0, 188, 0], ["Chungnam National University", "충남대학교", 5, 0, 1205, 372, 234, 160, 352, 87], ["Wonkwang University", "원광대학교", 12, 0, 1164, 269, 590, 68, 217, 20], ["Kwangwoon University", "광운대학교", 0, 0, 1147, 685, 63, 54, 311, 34], ["Chungbuk Health & Science Univ.", "충북보건과학대학교", 10, 1, 1146, 969, 0, 0, 177, 0], ["Kyungnam College of Info & Tech", "경남정보대학교", 3, 1, 1059, 610, 0, 0, 382, 67], ["Kyungbok University", "경복대학교", 1, 1, 1022, 571, 0, 0, 451, 0], ["Daejin University", "대진대학교", 1, 0, 1017, 898, 84, 32, 0, 3], ["University of Seoul", "서울시립대학교", 0, 0, 998, 303, 232, 24, 278, 161], ["Tongwon University", "동원대학교", 1, 1, 985, 692, 0, 0, 293, 0], ["Vision College of Jeonju", "전주비전대학교", 12, 1, 976, 564, 0, 0, 412, 0], ["Gimcheon University", "김천대학교", 14, 0, 969, 261, 89, 12, 607, 0], ["Dong-Eui Inst. of Technology", "동의과학대학교", 3, 1, 952, 887, 0, 0, 61, 4], ["Busan Inst. of Science & Tech", "부산과학기술대학교", 3, 1, 932, 478, 0, 0, 454, 0], ["Far East University", "극동대학교", 10, 0, 932, 886, 17, 8, 18, 3], ["Chungwoon University", "청운대학교", 11, 0, 916, 374, 397, 1, 144, 0], ["Jungwon University", "중원대학교", 10, 0, 915, 633, 243, 39, 0, 0], ["Gangneung Yeongdong Univ.", "강릉영동대학교", 9, 1, 903, 784, 0, 0, 119, 0], ["Chung Cheong University", "충청대학교", 10, 1, 862, 744, 0, 0, 116, 2], ["Gangseo University", "강서대학교", 0, 0, 861, 752, 73, 7, 29, 0], ["Soonchunhyang University", "순천향대학교", 11, 0, 844, 540, 91, 100, 40, 73], ["Duksung Women's University", "덕성여자대학교", 0, 0, 801, 177, 59, 3, 520, 42], ["Konyang University", "건양대학교", 11, 0, 797, 299, 156, 11, 305, 26], ["Kimpo University", "김포대학교", 1, 1, 792, 695, 0, 0, 97, 0], ["Semyung University", "세명대학교", 10, 0, 786, 442, 49, 86, 208, 1], ["Baekseok Culture University", "백석문화대학교", 11, 1, 781, 240, 0, 0, 541, 0], ["Pyeongtaek University", "평택대학교", 1, 0, 766, 120, 76, 10, 545, 15], ["Seoul Theological University", "서울신학대학교", 1, 0, 765, 264, 15, 10, 476, 0], ["Howon University", "호원대학교", 12, 0, 764, 724, 2, 0, 38, 0], ["Naju University", "나주대학교", 13, 1, 751, 568, 0, 0, 177, 6], ["Kunsan National University", "국립군산대학교", 12, 0, 750, 319, 88, 223, 52, 68], ["Sahmyook University", "삼육대학교", 0, 0, 748, 506, 55, 66, 69, 52], ["Bucheon University", "부천대학교", 1, 1, 743, 212, 0, 0, 519, 12], ["Dongyang University", "동양대학교", 14, 0, 743, 578, 18, 7, 140, 0], ["Seoul Hanyoung University", "서울한영대학교", 0, 0, 716, 597, 68, 32, 19, 0], ["Gyeongsang National University", "경상국립대학교", 15, 0, 713, 129, 201, 118, 119, 146], ["Catholic Univ. of Pusan", "부산가톨릭대학교", 3, 0, 707, 498, 77, 2, 130, 0], ["Gwangju University", "광주대학교", 6, 0, 668, 356, 31, 13, 236, 32], ["Incheon National University", "인천대학교", 2, 0, 656, 241, 65, 70, 137, 143], ["Anyang University", "안양대학교", 1, 0, 638, 243, 213, 38, 135, 9], ["Dongnam Health University", "동남보건대학교", 1, 1, 627, 107, 0, 0, 496, 24], ["Songwon University", "송원대학교", 6, 0, 621, 191, 145, 0, 285, 0], ["Kwangju Women's University", "광주여자대학교", 6, 0, 617, 530, 86, 0, 0, 1], ["Ulsan College", "울산과학대학교", 7, 1, 613, 384, 0, 0, 227, 2], ["Ajou Motor College", "아주자동차대학교", 11, 1, 601, 496, 0, 0, 98, 7], ["Hanseo University", "한서대학교", 11, 0, 594, 136, 88, 52, 311, 7], ["Korea Nazarene University", "나사렛대학교", 11, 0, 591, 212, 55, 6, 318, 0], ["Masan University", "마산대학교", 15, 1, 585, 328, 0, 0, 256, 1], ["Kyungnam University", "경남대학교", 15, 0, 572, 345, 126, 43, 26, 32], ["Jeju National University", "제주대학교", 16, 0, 565, 146, 135, 102, 163, 19], ["Seoul Jangsin University", "서울장신대학교", 1, 0, 549, 492, 33, 24, 0, 0], ["Sungkyul University", "성결대학교", 1, 0, 548, 52, 298, 10, 186, 2], ["Gyeonggi Univ. of Science & Tech", "경기과학기술대학교", 1, 1, 526, 213, 0, 0, 277, 36], ["Hanbat National University", "국립한밭대학교", 5, 0, 522, 75, 136, 11, 241, 59], ["Singyeongju University", "신경주대학교", 14, 0, 519, 149, 322, 0, 48, 0], ["Sunchon National University", "국립순천대학교", 13, 0, 510, 171, 156, 53, 130, 0], ["Kongju National University", "국립공주대학교", 11, 0, 508, 116, 103, 43, 204, 42], ["Tech University of Korea", "한국공학대학교", 1, 0, 503, 243, 20, 10, 228, 2], ["Changshin University", "창신대학교", 15, 0, 502, 332, 90, 29, 42, 9], ["Changwon National University", "국립창원대학교", 15, 0, 473, 173, 77, 88, 106, 29], ["Korea National Open University", "한국방송통신대학교", 0, 3, 469, 446, 23, 0, 0, 0], ["Jeonju University", "전주대학교", 12, 0, 468, 340, 59, 33, 36, 0], ["Kangnam University", "강남대학교", 1, 0, 464, 236, 43, 9, 158, 18], ["Hosan University", "호산대학교", 14, 1, 461, 429, 0, 0, 30, 2], ["Chosun University", "조선대학교", 6, 0, 460, 253, 68, 64, 49, 26], ["Sudo International Graduate Univ.", "수도국제대학원대학교", 0, 2, 458, 0, 359, 99, 0, 0], ["Jeonju Kijeon College", "전주기전대학", 12, 1, 452, 350, 0, 0, 102, 0], ["Jeju Tourism University", "제주관광대학교", 16, 1, 439, 324, 0, 0, 83, 32], ["Daeduk University", "대덕대학교", 5, 1, 438, 438, 0, 0, 0, 0], ["Yong-In Arts & Science Univ.", "용인예술과학대학교", 1, 1, 438, 214, 0, 0, 224, 0], ["UST (Univ. of Science & Tech)", "과학기술연합대학원대학교", 5, 2, 431, 0, 82, 349, 0, 0], ["Suncheon Jeil College", "순천제일대학교", 13, 1, 429, 205, 0, 0, 207, 17], ["Dongduk Women's University", "동덕여자대학교", 0, 0, 426, 99, 275, 34, 0, 18], ["Myongji College", "명지전문대학", 0, 1, 421, 81, 0, 0, 340, 0], ["Daejeon University", "대전대학교", 5, 0, 412, 231, 42, 6, 85, 48], ["Kyung-In Women's University", "경인여자대학교", 2, 1, 412, 283, 0, 0, 116, 13], ["Sangmyung University", "상명대학교", 0, 0, 401, 136, 73, 126, 20, 46], ["Osan University", "오산대학교", 1, 1, 399, 224, 0, 0, 88, 87], ["University of Ulsan", "울산대학교", 7, 0, 398, 82, 97, 97, 20, 102], ["aSSIST University", "서울과학종합대학원대학교", 0, 2, 395, 0, 209, 166, 20, 0], ["Cyber HUFS", "사이버한국외국어대학교", 0, 3, 389, 368, 21, 0, 0, 0], ["Shinsung University", "신성대학교", 11, 1, 386, 386, 0, 0, 0, 0], ["Gangneung-Wonju Nat'l Univ.", "국립강릉원주대학교", 9, 0, 378, 148, 42, 33, 150, 5], ["Ansan University", "안산대학교", 1, 1, 377, 229, 0, 0, 148, 0], ["Int'l Graduate School of English", "국제언어대학원대학교", 0, 2, 377, 0, 317, 32, 21, 7], ["Sungkonghoe University", "성공회대학교", 0, 0, 377, 251, 66, 6, 37, 17], ["Korea Aerospace University", "한국항공대학교", 1, 0, 357, 238, 50, 46, 0, 23], ["Halla University", "한라대학교", 9, 0, 353, 315, 9, 0, 0, 29], ["Daegu Arts University", "대구예술대학교", 14, 0, 347, 267, 0, 0, 80, 0], ["Yeonsung University", "연성대학교", 1, 1, 342, 63, 0, 0, 209, 70], ["Yeungnam University College", "영남이공대학교", 4, 1, 338, 216, 0, 0, 122, 0], ["Keimyung College University", "계명문화대학교", 4, 1, 331, 172, 0, 0, 129, 30], ["Cheongam College", "청암대학교", 13, 1, 330, 274, 0, 0, 56, 0], ["Mokpo Science University", "목포과학대학교", 13, 1, 330, 284, 0, 0, 46, 0], ["Hyupsung University", "협성대학교", 1, 0, 329, 166, 0, 2, 161, 0], ["Induk University", "인덕대학교", 0, 1, 327, 195, 0, 0, 52, 80], ["Yeoju Institute of Technology", "여주대학교", 1, 1, 323, 30, 0, 0, 293, 0], ["Chugye Univ. for the Arts", "추계예술대학교", 0, 0, 313, 134, 71, 108, 0, 0], ["Sangji University", "상지대학교", 9, 0, 313, 245, 50, 18, 0, 0], ["Hanil University", "한일장신대학교", 12, 0, 306, 151, 21, 0, 134, 0], ["JEI University", "재능대학교", 2, 1, 302, 205, 0, 0, 97, 0], ["Koje College", "거제대학교", 15, 1, 302, 134, 0, 0, 168, 0], ["Taegu Science University", "대구과학대학교", 4, 1, 299, 211, 0, 0, 88, 0], ["UNIST", "울산과학기술원", 7, 0, 291, 78, 49, 126, 0, 38], ["Handong Global University", "한동대학교", 14, 0, 290, 168, 62, 5, 0, 55], ["Nambu University", "남부대학교", 6, 0, 285, 101, 81, 5, 79, 19], ["Mokpo National University", "국립목포대학교", 13, 0, 283, 90, 117, 21, 22, 33], ["Korea Maritime & Ocean Univ.", "국립한국해양대학교", 3, 0, 277, 102, 61, 29, 62, 23], ["Gangdong College", "강동대학교", 10, 1, 274, 171, 0, 0, 103, 0], ["Chosun College of Science & Tech", "조선이공대학교", 6, 1, 271, 178, 0, 0, 86, 7], ["KDI School of Public Policy", "한국개발연구원국제정책대학원대학교", 8, 2, 271, 0, 256, 12, 0, 3], ["Jeonbuk Science College", "전북과학대학교", 12, 1, 270, 78, 0, 0, 192, 0], ["Gumi University", "구미대학교", 14, 1, 269, 139, 0, 0, 130, 0], ["Sehan University", "세한대학교", 13, 0, 269, 48, 4, 217, 0, 0], ["Dongkang College", "동강대학교", 6, 1, 261, 157, 0, 0, 91, 13], ["Gimhae College", "김해대학교", 15, 1, 255, 109, 0, 0, 146, 0], ["Sahmyook Health University", "삼육보건대학교", 0, 1, 254, 108, 0, 0, 146, 0], ["Hanyang Cyber University", "한양사이버대학교", 0, 3, 253, 102, 17, 5, 0, 129], ["Sejong Cyber University", "세종사이버대학교", 0, 3, 252, 240, 12, 0, 0, 0], ["Daelim University College", "대림대학교", 1, 1, 251, 251, 0, 0, 0, 0], ["Seoul Media Inst. of Technology", "서울미디어대학원대학교", 0, 2, 248, 0, 248, 0, 0, 0], ["Kyung Hee Cyber University", "경희사이버대학교", 0, 3, 242, 225, 17, 0, 0, 0], ["ACTS University", "아신대학교", 1, 0, 241, 150, 35, 18, 38, 0], ["Seoil University", "서일대학교", 0, 1, 239, 203, 0, 0, 36, 0], ["Chodang University", "초당대학교", 13, 0, 238, 182, 19, 1, 26, 10], ["Hankyong National University", "한경국립대학교", 1, 0, 236, 152, 6, 9, 69, 0], ["CHA University", "차의과학대학교", 1, 0, 228, 108, 8, 15, 97, 0], ["Korea Cyber University", "고려사이버대학교", 0, 3, 224, 218, 4, 2, 0, 0], ["Hallym University", "한림대학교", 9, 0, 221, 128, 22, 18, 0, 53], ["Catholic Kwandong University", "가톨릭관동대학교", 9, 0, 218, 67, 11, 1, 135, 4], ["Seoul Univ. of Foreign Studies", "서울외국어대학원대학교", 0, 2, 216, 0, 32, 184, 0, 0], ["Dongwon Inst. of Science & Tech", "동원과학기술대학교", 15, 1, 204, 204, 0, 0, 0, 0], ["Reformed Graduate University", "개신대학원대학교", 0, 2, 201, 0, 27, 174, 0, 0], ["Cheju Halla University", "제주한라대학교", 16, 1, 200, 155, 0, 0, 16, 29], ["Jeju International University", "제주국제대학교", 16, 0, 200, 150, 46, 0, 4, 0], ["Woongji Accounting & Tax College", "웅지세무대학교", 1, 1, 194, 123, 0, 0, 71, 0], ["Songho University", "송호대학교", 9, 1, 190, 163, 0, 0, 27, 0], ["Songgok University", "송곡대학교", 9, 1, 188, 141, 0, 0, 47, 0], ["Chungbuk Provincial College", "충북도립대학교", 10, 1, 186, 163, 0, 0, 23, 0], ["KOREATECH", "한국기술교육대학교", 11, 0, 184, 94, 39, 9, 15, 27], ["Eulji University", "을지대학교", 5, 0, 183, 118, 48, 13, 0, 4], ["GIST", "광주과학기술원", 6, 0, 183, 43, 26, 92, 0, 22], ["Seoul Graduate School of Social Work", "서울사회복지대학원대학교", 0, 2, 183, 0, 166, 0, 17, 0], ["Onseok University", "온석대학원대학교", 1, 2, 175, 0, 111, 52, 12, 0], ["Choonhae College of Health Sciences", "춘해보건대학교", 7, 1, 174, 43, 0, 0, 131, 0], ["Chunnam Techno University", "전남과학대학교", 13, 1, 174, 123, 0, 0, 51, 0], ["POSTECH", "포항공과대학교", 14, 0, 166, 0, 28, 50, 0, 88], ["Hanshin University", "한신대학교", 1, 0, 160, 110, 2, 1, 47, 0], ["Hansei University", "한세대학교", 1, 0, 159, 7, 50, 97, 0, 5], ["Uiduk University", "위덕대학교", 14, 0, 155, 51, 16, 8, 79, 1], ["Global Cyber University", "글로벌사이버대학교", 11, 3, 154, 153, 1, 0, 0, 0], ["Korea Nat'l Univ. of Transportation", "국립한국교통대학교", 10, 0, 152, 50, 31, 12, 30, 29], ["Kwangshin University", "광신대학교", 6, 0, 152, 74, 15, 1, 62, 0], ["Sunlin University", "선린대학교", 14, 1, 152, 57, 0, 0, 95, 0], ["Mokpo Nat'l Maritime Univ.", "국립목포해양대학교", 13, 0, 149, 8, 5, 3, 133, 0], ["Kumoh Nat'l Inst. of Technology", "국립금오공과대학교", 14, 0, 145, 17, 47, 40, 34, 7], ["Pohang College", "포항대학교", 14, 1, 143, 49, 0, 0, 94, 0], ["Yemyung Graduate University", "예명대학원대학교", 0, 2, 139, 0, 103, 36, 0, 0], ["Kosin University", "고신대학교", 3, 0, 138, 48, 16, 1, 68, 5], ["Dongbang Culture University", "동방문화대학원대학교", 0, 2, 128, 0, 46, 82, 0, 0], ["Yong In University", "용인대학교", 1, 0, 126, 75, 8, 6, 34, 3], ["Academy of Korean Studies", "한국학대학원", 1, 2, 124, 0, 93, 30, 0, 1], ["Gyeongkuk National University", "국립경국대학교", 14, 0, 123, 34, 35, 18, 34, 2], ["Catholic Sangji College", "가톨릭상지대학교", 14, 1, 121, 115, 0, 0, 0, 6], ["Kyungbuk College", "경북과학대학교", 14, 1, 121, 121, 0, 0, 0, 0], ["Daehan Graduate School of Theology", "대한신학대학원대학교", 1, 2, 119, 0, 53, 34, 32, 0], ["Busan Women's College", "부산여자대학교", 3, 1, 118, 59, 0, 0, 44, 15], ["Saekyung University", "세경대학교", 9, 1, 109, 54, 0, 0, 55, 0], ["Inha Technical College", "인하공업전문대학", 2, 1, 105, 89, 0, 0, 0, 16], ["DGIST", "대구경북과학기술원", 4, 0, 103, 29, 12, 62, 0, 0], ["Soongsil Cyber University", "숭실사이버대학교", 0, 3, 95, 95, 0, 0, 0, 0], ["U1 University", "유원대학교", 10, 0, 95, 20, 10, 0, 65, 0], ["Wonkwang Health Science Univ.", "원광보건대학교", 12, 1, 94, 94, 0, 0, 0, 0], ["Woosong College", "우송정보대학", 5, 1, 93, 16, 0, 0, 77, 0], ["Doowon Technical University", "두원공과대학교", 1, 1, 92, 29, 0, 0, 63, 0], ["Korea Univ. of Media Arts", "한국영상대학교", 8, 1, 92, 66, 0, 0, 20, 6], ["Seoul Univ. of Buddhism", "서울불교대학원대학교", 0, 2, 86, 0, 45, 0, 41, 0], ["Dong-Ah Inst. of Media & Arts", "동아방송예술대학교", 1, 1, 79, 19, 0, 0, 60, 0], ["Korea Nat'l Univ. of Arts (K-ARTS)", "한국예술종합학교", 0, 0, 79, 63, 0, 0, 0, 16], ["University of Suwon", "수원대학교", 1, 0, 78, 11, 3, 15, 24, 25], ["KINGS (KEPCO Nuclear Grad. School)", "한국전력국제원자력대학원대학교", 7, 2, 77, 0, 58, 4, 0, 15], ["Seoul Cyber University", "서울사이버대학교", 0, 3, 77, 70, 7, 0, 0, 0], ["Hallym Univ. of Graduate Studies", "한림국제대학원대학교", 0, 2, 75, 0, 75, 0, 0, 0], ["Chongshin University", "총신대학교", 0, 0, 73, 9, 41, 0, 23, 0], ["Korean Bible University", "한국성서대학교", 0, 0, 73, 21, 5, 1, 46, 0], ["Torch Trinity Graduate Univ.", "횃불트리니티신학대학원대학교", 0, 2, 73, 0, 68, 5, 0, 0], ["Youngnam Theological Univ.", "영남신학대학교", 14, 0, 73, 16, 40, 3, 14, 0], ["Suwon Women's University", "수원여자대학교", 1, 1, 71, 9, 0, 0, 62, 0], ["Westminster Graduate School of Theology", "웨스트민스터신학대학원대학교", 1, 2, 65, 0, 42, 23, 0, 0], ["Sunhak UP Graduate University", "선학유피대학원대학교", 1, 2, 64, 0, 14, 8, 42, 0], ["Busan Digital University", "부산디지털대학교", 3, 3, 60, 60, 0, 0, 0, 0], ["Seoul Digital University", "서울디지털대학교", 0, 3, 59, 59, 0, 0, 0, 0], ["Gyeongbuk College of Health", "경북보건대학교", 14, 1, 58, 28, 0, 0, 30, 0], ["Wonkwang Digital University", "원광디지털대학교", 12, 3, 58, 55, 1, 2, 0, 0], ["Gangwon State University", "강원도립대학교", 9, 1, 57, 34, 0, 0, 23, 0], ["Daegu Health College", "대구보건대학교", 4, 1, 55, 55, 0, 0, 0, 0], ["Hanyeong University", "한영대학교", 13, 1, 54, 54, 0, 0, 0, 0], ["Yeungjin Cyber University", "영진사이버대학교", 4, 3, 52, 52, 0, 0, 0, 0], ["Open Cyber Univ. of Korea", "한국열린사이버대학교", 0, 3, 51, 51, 0, 0, 0, 0], ["Hanyang Women's University", "한양여자대학교", 0, 1, 50, 29, 0, 0, 10, 11], ["Seoul Institute of the Arts", "서울예술대학교", 1, 1, 49, 49, 0, 0, 0, 0], ["Kyungbuk College of Technology", "경북전문대학교", 14, 1, 48, 48, 0, 0, 0, 0], ["Busan Health University", "부산보건대학교", 3, 1, 42, 23, 0, 0, 19, 0], ["Korean Peninsula Int'l Grad. Univ.", "한반도국제대학원대학교", 0, 2, 42, 0, 12, 0, 30, 0], ["Digital Seoul Culture Arts Univ.", "디지털서울문화예술대학교", 0, 3, 40, 40, 0, 0, 0, 0], ["Gukje Cyber University", "국제사이버대학교", 1, 3, 40, 40, 0, 0, 0, 0], ["Daejeon Theological University", "대전신학대학교", 5, 0, 38, 0, 38, 0, 0, 0], ["Korea Lift College", "한국승강기대학교", 15, 1, 38, 38, 0, 0, 0, 0], ["NCC Graduate School of Cancer Science", "국립암센터국제암대학원대학교", 1, 2, 37, 0, 21, 16, 0, 0], ["Andong Science College", "안동과학대학교", 14, 1, 36, 28, 0, 0, 8, 0], ["Presbyterian Univ. & Seminary", "장로회신학대학교", 0, 0, 35, 5, 19, 11, 0, 0], ["Shingu College", "신구대학교", 1, 1, 34, 16, 0, 0, 18, 0], ["Chungkang College of Cultural Industries", "청강문화산업대학교", 1, 1, 29, 29, 0, 0, 0, 0], ["Honam Theological University", "호남신학대학교", 6, 0, 29, 25, 4, 0, 0, 0], ["Korea Nat'l Sport University", "한국체육대학교", 0, 0, 29, 14, 11, 4, 0, 0], ["Taejae University", "태재대학교", 0, 3, 28, 28, 0, 0, 0, 0], ["Korea Nat'l Univ. of Education", "한국교원대학교", 10, 0, 26, 0, 17, 9, 0, 0], ["Soongeui Women's College", "숭의여자대학교", 0, 1, 26, 2, 0, 0, 24, 0], ["Daegu Cyber University", "대구사이버대학교", 14, 3, 25, 25, 0, 0, 0, 0], ["Methodist Theological University", "감리교신학대학교", 0, 0, 24, 2, 9, 13, 0, 0], ["Suseong University", "수성대학교", 4, 1, 24, 12, 0, 0, 12, 0], ["Kaya University", "가야대학교", 15, 0, 23, 21, 2, 0, 0, 0], ["Sungsan Hyo University", "성산효대학원대학교", 2, 2, 22, 0, 14, 8, 0, 0], ["Namhae College", "경남도립남해대학", 15, 1, 20, 20, 0, 0, 0, 0], ["Dong Seoul University", "동서울대학교", 1, 1, 18, 11, 0, 0, 7, 0], ["Dongyang Mirae University", "동양미래대학교", 0, 1, 18, 18, 0, 0, 0, 0], ["Yuhan University", "유한대학교", 1, 1, 18, 17, 0, 0, 0, 1], ["Gongju Nat'l Univ. of Education", "공주교육대학교", 11, 0, 16, 0, 16, 0, 0, 0], ["Konyang Cyber University", "건양사이버대학교", 5, 3, 16, 14, 2, 0, 0, 0], ["Geochang College", "경남도립거창대학", 15, 1, 15, 15, 0, 0, 0, 0], ["KENTECH", "한국에너지공과대학교", 13, 0, 15, 0, 4, 11, 0, 0], ["Yeungnam Foreign Language College", "영남외국어대학", 14, 1, 15, 1, 0, 0, 14, 0], ["Seoul Venture University", "서울벤처대학원대학교", 0, 2, 14, 0, 4, 10, 0, 0], ["Korea Polytechnics Incheon", "한국폴리텍대학 인천캠퍼스", 2, 3, 13, 13, 0, 0, 0, 0], ["Kookje University", "국제대학교", 1, 1, 12, 12, 0, 0, 0, 0], ["Korea Baptist Theological Univ.", "한국침례신학대학교", 5, 0, 12, 4, 7, 1, 0, 0], ["Seongun University", "성운대학교", 14, 1, 12, 12, 0, 0, 0, 0], ["Baekseok Arts University", "백석예술대학교", 0, 0, 11, 11, 0, 0, 0, 0], ["Jeonghwa Arts College", "정화예술대학교", 0, 0, 11, 11, 0, 0, 0, 0], ["Neungin Graduate University", "능인대학원대학교", 1, 2, 11, 0, 11, 0, 0, 0], ["Hapdong Theological Seminary", "합동신학대학원대학교", 1, 2, 10, 0, 9, 1, 0, 0], ["Hwashin Cyber University", "화신사이버대학교", 3, 3, 10, 10, 0, 0, 0, 0], ["Korea Nat'l Univ. of Agri. & Fisheries", "한국농수산대학교", 12, 1, 9, 9, 0, 0, 0, 0], ["Korea Nat'l Univ. of Heritage", "한국전통문화대학교", 11, 0, 9, 5, 3, 1, 0, 0], ["Korea Polytechnics Seongnam", "한국폴리텍 I 대학 성남캠퍼스", 1, 3, 9, 9, 0, 0, 0, 0], ["Seoul Nat'l Univ. of Education", "서울교육대학교", 0, 0, 9, 0, 2, 0, 0, 7], ["Suwon Science College", "수원과학대학교", 1, 1, 9, 9, 0, 0, 0, 0], ["Jinju Health College", "진주보건대학교", 15, 1, 8, 8, 0, 0, 0, 0], ["Korea Polytechnics Asan", "한국폴리텍 IV 대학 아산캠퍼스", 11, 3, 8, 8, 0, 0, 0, 0], ["Munkyung College", "문경대학교", 14, 1, 8, 8, 0, 0, 0, 0], ["Daejeon Health University", "대전보건대학교", 5, 1, 7, 7, 0, 0, 0, 0], ["Korea Welfare Cyber College", "한국복지사이버대학교", 14, 3, 7, 7, 0, 0, 0, 0], ["Incheon Catholic University", "인천가톨릭대학교", 2, 0, 6, 6, 0, 0, 0, 0], ["Joong-Ang Sangha University", "중앙승가대학교", 1, 0, 5, 4, 0, 1, 0, 0], ["Korea Polytechnics Seoul Jungsu", "한국폴리텍대학 서울정수캠퍼스", 0, 3, 5, 5, 0, 0, 0, 0], ["Suwon Catholic University", "수원가톨릭대학교", 1, 0, 5, 2, 3, 0, 0, 0], ["Gwangju Health University", "광주보건대학교", 6, 1, 4, 4, 0, 0, 0, 0], ["Juan International University", "주안대학원대학교", 2, 2, 4, 0, 2, 2, 0, 0], ["Kaywon Univ. of Art & Design", "계원예술대학교", 1, 1, 4, 0, 0, 0, 0, 4], ["Korea Counseling Graduate Univ.", "한국상담대학원대학교", 0, 2, 4, 0, 4, 0, 0, 0], ["Korea Polytechnics Daejeon", "한국폴리텍IV대학 대전캠퍼스", 5, 3, 4, 4, 0, 0, 0, 0], ["Korea Tourism College", "한국관광대학교", 1, 1, 4, 4, 0, 0, 0, 0], ["Bible Baptist Graduate School", "성서침례대학원대학교", 1, 2, 3, 0, 2, 1, 0, 0], ["Busan Presbyterian University", "부산장신대학교", 15, 0, 3, 0, 3, 0, 0, 0], ["Full Gospel Graduate University", "순복음대학원대학교", 0, 2, 3, 0, 0, 3, 0, 0], ["Hallym Polytechnic University", "한림성심대학교", 9, 1, 3, 3, 0, 0, 0, 0], ["Korea Golf Univ. of Science & Tech", "한국골프과학기술대학교", 9, 1, 3, 3, 0, 0, 0, 0], ["Seoul Bible Graduate School", "서울성경신학대학원대학교", 0, 2, 3, 0, 3, 0, 0, 0], ["Baewha Women's University", "배화여자대학교", 0, 1, 2, 2, 0, 0, 0, 0], ["Busan Kyungsang College", "부산경상대학교", 3, 1, 2, 2, 0, 0, 0, 0], ["Busan Nat'l Univ. of Education", "부산교육대학교", 3, 0, 2, 0, 2, 0, 0, 0], ["Catholic Kkottongnae University", "가톨릭꽃동네대학교", 10, 0, 2, 2, 0, 0, 0, 0], ["Chungnam State University", "충남도립대학교", 11, 1, 2, 2, 0, 0, 0, 0], ["Graduate School of Practical Theology", "실천신학대학원대학교", 1, 2, 2, 0, 2, 0, 0, 0], ["Gyeongin Nat'l Univ. of Education", "경인교육대학교", 2, 0, 2, 0, 0, 0, 0, 2], ["Healing & Counseling Graduate Univ.", "치유상담대학원대학교", 0, 2, 2, 0, 2, 0, 0, 0], ["Korea Polytechnics Gumi", "한국폴리텍대학 구미캠퍼스", 14, 3, 2, 2, 0, 0, 0, 0], ["Korea Polytechnics Semiconductor", "한국폴리텍특성화대학 반도체융합캠퍼스", 1, 3, 2, 2, 0, 0, 0, 0], ["Korea Polytechnics Ulsan", "한국폴리텍 VII 대학 울산캠퍼스", 7, 3, 2, 2, 0, 0, 0, 0], ["Korea Polytechnics Wonju", "한국폴리텍 III 대학 원주캠퍼스", 9, 3, 2, 2, 0, 0, 0, 0], ["Univ. of North Korean Studies", "북한대학원대학교", 0, 2, 2, 0, 1, 1, 0, 0], ["World Cyber College", "세계사이버대학", 1, 3, 2, 2, 0, 0, 0, 0], ["Chinju Nat'l Univ. of Education", "진주교육대학교", 15, 0, 1, 0, 1, 0, 0, 0], ["Chuncheon Nat'l Univ. of Education", "춘천교육대학교", 9, 0, 1, 0, 0, 0, 0, 1], ["Daedong College", "대동대학교", 3, 1, 1, 1, 0, 0, 0, 0], ["Daegu Nat'l Univ. of Education", "대구교육대학교", 4, 0, 1, 0, 0, 1, 0, 0], ["Daegu Technical University", "대구공업대학교", 4, 1, 1, 1, 0, 0, 0, 0], ["Daejeon Catholic University", "대전가톨릭대학교", 8, 0, 1, 1, 0, 0, 0, 0], ["Ezra Bible Univ. for Graduate Studies", "에스라성경대학원대학교", 1, 2, 1, 0, 1, 0, 0, 0], ["Gwangju Catholic University", "광주가톨릭대학교", 13, 0, 1, 1, 0, 0, 0, 0], ["Gwangju Nat'l Univ. of Education", "광주교육대학교", 6, 0, 1, 0, 1, 0, 0, 0], ["Hwaseong Medi-Science University", "화성의과학대학교", 1, 0, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Aviation", "한국폴리텍대학 항공캠퍼스", 15, 3, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Hwaseong", "한국폴리텍 II 대학 화성캠퍼스", 1, 3, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Jeju", "한국폴리텍 I 대학 제주캠퍼스", 16, 3, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Jeonbuk", "한국폴리텍 V 대학 전북캠퍼스", 12, 3, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Nam-Incheon", "한국폴리텍 II 대학 남인천캠퍼스", 2, 3, 1, 1, 0, 0, 0, 0], ["Korea Polytechnics Seoul Gangseo", "한국폴리텍대학 서울강서캠퍼스", 0, 3, 1, 1, 0, 0, 0, 0], ["Luther University", "루터대학교", 1, 0, 1, 1, 0, 0, 0, 0], ["Nonghyup University", "농협대학교", 1, 1, 1, 1, 0, 0, 0, 0], ["Paekche Institute of the Arts", "백제예술대학교", 12, 1, 1, 1, 0, 0, 0, 0], ["Salvation Army Graduate Univ.", "구세군사관대학원대학교", 1, 2, 1, 0, 1, 0, 0, 0], ["Seoul Graduate School of Counseling", "서울상담심리대학원대학교", 0, 2, 1, 0, 1, 0, 0, 0], ["Yeungnam Cyber University", "영남사이버대학교", 14, 3, 1, 1, 0, 0, 0, 0], ["Yonam College", "연암대학교", 11, 1, 1, 1, 0, 0, 0, 0], ["Youngsan Univ. of Seon Studies", "영산선학대학교", 13, 0, 1, 1, 0, 0, 0, 0]];
 
   window.KoreaStudentsData = {
     C,
@@ -416,6 +455,9 @@
     NY,
     DR,
     TS,
-    S
+    S,
+    UNIV_REGIONS,
+    UNIV_TYPES,
+    UNIV
   };
 })();

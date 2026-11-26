@@ -9,10 +9,10 @@ An interactive scrollytelling data visualization exploring the 307,464 internati
 ├── index.html      # Main HTML entry point (GitHub Pages ready)
 ├── favicon.svg     # Lightweight SVG favicon
 ├── css/
-│   └── styles.css  # Responsive & dark-mode stylesheet
+│   └── styles.css  # Responsive light-paper risograph stylesheet
 ├── js/
-│   ├── data.js     # Datasets, narrative steps, and simplified KOSTAT map paths
-│   └── app.js      # Interactive charts, choropleth/dot maps, 100-figure stage, scroll sync
+│   ├── data.js     # Datasets (incl. top 100 universities), narrative steps, and simplified KOSTAT map paths
+│   └── app.js      # Interactive charts, maps, 100-figure stage, university building treemap, scroll sync
 ├── .gitignore      # Ignores OS and local editor files
 ├── .nojekyll       # Disables Jekyll processing on GitHub Pages
 └── README.md
@@ -38,6 +38,6 @@ Because the scripts use standard relative paths without build steps or module bu
 
 ## Data Sources
 
-- Ministry of Education & KEDI international student statistics (1999–2026)
-- 2026 nationality breakdown & September 2026 policy shift from press reports of the Ministry release (Korea Herald, Seoulz)
+- Ministry of Education & KEDI / KESS annual international student statistics (1999–2026, as of April 1 each year), including official 2026 country, continent, university, funding, provincial, degree-level, and gender tables
+- September 2026 policy shift from press reports of the Ministry release (Korea Herald, Seoulz)
 - Province boundaries from Statistics Korea (KOSTAT, 2018), simplified for display
