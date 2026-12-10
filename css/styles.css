@@ -588,7 +588,7 @@ html[lang="ko"] .ps-detail {
   height: 400vh;
   width: clamp(112px, 14.5vw, 224px);
   overflow: visible;
-  contain: layout style paint;
+  contain: layout style;
   will-change: transform;
 }
 
@@ -634,7 +634,7 @@ header {
   align-items: center;
   padding: clamp(20px, 2vw, 34px) clamp(20px, 2.4vw, 38px) clamp(18px, 1.8vw, 30px);
   border-radius: 32px;
-  background: radial-gradient(ellipse 92% 86% at 50% 48%, #fdfbf8e6 42%, #fdfbf899 78%, transparent 100%);
+  background: radial-gradient(ellipse closest-side at 50% 50%, rgba(253, 251, 248, 0.88) 0%, rgba(253, 251, 248, 0.56) 62%, rgba(253, 251, 248, 0) 100%);
 }
 
 .hero-scene {
@@ -706,50 +706,75 @@ header p {
 }
 
 .arrow {
-  margin-top: 2.6rem;
-  width: 68px;
-  height: 68px;
+  margin-top: 2.2rem;
+  width: 56px;
+  height: 56px;
+  padding: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink);
-  background: linear-gradient(135deg, #fce3d8 0%, #fdfbf8 50%, #dbeafb 100%);
-  border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  box-shadow: var(--orb-shadow);
+  background: linear-gradient(180deg, rgba(255, 253, 250, 0.96) 0%, rgba(252, 245, 236, 0.94) 100%);
+  border: 1.5px solid rgba(229, 106, 130, 0.26);
+  box-shadow:
+    0 10px 26px rgba(37, 44, 66, 0.08),
+    0 2px 6px rgba(229, 106, 130, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
   text-decoration: none;
-  animation: bounce 2.2s ease-in-out infinite;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.arrow-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #fdfbf8;
+  background: linear-gradient(135deg, #e56a82 0%, #eb8c3f 100%);
+  box-shadow: 0 3px 10px rgba(229, 106, 130, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
 .arrow svg {
-  width: 24px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  animation: arrow-nudge 2.1s ease-in-out infinite;
 }
 
 .arrow:hover,
 .arrow:focus-visible {
-  color: var(--o-tx);
-  border-color: color-mix(in srgb, var(--o) 55%, transparent);
-  background: linear-gradient(135deg, #fad6c8 0%, #fdfbf8 48%, #cce1fa 100%);
-  box-shadow: var(--orb-shadow-hover);
+  transform: translateY(-2px);
+  border-color: rgba(229, 106, 130, 0.5);
+  box-shadow:
+    0 14px 30px rgba(37, 44, 66, 0.11),
+    0 4px 12px rgba(235, 140, 63, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
   outline: none;
 }
 
-@keyframes bounce {
+.arrow:hover .arrow-orb,
+.arrow:focus-visible .arrow-orb {
+  transform: scale(1.06);
+  box-shadow: 0 5px 14px rgba(229, 106, 130, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+@keyframes arrow-nudge {
 
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(-1px);
   }
 
   50% {
-    transform: translateY(9px);
+    transform: translateY(2.5px);
   }
 }
 
@@ -5160,8 +5185,13 @@ path.prov:not(.sprov):hover {
 
   .arrow {
     margin-top: 1.4rem;
-    width: 56px;
-    height: 56px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .arrow-orb {
+    width: 36px;
+    height: 36px;
   }
 
   .legend {
@@ -5198,13 +5228,18 @@ path.prov:not(.sprov):hover {
   }
 
   .hero-inner {
-    background: radial-gradient(ellipse 96% 92% at 50% 48%, #fdfbf8f4 54%, #fdfbf8c8 84%, transparent 100%);
+    background: radial-gradient(ellipse closest-side at 50% 50%, rgba(253, 251, 248, 0.94) 0%, rgba(253, 251, 248, 0.72) 68%, rgba(253, 251, 248, 0) 100%);
   }
 
   .arrow {
-    margin-top: 1.6rem;
-    width: 58px;
-    height: 58px;
+    margin-top: 1.5rem;
+    width: 52px;
+    height: 52px;
+  }
+
+  .arrow-orb {
+    width: 38px;
+    height: 38px;
   }
 
   .stage,
@@ -5683,6 +5718,7 @@ path.prov:not(.sprov):hover {
   }
 
   .arrow,
+  .arrow svg,
   .inline-person:hover .am.a2,
   .legend .pulse,
   .ps-callout.in,

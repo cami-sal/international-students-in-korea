@@ -6348,8 +6348,9 @@
       });
       lg2.innerHTML = `<button type="button" id="oth" class="oth-btn${s.hl.includes("o") ? " pulse" : ""}"><i style="background:${LC.o}"></i>${UI.seeOthersBtn}</button>`;
       if (cap2) {
-        cap2.textContent = s.note || "";
-        cap2.classList.toggle("show", Boolean(s.note));
+        const nextNote = s.note || "";
+        if (cap2.textContent !== nextNote) cap2.textContent = nextNote;
+        cap2.classList.toggle("show", Boolean(nextNote));
       }
       const othBtn = document.getElementById("oth");
       if (othBtn) othBtn.addEventListener("click", openDrill);
@@ -6534,28 +6535,10 @@
 
   c2.addEventListener("pointermove", (e) => {
     c2.style.cursor = nearOthers(e) ? "pointer" : "";
-    if (!cur2 || cur2.mode !== "l") return;
-
-    const vx = clientToSvgX(c2, e.clientX, e.clientY);
-    const maxIdx = Math.floor(curR + 1e-6);
-    const idx = Math.max(0, Math.min(maxIdx, Math.round((vx - X0) / (XW / MAX_I))));
-
-    gd.setAttribute("x1", X(idx));
-    gd.setAttribute("x2", X(idx));
-    gd.setAttribute("opacity", 1);
-
-    const capEl = document.getElementById("cap2");
-    if (capEl) {
-      capEl.textContent =
-        `${YR[idx]} · ` +
-        KO.map((k) => `${LS[k]} ${SER[k][idx].toLocaleString("en-US")}`).join(" · ");
-    }
   });
 
   c2.addEventListener("pointerleave", () => {
     gd.setAttribute("opacity", 0);
-    const capEl = document.getElementById("cap2");
-    if (capEl && cur2 && cur2.note) capEl.textContent = cur2.note;
   });
 
   const handleBarHover = (e) => {

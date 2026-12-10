@@ -4,12 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>100 students: who studies in Korea</title>
+  <title>International Students in Korea</title>
   <meta name="description"
     content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
   <meta name="theme-color" content="#f9f6f1">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="100 students: who studies in Korea">
+  <meta property="og:title" content="International Students in Korea">
   <meta property="og:description"
     content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -341,7 +341,6 @@
         <!-- Chapter 1 (0–900): Layered pastel Korean hills, rising sun & wooden palace garden bridge -->
         <g>
           <circle cx="62" cy="182" r="42" fill="url(#pgl-sun)" opacity="0.92" />
-          <path d="M26 162A42 42 0 0 1 102 172Q64 182 26 162Z" fill="#9ca7ea" opacity="0.62" />
           <!-- Organic curved rolling pink, turquoise & mist hills (no straight cliff drops) -->
           <path d="M-20 218C52 186 132 216 196 286C222 316 196 376 134 408C74 438 22 454 -20 462Z"
             fill="url(#pgl-pink)" />
@@ -774,7 +773,6 @@
         <!-- Chapter 2 (900–1800): Pastel hills, rising sun & angled wooden Korean garden bridge -->
         <g>
           <circle cx="196" cy="1126" r="44" fill="url(#pgr-sun)" opacity="0.92" />
-          <path d="M234 1104A44 44 0 0 0 154 1114Q194 1126 234 1104Z" fill="#9ca7ea" opacity="0.62" />
           <path d="M280 1164C208 1132 128 1162 64 1232C38 1262 64 1322 126 1354C186 1384 238 1400 280 1408Z"
             fill="url(#pgr-sakura)" />
           <path d="M280 1236C194 1194 98 1212 36 1278C16 1302 44 1364 112 1396C174 1424 232 1436 280 1442Z"
@@ -811,9 +809,8 @@
           <use href="#pgr-bush" transform="translate(-88 2322) scale(0.92)" fill="url(#pgr-bush-m)" opacity="0.86" />
           <use href="#pgr-cloud" transform="translate(8 2354) scale(1.08)" />
         </g>
-        <path
-          d="M280 2164C208 2158 134 2164 62 2180L62 2202C134 2186 208 2182 280 2188Z"
-          fill="url(#pgr-road)" stroke="#e4dfd6" stroke-width="1" />
+        <path d="M280 2164C208 2158 134 2164 62 2180L62 2202C134 2186 208 2182 280 2188Z" fill="url(#pgr-road)"
+          stroke="#e4dfd6" stroke-width="1" />
         <use href="#spr-read" transform="translate(154 2124) scale(-0.84 0.84)" fill="#4e90e0" opacity="0.8" />
         <use href="#spr-read" transform="translate(196 2125) scale(-0.8 0.8)" fill="#eb8c3f" opacity="0.78" />
 
@@ -981,6 +978,25 @@
           <stop offset="56%" stop-color="#fad0dc" stop-opacity="0.52" />
           <stop offset="100%" stop-color="#f9f6f1" stop-opacity="0" />
         </linearGradient>
+        <!-- Soft horizontal feather masks so Left & Right architectural wings dissolve organically into the center -->
+        <linearGradient id="hg-mask-l" gradientUnits="userSpaceOnUse" x1="358" y1="0" x2="452" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="38%" stop-color="#ffffff" stop-opacity="0.72" />
+          <stop offset="74%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <mask id="hm-wing-l" maskUnits="userSpaceOnUse" x="-40" y="0" width="540" height="720">
+          <rect x="-40" y="0" width="540" height="720" fill="url(#hg-mask-l)" />
+        </mask>
+        <linearGradient id="hg-mask-r" gradientUnits="userSpaceOnUse" x1="984" y1="0" x2="1078" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="26%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="62%" stop-color="#ffffff" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+        </linearGradient>
+        <mask id="hm-wing-r" maskUnits="userSpaceOnUse" x="940" y="0" width="540" height="720">
+          <rect x="940" y="0" width="540" height="720" fill="url(#hg-mask-r)" />
+        </mask>
         <!-- Reusable Korean stone lotus-bud balustrade pillar -->
         <g id="h-post">
           <rect x="-4" y="0" width="8" height="20" rx="1.6" fill="#8faee6" />
@@ -1041,13 +1057,11 @@
         </g>
       </defs>
 
-      <!-- Soft layered Korean mountains & rising golden sun with periwinkle crescent cap -->
+      <!-- Soft layered Korean mountains & rising golden sun -->
       <g opacity="0.9">
         <circle cx="152" cy="146" r="56" fill="url(#hg-sun)" opacity="0.94" />
-        <path d="M104 120A56 56 0 0 1 206 132Q156 146 104 120Z" fill="#9ca7ea" opacity="0.62" />
-        <path d="M-30 302C84 188 228 176 378 272C462 326 534 388 624 432L624 720L-30 720Z" fill="url(#hg-mtn-l)" />
-        <path d="M1470 286C1346 170 1206 168 1060 264C968 326 892 390 808 438L808 720L1470 720Z"
-          fill="url(#hg-mtn-r)" />
+        <path d="M-30 302C84 188 228 176 378 272C478 336 588 452 708 720L-30 720Z" fill="url(#hg-mtn-l)" />
+        <path d="M1470 286C1346 170 1206 168 1060 264C954 334 844 452 728 720L1470 720Z" fill="url(#hg-mtn-r)" />
       </g>
 
       <!-- Misty distant horizon sakura, peach & sage-mint trees -->
@@ -1059,7 +1073,7 @@
       </g>
 
       <!-- LEFT KOREAN ARCHITECTURAL WING: Gwangan Suspension Bridge, Hanok, Modern Café & Hongyegyo Stone Arches -->
-      <g>
+      <g mask="url(#hm-wing-l)">
         <!-- Distant Gwangan suspension cables & twin pylon rising on left -->
         <path d="M-20 278Q120 248 242 152" fill="none" stroke="#99b6ea" stroke-width="2.4" opacity="0.82" />
         <path d="M262 152Q338 238 418 292" fill="none" stroke="#99b6ea" stroke-width="2.2" opacity="0.74" />
@@ -1073,7 +1087,7 @@
         <use href="#h-pylon" transform="translate(252 144)" />
 
         <!-- Soft hills & clouds tucked behind Deck L1 buildings -->
-        <path d="M-30 326C96 276 244 274 416 336L416 492L-30 492Z" fill="url(#hg-sakura)" opacity="0.52" />
+        <path d="M-30 326C106 274 268 272 490 364L490 500L-30 500Z" fill="url(#hg-sakura)" opacity="0.52" />
         <use href="#h-cl" transform="translate(342 292) scale(0.95)" />
 
         <!-- Upper-left modern Korean mint café / studio building (open doorway at x=58) -->
@@ -1111,15 +1125,15 @@
         </g>
 
         <!-- Left Hongyegyo Rainbow Stone Arch Bridge Masonry supporting L1 & opening onto L2 -->
-        <path d="M-20 344C110 310 248 306 388 354L388 576L-20 576Z" fill="url(#hg-stone)" />
+        <path d="M-20 344C110 310 248 306 388 354Q428 368 468 386L468 584L-20 584Z" fill="url(#hg-stone)" />
         <!-- Two vaulted stone arch passageways opening onto Lower-Left Road L2 (x=104 and x=242) -->
         <path d="M54 576L54 468A50 50 0 0 1 154 468L154 576Z" fill="#7795d8" opacity="0.3" />
         <path d="M64 576L64 468A40 40 0 0 1 144 468L144 576Z" fill="url(#hg-arch-in)" />
         <path d="M196 576L196 474A46 46 0 0 1 288 474L288 576Z" fill="#7795d8" opacity="0.3" />
         <path d="M206 576L206 474A36 36 0 0 1 278 474L278 576Z" fill="url(#hg-arch-in)" />
         <!-- Soft pastel hills & clouds cushioning the right edge and bottom below L2 (no abrupt cuts!) -->
-        <path d="M-30 568C118 524 274 526 446 592L446 720L-30 720Z" fill="url(#hg-aqua)" opacity="0.7" />
-        <path d="M-30 618C128 576 286 604 456 648L456 720L-30 720Z" fill="url(#hg-sakura)" opacity="0.68" />
+        <path d="M-30 568C118 524 274 526 500 614L500 720L-30 720Z" fill="url(#hg-aqua)" opacity="0.7" />
+        <path d="M-30 618C128 576 286 604 500 662L500 720L-30 720Z" fill="url(#hg-sakura)" opacity="0.68" />
         <use href="#h-cl" transform="translate(384 522) scale(1.1)" />
         <use href="#h-cl" transform="translate(154 624) scale(1.25)" />
         <!-- Lotus-bud balustrade pillars on open gaps along L1 -->
@@ -1137,30 +1151,32 @@
           <use href="#h-tree-s" transform="translate(174 548) scale(0.98)" />
           <use href="#h-tree-g" transform="translate(334 560) scale(0.96)" />
         </g>
+
+        <!-- Left sweeping Korean promenade roads + raised stone front sidewalks (L1 upper, L2 lower) -->
+        <path d="M-20 330C110 296 248 292 388 340L468 368L460 392L380 364C244 316 112 320 -20 354Z" fill="url(#hg-road)"
+          stroke="#ded7cd" stroke-width="1.2" />
+        <path d="M-20 342C110 308 248 304 384 352L464 380" fill="none" stroke="#d8d1c7" stroke-width="1"
+          stroke-dasharray="4 7" opacity="0.78" />
+        <path d="M-20 354C112 320 244 316 380 364L460 392L456 403L376 375C242 327 112 331 -20 365Z" fill="url(#hg-sw)"
+          stroke="#cfc5b6" stroke-width="1.1" />
+        <path d="M-20 359.5C112 325.5 243 321.5 378 369.5L458 397.5" fill="none" stroke="#c8beb0" stroke-width="1"
+          stroke-dasharray="1.4 16" opacity="0.62" />
+        <path d="M-20 365C112 331 242 327 376 375L456 403" fill="none" stroke="#bfb4a4" stroke-width="1.8"
+          opacity="0.86" />
+        <path d="M-20 564C118 522 260 518 424 574L490 597L482 623L416 600C256 544 120 548 -20 590Z" fill="url(#hg-road)"
+          stroke="#ded7cd" stroke-width="1.2" />
+        <path d="M-20 577C118 535 260 531 420 587L486 610" fill="none" stroke="#d8d1c7" stroke-width="1"
+          stroke-dasharray="4 7" opacity="0.78" />
+        <path d="M-20 590C120 548 256 544 416 600L482 623L478 635L412 612C254 556 120 560 -20 602Z" fill="url(#hg-sw)"
+          stroke="#cfc5b6" stroke-width="1.15" />
+        <path d="M-20 596C120 554 255 550 414 606L480 629" fill="none" stroke="#c8beb0" stroke-width="1.1"
+          stroke-dasharray="1.5 18" opacity="0.62" />
+        <path d="M-20 602C120 560 254 556 412 612L478 635" fill="none" stroke="#bfb4a4" stroke-width="2"
+          opacity="0.88" />
       </g>
 
-      <!-- Left sweeping Korean promenade roads + raised stone front sidewalks (L1 upper, L2 lower) -->
-      <path d="M-20 330C110 296 248 292 388 340L380 364C244 316 112 320 -20 354Z" fill="url(#hg-road)" stroke="#ded7cd"
-        stroke-width="1.2" />
-      <path d="M-20 342C110 308 248 304 384 352" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
-        opacity="0.78" />
-      <path d="M-20 354C112 320 244 316 380 364L376 375C242 327 112 331 -20 365Z" fill="url(#hg-sw)" stroke="#cfc5b6"
-        stroke-width="1.1" />
-      <path d="M-20 359.5C112 325.5 243 321.5 378 369.5" fill="none" stroke="#c8beb0" stroke-width="1"
-        stroke-dasharray="1.4 16" opacity="0.62" />
-      <path d="M-20 365C112 331 242 327 376 375" fill="none" stroke="#bfb4a4" stroke-width="1.8" opacity="0.86" />
-      <path d="M-20 564C118 522 260 518 424 574L416 600C256 544 120 548 -20 590Z" fill="url(#hg-road)" stroke="#ded7cd"
-        stroke-width="1.2" />
-      <path d="M-20 577C118 535 260 531 420 587" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
-        opacity="0.78" />
-      <path d="M-20 590C120 548 256 544 416 600L412 612C254 556 120 560 -20 602Z" fill="url(#hg-sw)" stroke="#cfc5b6"
-        stroke-width="1.15" />
-      <path d="M-20 596C120 554 255 550 414 606" fill="none" stroke="#c8beb0" stroke-width="1.1"
-        stroke-dasharray="1.5 18" opacity="0.62" />
-      <path d="M-20 602C120 560 254 556 412 612" fill="none" stroke="#bfb4a4" stroke-width="2" opacity="0.88" />
-
       <!-- RIGHT KOREAN ARCHITECTURAL WING: N Seoul Tower, Gwanghwamun Gatehouse, Modern Houses & Hongyegyo Bridge -->
-      <g>
+      <g mask="url(#hm-wing-r)">
         <!-- Distant N Seoul Tower perched on right hill + modern Seoul mini-towers -->
         <g transform="translate(1236 74)" fill="#9aa8d8" opacity="0.76">
           <rect x="-2" y="0" width="4" height="30" rx="1.5" />
@@ -1187,7 +1203,7 @@
         </g>
 
         <!-- Soft hills & tucked clouds behind Deck R1 buildings -->
-        <path d="M1024 334C1164 274 1318 268 1470 318L1470 492L1024 492Z" fill="url(#hg-sakura)" opacity="0.54" />
+        <path d="M950 364C1130 270 1308 266 1470 318L1470 500L950 500Z" fill="url(#hg-sakura)" opacity="0.54" />
         <use href="#h-cl" transform="translate(1078 296) scale(0.95)" />
 
         <!-- Sunlit Gwanghwamun-inspired Korean Palace Gatehouse (open grand portal at x=1161) -->
@@ -1223,7 +1239,7 @@
         </g>
 
         <!-- Right Hongyegyo Stone Arch Bridge Masonry supporting R1 & opening onto R2 -->
-        <path d="M1044 348C1176 300 1318 300 1460 340L1460 584L1044 584Z" fill="url(#hg-stone)" />
+        <path d="M964 377Q1004 362 1044 348C1176 300 1318 300 1460 340L1460 584L964 584Z" fill="url(#hg-stone)" />
         <!-- Two vaulted stone arch passageways opening onto Lower-Right Road R2 (x=1152 and x=1308) -->
         <path d="M1104 584L1104 472A48 48 0 0 1 1200 472L1200 584Z" fill="#7795d8" opacity="0.3" />
         <path d="M1114 584L1114 472A38 38 0 0 1 1190 472L1190 584Z" fill="url(#hg-arch-in)" />
@@ -1231,8 +1247,8 @@
         <path d="M1268 584L1268 466A40 40 0 0 1 1348 466L1348 584Z" fill="url(#hg-arch-in)" />
 
         <!-- Soft pastel hills & clouds softening the inner edge & bottom below R2 -->
-        <path d="M994 592C1156 524 1316 522 1470 576L1470 720L994 720Z" fill="url(#hg-apricot)" opacity="0.62" />
-        <path d="M994 636C1162 590 1326 600 1470 640L1470 720L994 720Z" fill="url(#hg-sakura)" opacity="0.66" />
+        <path d="M940 616C1134 522 1308 520 1470 576L1470 720L940 720Z" fill="url(#hg-apricot)" opacity="0.62" />
+        <path d="M940 656C1140 588 1320 598 1470 640L1470 720L940 720Z" fill="url(#hg-sakura)" opacity="0.66" />
         <use href="#h-cl" transform="translate(1056 534) scale(1.12)" />
         <use href="#h-cl" transform="translate(1284 624) scale(1.25)" />
         <!-- Lotus-bud balustrade pillars on open gaps along R1 -->
@@ -1251,27 +1267,29 @@
           <use href="#h-tree-g" transform="translate(1228 552) scale(0.98)" />
           <use href="#h-tree-s" transform="translate(1396 564) scale(1.0)" />
         </g>
-      </g>
 
-      <!-- Right sweeping Korean promenade roads + raised stone front sidewalks (R1 upper, R2 lower) -->
-      <path d="M1044 334C1176 286 1318 286 1460 326L1460 350C1318 310 1180 310 1052 358Z" fill="url(#hg-road)"
-        stroke="#ded7cd" stroke-width="1.2" />
-      <path d="M1048 346C1178 298 1318 298 1460 338" fill="none" stroke="#d8d1c7" stroke-width="1"
-        stroke-dasharray="4 7" opacity="0.78" />
-      <path d="M1052 358C1180 310 1318 310 1460 350L1460 361C1318 321 1182 321 1056 369Z" fill="url(#hg-sw)"
-        stroke="#cfc5b6" stroke-width="1.1" />
-      <path d="M1054 363.5C1181 315.5 1318 315.5 1460 355.5" fill="none" stroke="#c8beb0" stroke-width="1"
-        stroke-dasharray="1.4 16" opacity="0.62" />
-      <path d="M1056 369C1182 321 1318 321 1460 361" fill="none" stroke="#bfb4a4" stroke-width="1.8" opacity="0.86" />
-      <path d="M1016 584C1160 526 1310 526 1460 572L1460 598C1310 552 1164 552 1024 610Z" fill="url(#hg-road)"
-        stroke="#ded7cd" stroke-width="1.2" />
-      <path d="M1020 597C1162 539 1310 539 1460 585" fill="none" stroke="#d8d1c7" stroke-width="1"
-        stroke-dasharray="4 7" opacity="0.78" />
-      <path d="M1024 610C1164 552 1310 552 1460 598L1460 610C1310 564 1166 564 1028 622Z" fill="url(#hg-sw)"
-        stroke="#cfc5b6" stroke-width="1.15" />
-      <path d="M1026 616C1165 558 1310 558 1460 604" fill="none" stroke="#c8beb0" stroke-width="1.1"
-        stroke-dasharray="1.5 18" opacity="0.62" />
-      <path d="M1028 622C1166 564 1310 564 1460 610" fill="none" stroke="#bfb4a4" stroke-width="2" opacity="0.88" />
+        <!-- Right sweeping Korean promenade roads + raised stone front sidewalks (R1 upper, R2 lower) -->
+        <path d="M964 363L1044 334C1176 286 1318 286 1460 326L1460 350C1318 310 1180 310 1052 358L972 387Z"
+          fill="url(#hg-road)" stroke="#ded7cd" stroke-width="1.2" />
+        <path d="M968 375L1048 346C1178 298 1318 298 1460 338" fill="none" stroke="#d8d1c7" stroke-width="1"
+          stroke-dasharray="4 7" opacity="0.78" />
+        <path d="M972 387L1052 358C1180 310 1318 310 1460 350L1460 361C1318 321 1182 321 1056 369L976 398Z"
+          fill="url(#hg-sw)" stroke="#cfc5b6" stroke-width="1.1" />
+        <path d="M974 392.5L1054 363.5C1181 315.5 1318 315.5 1460 355.5" fill="none" stroke="#c8beb0" stroke-width="1"
+          stroke-dasharray="1.4 16" opacity="0.62" />
+        <path d="M976 398L1056 369C1182 321 1318 321 1460 361" fill="none" stroke="#bfb4a4" stroke-width="1.8"
+          opacity="0.86" />
+        <path d="M950 611L1016 584C1160 526 1310 526 1460 572L1460 598C1310 552 1164 552 1024 610L958 637Z"
+          fill="url(#hg-road)" stroke="#ded7cd" stroke-width="1.2" />
+        <path d="M954 624L1020 597C1162 539 1310 539 1460 585" fill="none" stroke="#d8d1c7" stroke-width="1"
+          stroke-dasharray="4 7" opacity="0.78" />
+        <path d="M958 637L1024 610C1164 552 1310 552 1460 598L1460 610C1310 564 1166 564 1028 622L962 649Z"
+          fill="url(#hg-sw)" stroke="#cfc5b6" stroke-width="1.15" />
+        <path d="M960 643L1026 616C1165 558 1310 558 1460 604" fill="none" stroke="#c8beb0" stroke-width="1.1"
+          stroke-dasharray="1.5 18" opacity="0.62" />
+        <path d="M962 649L1028 622C1166 564 1310 564 1460 610" fill="none" stroke="#bfb4a4" stroke-width="2"
+          opacity="0.88" />
+      </g>
 
       <!-- Live animated Korean promenade student icons (populated & animated by app.js) -->
       <g id="heroPeople"></g>
@@ -1289,9 +1307,11 @@
         </svg> icon stands for about 3,000 of the 307,464 international students enrolled in Korean higher education in
         April 2026. Scroll to see who they are, where they come from and where they study.</p>
       <a class="arrow" href="#w2" aria-label="Scroll to start">
-        <svg viewBox="0 0 28 32" aria-hidden="true">
-          <path d="M14 4v22M6 19l8 8 8-8" />
-        </svg>
+        <span class="arrow-orb" aria-hidden="true">
+          <svg viewBox="0 0 20 20">
+            <path d="M10 4.5v10.5M5.75 10.75L10 15l4.25-4.25" />
+          </svg>
+        </span>
       </a>
     </div>
   </header>
@@ -1508,7 +1528,8 @@
           <aside class="stage-side-pie" id="stageSidePie" aria-live="polite"></aside>
         </div>
         <aside class="map-info" id="mapInfo" aria-live="polite"></aside>
-        <aside class="map-rank" id="mapRank" aria-label="Korean regions ranked by international student population"></aside>
+        <aside class="map-rank" id="mapRank" aria-label="Korean regions ranked by international student population">
+        </aside>
         <div class="univ-wrap" id="univWrap"
           aria-label="Interactive horizontal lollipop graph of all 389 Korean host campuses">
           <div class="univ-bar">

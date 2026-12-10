@@ -197,7 +197,7 @@
       mode: "t"
     },
     {
-      h: "Now, where did they come from?",
+      h: "Where do they mainly come from?",
       t: "To compare countries from a shared 2010 baseline, the chart zooms in on 2010–2026. Keep scrolling and the race begins: every line grows year by year.",
       lim: 2026,
       mode: "l",
