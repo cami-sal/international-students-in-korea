@@ -6,15 +6,16 @@ An interactive scrollytelling data visualization exploring the 307,464 internati
 
 ```text
 .
-├── index.html      # Main HTML entry point (GitHub Pages ready)
-├── favicon.svg     # Lightweight SVG favicon
+├── index.html          # Main HTML entry point (GitHub Pages ready)
+├── favicon.svg         # Lightweight SVG favicon
 ├── css/
-│   └── styles.css  # Responsive light-paper risograph stylesheet
+│   └── styles.css      # Responsive light-paper risograph stylesheet
 ├── js/
-│   ├── data.js     # Datasets (incl. top 100 universities), narrative steps, and simplified KOSTAT map paths
-│   └── app.js      # Interactive charts, maps, 100-figure stage, university building treemap, scroll sync
-├── .gitignore      # Ignores OS and local editor files
-├── .nojekyll       # Disables Jekyll processing on GitHub Pages
+│   ├── data.js         # Datasets (incl. all 389 host campuses), narrative steps, and KOSTAT map paths
+│   ├── globe-data.js   # 191-country & world landmass dataset for the interactive 3D Earth globe
+│   └── app.js          # Interactive charts, maps, 3D globe, 389-campus lollipop graph, scroll sync & animations
+├── .gitignore          # Ignores OS, local editor, and raw Excel data files
+├── .nojekyll           # Disables Jekyll processing on GitHub Pages
 └── README.md
 ```
 

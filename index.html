@@ -19,12 +19,29 @@
 <body>
   <div class="prog" id="prog" aria-hidden="true"></div>
 
+  <div class="chap-nav-zone" id="chapNavZone">
+    <button type="button" class="chap-handle" id="chapHandle" aria-expanded="false" aria-controls="chapNav"
+      aria-label="Open chapter navigation">
+      <i class="chap-dot" id="chapHandleDot" aria-hidden="true"></i>
+      <span id="chapHandleLabel">Intro</span>
+      <svg viewBox="0 0 12 8" aria-hidden="true">
+        <path d="M1.5 1.8L6 6.2L10.5 1.8" />
+      </svg>
+    </button>
+    <nav class="chap-nav" id="chapNav" aria-label="Story chapters"></nav>
+  </div>
+
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Language switcher">
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+    <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+  </div>
+
   <!-- Long scroll-linked pastel architectural margin panoramas (paths, campus buildings, walking & book-reading icons) -->
   <div class="page-scenery" id="pageScenery" aria-hidden="true">
     <svg class="page-side side-l" viewBox="0 0 260 3600" preserveAspectRatio="xMinYMin slice">
       <defs>
         <filter id="psl-grain" x="-4%" y="-2%" width="108%" height="104%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="31" result="n" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="31" result="n" />
           <feColorMatrix type="matrix" in="n" result="g"
             values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42" />
           <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
@@ -67,6 +84,17 @@
           <stop offset="0%" stop-color="#8982bd" stop-opacity="0.78" />
           <stop offset="55%" stop-color="#a29fd6" stop-opacity="0.66" />
           <stop offset="100%" stop-color="#82b8df" stop-opacity="0.52" />
+        </linearGradient>
+        <linearGradient id="pgl-river" x1="0" y1="0.2" x2="1" y2="0.85">
+          <stop offset="0%" stop-color="#69c2e8" stop-opacity="0.78" />
+          <stop offset="44%" stop-color="#89d9e8" stop-opacity="0.68" />
+          <stop offset="78%" stop-color="#bceaf0" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#f9f6f1" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="pgl-river-deep" x1="0" y1="0" x2="1" y2="0.6">
+          <stop offset="0%" stop-color="#5caee0" stop-opacity="0.54" />
+          <stop offset="60%" stop-color="#7ecfe4" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#c6edf2" stop-opacity="0" />
         </linearGradient>
         <linearGradient id="pgl-bridge" x1="0" y1="0" x2="1" y2="0.6">
           <stop offset="0%" stop-color="#88a8ec" stop-opacity="0.76" />
@@ -120,7 +148,8 @@
         </radialGradient>
         <!-- Soft scalloped cloud & storybook bush shapes to melt all architectural edges seamlessly -->
         <g id="pgl-cloud">
-          <path d="M-24 44C-24 18 4 4 32 10C48 -6 84 -6 102 12C126 6 154 18 162 38C178 40 192 52 190 66C188 82 162 90 128 90L-24 90Z"
+          <path
+            d="M-24 44C-24 18 4 4 32 10C48 -6 84 -6 102 12C126 6 154 18 162 38C178 40 192 52 190 66C188 82 162 90 128 90L-24 90Z"
             fill="url(#pgl-cloud-g)" />
         </g>
         <g id="pgl-bush">
@@ -137,7 +166,8 @@
           <path d="M54 132Q96 123 138 132L138 146L54 146Z" fill="url(#pgl-aqua)" opacity="0.88" />
           <!-- Carved stone parapet balustrade panel following the arch curve -->
           <path d="M-18 52Q94 14 206 56L206 76Q94 34 -18 72Z" fill="#a8c3ec" opacity="0.86" />
-          <path d="M-18 52Q94 14 206 56" fill="none" stroke="#dce9fb" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+          <path d="M-18 52Q94 14 206 56" fill="none" stroke="#dce9fb" stroke-width="3" stroke-linecap="round"
+            opacity="0.9" />
           <!-- Iconic Korean 4-lobed lotus/cloud cutouts along the stone parapet -->
           <g fill="#fdfbf8" opacity="0.88">
             <ellipse cx="32" cy="54" rx="7.5" ry="4.5" transform="rotate(-11 32 54)" />
@@ -197,17 +227,21 @@
           <!-- Sweeping catenary main suspension cables -->
           <path d="M-22 108Q10 78 30 28" fill="none" stroke="#9ab8ee" stroke-width="2.4" stroke-linecap="round" />
           <path d="M46 28Q100 156 156 46" fill="none" stroke="#9ab8ee" stroke-width="2.4" stroke-linecap="round" />
-          <path d="M168 46Q196 106 232 134" fill="none" stroke="#9ab8ee" stroke-width="2.1" stroke-linecap="round" opacity="0.85" />
+          <path d="M168 46Q196 106 232 134" fill="none" stroke="#9ab8ee" stroke-width="2.1" stroke-linecap="round"
+            opacity="0.85" />
           <!-- Pylon 1: Gwangan-style twin portal tower with scalloped saddle top & tall arch -->
           <g>
-            <path d="M24 22L31 22Q38 30 45 22L52 22L52 158L45 158L45 78C45 64 31 64 31 78L31 158L24 158Z" fill="#9fb8ec" />
+            <path d="M24 22L31 22Q38 30 45 22L52 22L52 158L45 158L45 78C45 64 31 64 31 78L31 158L24 158Z"
+              fill="#9fb8ec" />
             <path d="M27 25L30 25L30 156L27 156ZM46 25L49 25L49 156L46 156Z" fill="#fdfbf8" opacity="0.58" />
             <path d="M31 44Q38 50 45 44L45 50Q38 56 31 50Z" fill="#dce8fb" opacity="0.82" />
           </g>
           <!-- Pylon 2: Slightly smaller distant twin portal tower -->
           <g>
-            <path d="M150 42L156 42Q162 49 168 42L174 42L174 172L168 172L168 94C168 82 156 82 156 94L156 172L150 172Z" fill="#99b4e8" opacity="0.92" />
-            <path d="M152.5 45L155 45L155 170L152.5 170ZM169 45L171.5 45L171.5 170L169 170Z" fill="#fdfbf8" opacity="0.52" />
+            <path d="M150 42L156 42Q162 49 168 42L174 42L174 172L168 172L168 94C168 82 156 82 156 94L156 172L150 172Z"
+              fill="#99b4e8" opacity="0.92" />
+            <path d="M152.5 45L155 45L155 170L152.5 170ZM169 45L171.5 45L171.5 170L169 170Z" fill="#fdfbf8"
+              opacity="0.52" />
             <path d="M156 62Q162 67 168 62L168 67Q162 72 156 67Z" fill="#dce8fb" opacity="0.78" />
           </g>
           <!-- Sleek double-deck truss bridge roadway -->
@@ -215,8 +249,39 @@
           <!-- Luminous warm road ribbon along upper deck -->
           <path d="M-24 121L234 153" fill="none" stroke="#fff7ec" stroke-width="2.4" opacity="0.92" />
           <!-- Subtle Gwangan diamond-truss lattice along deck girder -->
-          <path d="M-18 131L-6 123L6 134L18 126L30 137L42 129L54 140L66 132L78 143L90 135L102 146L114 138L126 149L138 141L150 152L162 144L174 155L186 147L198 158L210 150L222 161"
+          <path
+            d="M-18 131L-6 123L6 134L18 126L30 137L42 129L54 140L66 132L78 143L90 135L102 146L114 138L126 149L138 141L150 152L162 144L174 155L186 147L198 158L210 150L222 161"
             fill="none" stroke="#e4dff8" stroke-width="1.2" opacity="0.72" />
+        </g>
+        <!-- Minimalist pastel cars for the modern suspension bridge (wheels aligned to y=0) -->
+        <g id="pgl-car">
+          <ellipse cx="0" cy="-0.2" rx="11.4" ry="1.1" fill="#7c8aa6" opacity="0.24" />
+          <path
+            d="M-11.6 -3.2C-11.6 -5.5 -10.3 -6.8 -8.2 -7L-5.4 -10.4C-4.4 -11.4 -3 -11.8 -1.2 -11.8L3.4 -11.8C5.2 -11.8 6.4 -11 7.6 -9.4L9.2 -7C11 -6.6 12.2 -5.4 12.2 -3.4L12.2 -2.6C12.2 -2.1 11.7 -1.9 10.9 -1.9L-10.7 -1.9C-11.3 -1.9 -11.6 -2.4 -11.6 -3.2Z" />
+          <path d="M-6.4 -7.3L-4.3 -9.8C-3.7 -10.4 -2.8 -10.7 -1.5 -10.7L-0.4 -10.7L-0.4 -7.3Z" fill="#fdfbf8"
+            opacity="0.84" />
+          <path d="M0.9 -10.7L3.1 -10.7C4.3 -10.7 5.2 -10.1 6.1 -8.9L7.4 -7.3L0.9 -7.3Z" fill="#fdfbf8"
+            opacity="0.88" />
+          <rect x="10.5" y="-5.3" width="1.7" height="2" rx="0.8" fill="#fff6d6" />
+          <rect x="-11.6" y="-5.3" width="1.4" height="2" rx="0.7" fill="#f58c9b" opacity="0.85" />
+          <circle cx="-6.5" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="-6.5" cy="-2.2" r="0.9" fill="#eef3fa" />
+          <circle cx="6.7" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="6.7" cy="-2.2" r="0.9" fill="#eef3fa" />
+        </g>
+        <g id="pgl-van">
+          <ellipse cx="0" cy="-0.2" rx="11.2" ry="1.1" fill="#7c8aa6" opacity="0.22" />
+          <path
+            d="M-11.2 -3.2L-11.2 -9.4C-11.2 -11.4 -9.8 -12.6 -7.8 -12.6L5.8 -12.6C7.8 -12.6 9.2 -11.4 10 -9.4L11.2 -6.6C11.6 -5.8 11.8 -4.8 11.8 -3.6L11.8 -2.8C11.8 -2.2 11.3 -1.9 10.6 -1.9L-10.2 -1.9C-10.8 -1.9 -11.2 -2.4 -11.2 -3.2Z" />
+          <rect x="-9.2" y="-11" width="5.2" height="3.6" rx="1.2" fill="#fdfbf8" opacity="0.82" />
+          <rect x="-2.8" y="-11" width="5.4" height="3.6" rx="1.2" fill="#fdfbf8" opacity="0.85" />
+          <path d="M3.8 -11L6.2 -11C7.4 -11 8.3 -10.2 8.9 -8.9L9.6 -7.4L3.8 -7.4Z" fill="#fdfbf8" opacity="0.88" />
+          <rect x="10.2" y="-5.6" width="1.6" height="2" rx="0.8" fill="#fff6d6" />
+          <rect x="-11.2" y="-5.6" width="1.4" height="2" rx="0.7" fill="#f58c9b" opacity="0.85" />
+          <circle cx="-6.4" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="-6.4" cy="-2.2" r="0.9" fill="#eef3fa" />
+          <circle cx="6.4" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="6.4" cy="-2.2" r="0.9" fill="#eef3fa" />
         </g>
         <!-- Subtle side-margin person symbols: walking, waving, and sitting reading a book -->
         <g id="sp-walk">
@@ -249,9 +314,12 @@
       <!-- Organic flowing distant ridges (zero vertical/horizontal hard cutoffs) -->
       <g class="sc-far" filter="url(#psl-grain)">
         <path d="M-20 132C68 92 152 152 216 246C254 304 236 420 170 508C106 592 38 660 -20 712Z" fill="url(#pgl-mtn)" />
-        <path d="M-20 1012C76 958 158 1016 214 1134C250 1210 226 1368 154 1482C92 1580 34 1648 -20 1704Z" fill="url(#pgl-mtn)" />
-        <path d="M-20 1948C72 1894 156 1954 210 2076C244 2152 222 2324 148 2442C88 2536 30 2602 -20 2658Z" fill="url(#pgl-mtn)" />
-        <path d="M-20 2848C78 2798 158 2858 214 2978C248 3054 224 3238 152 3376C94 3488 36 3558 -20 3600Z" fill="url(#pgl-mtn)" />
+        <path d="M-20 1012C76 958 158 1016 214 1134C250 1210 226 1368 154 1482C92 1580 34 1648 -20 1704Z"
+          fill="url(#pgl-mtn)" />
+        <path d="M-20 1948C72 1894 156 1954 210 2076C244 2152 222 2324 148 2442C88 2536 30 2602 -20 2658Z"
+          fill="url(#pgl-mtn)" />
+        <path d="M-20 2848C78 2798 158 2858 214 2978C248 3054 224 3238 152 3376C94 3488 36 3558 -20 3600Z"
+          fill="url(#pgl-mtn)" />
       </g>
 
       <!-- Soft misty foliage pockets scattered down the scroll -->
@@ -273,41 +341,54 @@
           <circle cx="62" cy="182" r="42" fill="url(#pgl-sun)" opacity="0.92" />
           <path d="M26 162A42 42 0 0 1 102 172Q64 182 26 162Z" fill="#9ca7ea" opacity="0.62" />
           <!-- Organic curved rolling pink, turquoise & mist hills (no straight cliff drops) -->
-          <path d="M-20 218C52 186 132 216 196 286C222 316 196 376 134 408C74 438 22 454 -20 462Z" fill="url(#pgl-pink)" />
-          <path d="M-20 286C66 244 162 262 224 328C244 352 216 414 148 446C86 474 28 486 -20 492Z" fill="url(#pgl-aqua)" opacity="0.84" />
-          <path d="M-20 322C64 296 146 328 214 396C232 414 192 458 124 476C64 492 18 498 -20 500Z" fill="url(#pgl-mist-w)" />
+          <path d="M-20 218C52 186 132 216 196 286C222 316 196 376 134 408C74 438 22 454 -20 462Z"
+            fill="url(#pgl-pink)" />
+          <path d="M-20 286C66 244 162 262 224 328C244 352 216 414 148 446C86 474 28 486 -20 492Z" fill="url(#pgl-aqua)"
+            opacity="0.84" />
+          <path d="M-20 322C64 296 146 328 214 396C232 414 192 458 124 476C64 492 18 498 -20 500Z"
+            fill="url(#pgl-mist-w)" />
+          <!-- People standing behind the stone bridge balustrade -->
+          <use href="#sp-walk" transform="translate(64 362.5) scale(0.76)" fill="#4e90e0" opacity="0.88" />
+          <use href="#sp-wave" transform="translate(108 363.5) scale(0.74)" fill="#eb8c3f" opacity="0.88" />
           <!-- Traditional Korean rainbow stone arch bridge (Hongyegyo) -->
           <use href="#pgl-stone-bridge" transform="translate(0 338)" />
           <!-- Soft curved blush-apricot hills & bushes cushioning the bridge landing -->
-          <path d="M-20 474C64 446 154 476 196 554C220 598 184 666 112 706C56 736 16 752 -20 760Z" fill="url(#pgl-pink)" opacity="0.76" />
-          <path d="M-20 538C56 514 128 548 164 624C182 664 142 722 72 754C32 772 4 780 -20 784Z" fill="url(#pgl-apricot)" opacity="0.58" />
+          <path d="M-20 474C64 446 154 476 196 554C220 598 184 666 112 706C56 736 16 752 -20 760Z" fill="url(#pgl-pink)"
+            opacity="0.76" />
+          <path d="M-20 538C56 514 128 548 164 624C182 664 142 722 72 754C32 772 4 780 -20 784Z"
+            fill="url(#pgl-apricot)" opacity="0.58" />
           <use href="#pgl-bush" transform="translate(96 446) scale(0.86)" fill="url(#pgl-bush-m)" opacity="0.84" />
           <use href="#pgl-cloud" transform="translate(10 668) scale(1.05)" />
         </g>
-        <use href="#sp-walk" transform="translate(64 348) scale(0.76)" fill="#4e90e0" opacity="0.76" />
-        <use href="#sp-wave" transform="translate(108 352) scale(0.74)" fill="#eb8c3f" opacity="0.76" />
 
         <!-- Chapter 2 (900–1800): Traditional Korean Hanok house nestled in bushes & soft clouds -->
         <g filter="url(#psl-grain)">
-          <path d="M-20 1054C68 1016 158 1044 212 1126C240 1168 214 1296 146 1384C88 1458 32 1488 -20 1500Z" fill="url(#pgl-aqua)" opacity="0.6" />
-          <path d="M72 1138Q126 1130 168 1104Q184 1124 214 1132L204 1142Q144 1144 80 1148Z" fill="url(#pgl-roof)" opacity="0.58" />
+          <path d="M-20 1054C68 1016 158 1044 212 1126C240 1168 214 1296 146 1384C88 1458 32 1488 -20 1500Z"
+            fill="url(#pgl-aqua)" opacity="0.6" />
+          <path d="M72 1138Q126 1130 168 1104Q184 1124 214 1132L204 1142Q144 1144 80 1148Z" fill="url(#pgl-roof)"
+            opacity="0.58" />
           <rect x="92" y="1144" width="96" height="72" rx="4" fill="#fff8ef" opacity="0.72" />
           <!-- Main foreground traditional Hanok house -->
           <rect x="-12" y="1220" width="154" height="128" rx="4" fill="#fdf8f1" opacity="0.94" />
           <rect x="6" y="1220" width="8" height="128" fill="#d9a074" opacity="0.68" />
           <rect x="62" y="1220" width="8" height="128" fill="#d9a074" opacity="0.68" />
           <rect x="118" y="1220" width="8" height="128" fill="#d9a074" opacity="0.68" />
-          <rect x="20" y="1244" width="36" height="66" rx="2" fill="#fce8c8" opacity="0.78" stroke="#d9a074" stroke-width="1.4" />
+          <rect x="20" y="1244" width="36" height="66" rx="2" fill="#fce8c8" opacity="0.78" stroke="#d9a074"
+            stroke-width="1.4" />
           <path d="M38 1244V1310M20 1266H56M20 1288H56" stroke="#d9a074" stroke-width="1" opacity="0.55" />
-          <rect x="76" y="1244" width="36" height="66" rx="2" fill="#fce8c8" opacity="0.78" stroke="#d9a074" stroke-width="1.4" />
+          <rect x="76" y="1244" width="36" height="66" rx="2" fill="#fce8c8" opacity="0.78" stroke="#d9a074"
+            stroke-width="1.4" />
           <path d="M94 1244V1310M76 1266H112M76 1288H112" stroke="#d9a074" stroke-width="1" opacity="0.55" />
-          <path d="M-24 1222C18 1218 52 1190 72 1166C106 1192 146 1212 184 1206C174 1226 156 1236 132 1234L-24 1236Z" fill="url(#pgl-roof)" />
-          <path d="M-24 1172Q46 1176 74 1164" fill="none" stroke="#766fad" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+          <path d="M-24 1222C18 1218 52 1190 72 1166C106 1192 146 1212 184 1206C174 1226 156 1236 132 1234L-24 1236Z"
+            fill="url(#pgl-roof)" />
+          <path d="M-24 1172Q46 1176 74 1164" fill="none" stroke="#766fad" stroke-width="4" stroke-linecap="round"
+            opacity="0.65" />
           <!-- Traditional stone courtyard wall (damjang) softened by scalloped bushes & clouds -->
           <path d="M-20 1344L172 1344C178 1368 172 1396 154 1412L-20 1412Z" fill="url(#pgl-apricot)" opacity="0.52" />
           <path d="M-22 1342Q78 1338 182 1342L178 1352L-22 1352Z" fill="url(#pgl-roof)" opacity="0.72" />
           <!-- Rolling pastel hill + bushes & cloud bed completely dissolving the base -->
-          <path d="M-20 1428C62 1408 144 1438 186 1510C214 1558 176 1644 102 1692C48 1726 12 1742 -20 1750Z" fill="url(#pgl-sky)" opacity="0.66" />
+          <path d="M-20 1428C62 1408 144 1438 186 1510C214 1558 176 1644 102 1692C48 1726 12 1742 -20 1750Z"
+            fill="url(#pgl-sky)" opacity="0.66" />
           <use href="#pgl-bush" transform="translate(106 1364) scale(0.84)" fill="url(#pgl-bush-p)" opacity="0.84" />
           <use href="#pgl-bush" transform="translate(-8 1384) scale(0.95)" fill="url(#pgl-bush-m)" opacity="0.82" />
           <use href="#pgl-cloud" transform="translate(8 1648) scale(1.06)" />
@@ -315,30 +396,65 @@
         <path
           d="M-20 1408C62 1396 134 1408 174 1446C198 1470 188 1506 140 1528C90 1550 32 1558 -20 1566L-20 1538C30 1530 84 1522 128 1504C162 1488 166 1470 148 1454C116 1428 54 1422 -20 1434Z"
           fill="url(#pgl-road)" stroke="#e4dfd6" stroke-width="1" />
-        <use href="#sp-read" transform="translate(128 1316) scale(0.84)" fill="#e56a82" opacity="0.8" />
+        <use href="#sp-read" transform="translate(128 1321.5) scale(0.84)" fill="#e56a82" opacity="0.8" />
 
         <!-- Chapter 3 (1800–2700): Modern Korean Suspension Bridge (Gwangan Bridge style) & coastal skyline -->
         <g filter="url(#psl-grain)">
-          <path d="M-20 1986C72 1954 162 1988 208 2074C234 2124 202 2266 132 2348C78 2410 26 2440 -20 2454Z" fill="url(#pgl-pink)" opacity="0.56" />
+          <path d="M-20 1986C72 1954 162 1988 208 2074C234 2124 202 2266 132 2348C78 2410 26 2440 -20 2454Z"
+            fill="url(#pgl-pink)" opacity="0.56" />
           <!-- Modern coastal skyline towers behind the suspension bridge -->
           <rect x="-12" y="2008" width="54" height="176" rx="8" fill="url(#pgl-sky)" opacity="0.74" />
           <rect x="48" y="2046" width="44" height="140" rx="8" fill="url(#pgl-lilac)" opacity="0.68" />
-          <path d="M12 2084L12 2054C12 2042 30 2042 30 2054L30 2084Z" fill="#fdfbf8" opacity="0.82" />
+          <g fill="#fdfbf8" opacity="0.76">
+            <rect x="6" y="2024" width="12" height="10" rx="2" />
+            <rect x="24" y="2024" width="12" height="10" rx="2" />
+            <path d="M12 2084L12 2054C12 2042 30 2042 30 2054L30 2084Z" opacity="0.92" />
+            <rect x="58" y="2066" width="10" height="11" rx="2" />
+            <rect x="73" y="2066" width="10" height="11" rx="2" />
+            <rect x="58" y="2088" width="10" height="11" rx="2" />
+          </g>
           <use href="#pgl-cloud" transform="translate(-16 2114) scale(0.86)" />
-          <!-- Modern Gwangan-style twin-pylon suspension bridge over pastel bay -->
+          <!-- Flowing pastel river running beneath the suspension bridge piers -->
+          <path d="M-20 2312C50 2310 128 2322 192 2348C232 2364 244 2390 224 2414C192 2450 112 2470 -20 2480Z"
+            fill="url(#pgl-river)" />
+          <path d="M-20 2344C46 2340 122 2354 188 2376C210 2384 212 2404 188 2418C144 2442 66 2452 -20 2458Z"
+            fill="url(#pgl-river-deep)" />
+          <!-- Modern Gwangan-style twin-pylon suspension bridge over pastel river -->
           <use href="#pgl-susp-bridge" transform="translate(0 2178)" />
-          <!-- Organic pastel bay water & mist clouds softening the lower edge -->
-          <path d="M-20 2348C68 2328 158 2354 208 2430C234 2472 192 2562 114 2608C56 2642 14 2658 -20 2666Z" fill="url(#pgl-aqua)" opacity="0.62" />
-          <use href="#pgl-cloud" transform="translate(-10 2334) scale(1.1)" />
-          <use href="#pgl-bush" transform="translate(24 2516) scale(0.9)" fill="url(#pgl-bush-p)" opacity="0.72" />
+          <!-- Soft water ripples lapping around pier bases & across the river -->
+          <g fill="none" stroke="#fdfbf8" stroke-linecap="round" opacity="0.76">
+            <path d="M8 2344Q38 2349 68 2344" stroke-width="2" />
+            <path d="M134 2357Q162 2362 190 2357" stroke-width="1.8" />
+            <path d="M22 2368Q68 2362 114 2369" stroke-width="1.6" opacity="0.72" />
+            <path d="M74 2386Q126 2380 176 2388" stroke-width="1.5" opacity="0.66" />
+            <path d="M4 2404Q56 2398 110 2406" stroke-width="1.5" opacity="0.6" />
+            <path d="M62 2422Q108 2418 152 2424" stroke-width="1.3" opacity="0.52" />
+          </g>
+          <!-- Soft lower riverbank hill, cloud cushion & bush melting the river smoothly -->
+          <path d="M-20 2454C68 2436 154 2462 198 2524C220 2558 182 2624 110 2652C54 2672 14 2678 -20 2682Z"
+            fill="url(#pgl-aqua)" opacity="0.54" />
+          <use href="#pgl-cloud" transform="translate(-14 2428) scale(1.04)" />
+          <use href="#pgl-bush" transform="translate(24 2520) scale(0.9)" fill="url(#pgl-bush-p)" opacity="0.72" />
         </g>
-        <use href="#sp-walk" transform="translate(66 2274) scale(0.74)" fill="#3aa896" opacity="0.78" />
-        <use href="#sp-walk" transform="translate(102 2280) scale(0.72)" fill="#8c78d6" opacity="0.76" />
+        <use href="#pgl-car" transform="translate(74 2311.2) rotate(7.07) scale(-0.94 0.94)" fill="#e56f86"
+          opacity="0.86" />
+        <use href="#pgl-car" transform="translate(118 2316.6) rotate(7.07) scale(0.9)" fill="#8c78d6" opacity="0.86" />
+        <use href="#pgl-van" transform="translate(194 2326.0) rotate(7.07) scale(-0.84 0.84)" fill="#43ad9b"
+          opacity="0.84" />
 
         <!-- Chapter 4 (2700–3600): Hilltop Korean Pavilion (Jeongja) + Modern Campus Towers -->
         <g filter="url(#psl-grain)">
           <rect x="4" y="2808" width="52" height="172" rx="8" fill="#dce7f8" opacity="0.72" />
           <rect x="64" y="2846" width="58" height="142" rx="8" fill="#f6dce4" opacity="0.7" />
+          <g fill="#fdfbf8" opacity="0.78">
+            <rect x="14" y="2830" width="12" height="12" rx="2.2" />
+            <rect x="33" y="2830" width="12" height="12" rx="2.2" />
+            <rect x="14" y="2856" width="12" height="12" rx="2.2" />
+            <rect x="33" y="2882" width="12" height="12" rx="2.2" />
+            <rect x="76" y="2868" width="13" height="11" rx="2.2" />
+            <rect x="97" y="2868" width="13" height="11" rx="2.2" />
+            <rect x="97" y="2892" width="13" height="11" rx="2.2" />
+          </g>
           <!-- Soft cloud bank tucking the base of the distant towers -->
           <use href="#pgl-cloud" transform="translate(-14 2916) scale(0.92)" />
           <!-- Traditional Jeongja hilltop pavilion -->
@@ -347,26 +463,30 @@
           <rect x="82" y="2958" width="8" height="82" fill="#d99a74" opacity="0.78" />
           <rect x="130" y="2958" width="8" height="82" fill="#d99a74" opacity="0.78" />
           <path d="M34 3016H138M34 3028H138" stroke="#d99a74" stroke-width="2.2" opacity="0.6" />
-          <path d="M-6 2964C34 2958 64 2932 86 2906C108 2932 140 2956 178 2958C168 2972 152 2978 134 2976L14 2976C2 2976 -4 2972 -6 2964Z" fill="url(#pgl-roof)" />
+          <path
+            d="M-6 2964C34 2958 64 2932 86 2906C108 2932 140 2956 178 2958C168 2972 152 2978 134 2976L14 2976C2 2976 -4 2972 -6 2964Z"
+            fill="url(#pgl-roof)" />
           <!-- Organic rolling lilac & aqua hills + bushes & clouds -->
-          <path d="M-20 3060C72 3038 156 3068 198 3144C226 3196 190 3318 118 3384C62 3434 18 3454 -20 3466Z" fill="url(#pgl-lilac)" opacity="0.76" />
+          <path d="M-20 3060C72 3038 156 3068 198 3144C226 3196 190 3318 118 3384C62 3434 18 3454 -20 3466Z"
+            fill="url(#pgl-lilac)" opacity="0.76" />
           <use href="#pgl-bush" transform="translate(106 3032) scale(0.86)" fill="url(#pgl-bush-m)" opacity="0.84" />
-          <path d="M-20 3348C72 3326 154 3356 190 3428C214 3476 176 3558 102 3592C50 3614 14 3616 -20 3616Z" fill="url(#pgl-aqua)" opacity="0.7" />
+          <path d="M-20 3348C72 3326 154 3356 190 3428C214 3476 176 3558 102 3592C50 3614 14 3616 -20 3616Z"
+            fill="url(#pgl-aqua)" opacity="0.7" />
           <use href="#pgl-bush" transform="translate(-4 3312) scale(0.96)" fill="url(#pgl-bush-p)" opacity="0.8" />
           <use href="#pgl-cloud" transform="translate(12 3516) scale(1.06)" />
         </g>
         <path
           d="M-20 3062C74 3040 162 3074 206 3150C226 3184 234 3230 232 3280L208 3280C210 3234 202 3194 184 3162C144 3096 68 3068 -20 3088Z"
           fill="url(#pgl-road)" stroke="#e4dfd6" stroke-width="1" />
-        <use href="#sp-read" transform="translate(94 3026) scale(0.84)" fill="#4e90e0" opacity="0.8" />
-        <use href="#sp-walk" transform="translate(46 3318) scale(0.76)" fill="#e56a82" opacity="0.74" />
+        <use href="#sp-read" transform="translate(94 3020) scale(0.84)" fill="#4e90e0" opacity="0.8" />
+        <use href="#sp-walk" transform="translate(124 3060) scale(0.76)" fill="#e56a82" opacity="0.74" />
       </g>
     </svg>
 
     <svg class="page-side side-r" viewBox="0 0 260 3600" preserveAspectRatio="xMaxYMin slice">
       <defs>
         <filter id="psr-grain" x="-4%" y="-2%" width="108%" height="104%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="47" result="n" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="47" result="n" />
           <feColorMatrix type="matrix" in="n" result="g"
             values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42" />
           <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
@@ -397,6 +517,17 @@
           <stop offset="0%" stop-color="#8982bd" stop-opacity="0.78" />
           <stop offset="55%" stop-color="#a29fd6" stop-opacity="0.66" />
           <stop offset="100%" stop-color="#82b8df" stop-opacity="0.52" />
+        </linearGradient>
+        <linearGradient id="pgr-river" x1="1" y1="0.2" x2="0" y2="0.85">
+          <stop offset="0%" stop-color="#69c2e8" stop-opacity="0.78" />
+          <stop offset="44%" stop-color="#89d9e8" stop-opacity="0.68" />
+          <stop offset="78%" stop-color="#bceaf0" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#f9f6f1" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="pgr-river-deep" x1="1" y1="0" x2="0" y2="0.6">
+          <stop offset="0%" stop-color="#5caee0" stop-opacity="0.54" />
+          <stop offset="60%" stop-color="#7ecfe4" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#c6edf2" stop-opacity="0" />
         </linearGradient>
         <linearGradient id="pgr-bridge" x1="1" y1="0" x2="0" y2="0.6">
           <stop offset="0%" stop-color="#88a8ec" stop-opacity="0.76" />
@@ -449,7 +580,8 @@
           <stop offset="100%" stop-color="#c6ecd4" stop-opacity="0" />
         </radialGradient>
         <g id="pgr-cloud">
-          <path d="M284 44C284 18 256 4 228 10C212 -6 176 -6 158 12C134 6 106 18 98 38C82 40 68 52 70 66C72 82 98 90 132 90L284 90Z"
+          <path
+            d="M284 44C284 18 256 4 228 10C212 -6 176 -6 158 12C134 6 106 18 98 38C82 40 68 52 70 66C72 82 98 90 132 90L284 90Z"
             fill="url(#pgr-cloud-g)" />
         </g>
         <g id="pgr-bush">
@@ -462,7 +594,8 @@
           <path d="M206 146L206 114A42 42 0 0 0 122 114L122 146Z" fill="#fdfbf8" opacity="0.95" />
           <path d="M206 132Q164 123 122 132L122 146L206 146Z" fill="url(#pgr-sky)" opacity="0.88" />
           <path d="M278 52Q166 14 54 56L54 76Q166 34 278 72Z" fill="#a8c3ec" opacity="0.86" />
-          <path d="M278 52Q166 14 54 56" fill="none" stroke="#dce9fb" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+          <path d="M278 52Q166 14 54 56" fill="none" stroke="#dce9fb" stroke-width="3" stroke-linecap="round"
+            opacity="0.9" />
           <g fill="#fdfbf8" opacity="0.88">
             <ellipse cx="228" cy="54" rx="7.5" ry="4.5" transform="rotate(11 228 54)" />
             <ellipse cx="186" cy="43" rx="7.5" ry="4.5" transform="rotate(5 186 43)" />
@@ -511,21 +644,56 @@
           </g>
           <path d="M282 108Q250 78 230 28" fill="none" stroke="#9ab8ee" stroke-width="2.4" stroke-linecap="round" />
           <path d="M214 28Q160 156 104 46" fill="none" stroke="#9ab8ee" stroke-width="2.4" stroke-linecap="round" />
-          <path d="M92 46Q64 106 28 134" fill="none" stroke="#9ab8ee" stroke-width="2.1" stroke-linecap="round" opacity="0.85" />
+          <path d="M92 46Q64 106 28 134" fill="none" stroke="#9ab8ee" stroke-width="2.1" stroke-linecap="round"
+            opacity="0.85" />
           <g>
-            <path d="M236 22L229 22Q222 30 215 22L208 22L208 158L215 158L215 78C215 64 229 64 229 78L229 158L236 158Z" fill="#9fb8ec" />
+            <path d="M236 22L229 22Q222 30 215 22L208 22L208 158L215 158L215 78C215 64 229 64 229 78L229 158L236 158Z"
+              fill="#9fb8ec" />
             <path d="M233 25L230 25L230 156L233 156ZM214 25L211 25L211 156L214 156Z" fill="#fdfbf8" opacity="0.58" />
             <path d="M229 44Q222 50 215 44L215 50Q222 56 229 50Z" fill="#dce8fb" opacity="0.82" />
           </g>
           <g>
-            <path d="M110 42L104 42Q98 49 92 42L86 42L86 172L92 172L92 94C92 82 104 82 104 94L104 172L110 172Z" fill="#99b4e8" opacity="0.92" />
-            <path d="M107.5 45L105 45L105 170L107.5 170ZM91 45L88.5 45L88.5 170L91 170Z" fill="#fdfbf8" opacity="0.52" />
+            <path d="M110 42L104 42Q98 49 92 42L86 42L86 172L92 172L92 94C92 82 104 82 104 94L104 172L110 172Z"
+              fill="#99b4e8" opacity="0.92" />
+            <path d="M107.5 45L105 45L105 170L107.5 170ZM91 45L88.5 45L88.5 170L91 170Z" fill="#fdfbf8"
+              opacity="0.52" />
             <path d="M104 62Q98 67 92 62L92 67Q98 72 104 67Z" fill="#dce8fb" opacity="0.78" />
           </g>
           <path d="M284 120L26 152L26 164L284 132Z" fill="url(#pgr-bridge)" />
           <path d="M284 121L26 153" fill="none" stroke="#fff7ec" stroke-width="2.4" opacity="0.92" />
-          <path d="M278 131L266 123L254 134L242 126L230 137L218 129L206 140L194 132L182 143L170 135L158 146L146 138L134 149L122 141L110 152L98 144L86 155L74 147L62 158L50 150L38 161"
+          <path
+            d="M278 131L266 123L254 134L242 126L230 137L218 129L206 140L194 132L182 143L170 135L158 146L146 138L134 149L122 141L110 152L98 144L86 155L74 147L62 158L50 150L38 161"
             fill="none" stroke="#e4dff8" stroke-width="1.2" opacity="0.72" />
+        </g>
+        <!-- Minimalist pastel cars for the modern suspension bridge (wheels aligned to y=0) -->
+        <g id="pgr-car">
+          <ellipse cx="0" cy="-0.2" rx="11.4" ry="1.1" fill="#7c8aa6" opacity="0.24" />
+          <path
+            d="M-11.6 -3.2C-11.6 -5.5 -10.3 -6.8 -8.2 -7L-5.4 -10.4C-4.4 -11.4 -3 -11.8 -1.2 -11.8L3.4 -11.8C5.2 -11.8 6.4 -11 7.6 -9.4L9.2 -7C11 -6.6 12.2 -5.4 12.2 -3.4L12.2 -2.6C12.2 -2.1 11.7 -1.9 10.9 -1.9L-10.7 -1.9C-11.3 -1.9 -11.6 -2.4 -11.6 -3.2Z" />
+          <path d="M-6.4 -7.3L-4.3 -9.8C-3.7 -10.4 -2.8 -10.7 -1.5 -10.7L-0.4 -10.7L-0.4 -7.3Z" fill="#fdfbf8"
+            opacity="0.84" />
+          <path d="M0.9 -10.7L3.1 -10.7C4.3 -10.7 5.2 -10.1 6.1 -8.9L7.4 -7.3L0.9 -7.3Z" fill="#fdfbf8"
+            opacity="0.88" />
+          <rect x="10.5" y="-5.3" width="1.7" height="2" rx="0.8" fill="#fff6d6" />
+          <rect x="-11.6" y="-5.3" width="1.4" height="2" rx="0.7" fill="#f58c9b" opacity="0.85" />
+          <circle cx="-6.5" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="-6.5" cy="-2.2" r="0.9" fill="#eef3fa" />
+          <circle cx="6.7" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="6.7" cy="-2.2" r="0.9" fill="#eef3fa" />
+        </g>
+        <g id="pgr-van">
+          <ellipse cx="0" cy="-0.2" rx="11.2" ry="1.1" fill="#7c8aa6" opacity="0.22" />
+          <path
+            d="M-11.2 -3.2L-11.2 -9.4C-11.2 -11.4 -9.8 -12.6 -7.8 -12.6L5.8 -12.6C7.8 -12.6 9.2 -11.4 10 -9.4L11.2 -6.6C11.6 -5.8 11.8 -4.8 11.8 -3.6L11.8 -2.8C11.8 -2.2 11.3 -1.9 10.6 -1.9L-10.2 -1.9C-10.8 -1.9 -11.2 -2.4 -11.2 -3.2Z" />
+          <rect x="-9.2" y="-11" width="5.2" height="3.6" rx="1.2" fill="#fdfbf8" opacity="0.82" />
+          <rect x="-2.8" y="-11" width="5.4" height="3.6" rx="1.2" fill="#fdfbf8" opacity="0.85" />
+          <path d="M3.8 -11L6.2 -11C7.4 -11 8.3 -10.2 8.9 -8.9L9.6 -7.4L3.8 -7.4Z" fill="#fdfbf8" opacity="0.88" />
+          <rect x="10.2" y="-5.6" width="1.6" height="2" rx="0.8" fill="#fff6d6" />
+          <rect x="-11.2" y="-5.6" width="1.4" height="2" rx="0.7" fill="#f58c9b" opacity="0.85" />
+          <circle cx="-6.4" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="-6.4" cy="-2.2" r="0.9" fill="#eef3fa" />
+          <circle cx="6.4" cy="-2.2" r="2.2" fill="#5e6b88" />
+          <circle cx="6.4" cy="-2.2" r="0.9" fill="#eef3fa" />
         </g>
         <g id="spr-walk">
           <circle cx="12" cy="6" r="4.8" />
@@ -557,9 +725,12 @@
       <!-- Organic flowing distant ridges (zero vertical/horizontal hard cutoffs) -->
       <g class="sc-far" filter="url(#psr-grain)">
         <path d="M280 144C192 104 108 160 44 256C6 314 24 430 90 518C154 602 222 670 280 722Z" fill="url(#pgr-mtn)" />
-        <path d="M280 1042C184 988 102 1046 46 1164C10 1240 34 1398 106 1512C168 1610 226 1678 280 1734Z" fill="url(#pgr-mtn)" />
-        <path d="M280 1924C188 1870 104 1930 50 2052C16 2128 38 2300 112 2418C172 2512 230 2578 280 2634Z" fill="url(#pgr-mtn)" />
-        <path d="M280 2864C182 2814 102 2874 46 2994C12 3070 36 3254 108 3392C166 3504 224 3566 280 3600Z" fill="url(#pgr-mtn)" />
+        <path d="M280 1042C184 988 102 1046 46 1164C10 1240 34 1398 106 1512C168 1610 226 1678 280 1734Z"
+          fill="url(#pgr-mtn)" />
+        <path d="M280 1924C188 1870 104 1930 50 2052C16 2128 38 2300 112 2418C172 2512 230 2578 280 2634Z"
+          fill="url(#pgr-mtn)" />
+        <path d="M280 2864C182 2814 102 2874 46 2994C12 3070 36 3254 108 3392C166 3504 224 3566 280 3600Z"
+          fill="url(#pgr-mtn)" />
       </g>
 
       <!-- Soft misty trees down the right margin -->
@@ -578,21 +749,26 @@
       <g class="sc-near">
         <!-- Chapter 1 (0–900): Sunlit Hanok house nestled into curved hills, clouds & bushes -->
         <g filter="url(#psr-grain)">
-          <path d="M280 144C194 116 112 148 70 226C44 274 74 374 146 430C198 470 246 490 280 498Z" fill="url(#pgr-apricot)" opacity="0.6" />
+          <path d="M280 144C194 116 112 148 70 226C44 274 74 374 146 430C198 470 246 490 280 498Z"
+            fill="url(#pgr-apricot)" opacity="0.6" />
           <rect x="116" y="214" width="154" height="122" rx="4" fill="#fdf8f1" opacity="0.94" />
           <rect x="132" y="214" width="8" height="122" fill="#d9a074" opacity="0.68" />
           <rect x="188" y="214" width="8" height="122" fill="#d9a074" opacity="0.68" />
           <rect x="242" y="214" width="8" height="122" fill="#d9a074" opacity="0.68" />
-          <rect x="148" y="238" width="34" height="58" rx="2" fill="#fce8c8" opacity="0.82" stroke="#d9a074" stroke-width="1.4" />
+          <rect x="148" y="238" width="34" height="58" rx="2" fill="#fce8c8" opacity="0.82" stroke="#d9a074"
+            stroke-width="1.4" />
           <path d="M165 238V296M148 258H182M148 278H182" stroke="#d9a074" stroke-width="1" opacity="0.55" />
-          <rect x="204" y="238" width="32" height="58" rx="2" fill="#fce8c8" opacity="0.82" stroke="#d9a074" stroke-width="1.4" />
+          <rect x="204" y="238" width="32" height="58" rx="2" fill="#fce8c8" opacity="0.82" stroke="#d9a074"
+            stroke-width="1.4" />
           <path d="M220 238V296M204 258H236M204 278H236" stroke="#d9a074" stroke-width="1" opacity="0.55" />
-          <path d="M284 216C242 212 208 184 188 160C154 186 114 206 76 200C86 220 104 230 128 228L284 230Z" fill="url(#pgr-roof)" />
+          <path d="M284 216C242 212 208 184 188 160C154 186 114 206 76 200C86 220 104 230 128 228L284 230Z"
+            fill="url(#pgr-roof)" />
           <!-- Softened terrace wall tucked behind bushes & billowing cloud mist -->
           <path d="M88 334L280 334L280 404L104 404C88 390 82 360 88 334Z" fill="url(#pgr-sakura)" opacity="0.54" />
           <path d="M78 332Q180 328 282 332L282 342L82 342Z" fill="url(#pgr-roof)" opacity="0.68" />
           <!-- Soft sweeping turquoise-sky hill below (curves organically back to right edge) -->
-          <path d="M280 448C194 428 112 458 76 534C50 588 86 672 162 716C214 746 250 760 280 768Z" fill="url(#pgr-sky)" opacity="0.62" />
+          <path d="M280 448C194 428 112 458 76 534C50 588 86 672 162 716C214 746 250 760 280 768Z" fill="url(#pgr-sky)"
+            opacity="0.62" />
           <!-- Bush & cloud clusters wrapping every straight edge smoothly -->
           <use href="#pgr-bush" transform="translate(-88 352) scale(0.86)" fill="url(#pgr-bush-m)" opacity="0.86" />
           <use href="#pgr-bush" transform="translate(8 372) scale(0.96)" fill="url(#pgr-bush-p)" opacity="0.82" />
@@ -601,62 +777,101 @@
         <path
           d="M280 398C194 380 114 406 82 466C58 512 98 566 168 598C212 618 248 630 280 642L280 614C248 602 212 590 172 570C116 542 88 504 110 470C136 428 202 408 280 424Z"
           fill="url(#pgr-road)" stroke="#e4dfd6" stroke-width="1" />
-        <use href="#spr-read" transform="translate(152 306) scale(-0.84 0.84)" fill="#8c78d6" opacity="0.8" />
+        <use href="#spr-read" transform="translate(152 311.5) scale(-0.84 0.84)" fill="#8c78d6" opacity="0.8" />
 
         <!-- Chapter 2 (900–1800): Pastel hills, rising sun & angled wooden Korean garden bridge -->
         <g filter="url(#psr-grain)">
           <circle cx="196" cy="1126" r="44" fill="url(#pgr-sun)" opacity="0.92" />
           <path d="M234 1104A44 44 0 0 0 154 1114Q194 1126 234 1104Z" fill="#9ca7ea" opacity="0.62" />
-          <path d="M280 1164C208 1132 128 1162 64 1232C38 1262 64 1322 126 1354C186 1384 238 1400 280 1408Z" fill="url(#pgr-sakura)" />
-          <path d="M280 1236C194 1194 98 1212 36 1278C16 1302 44 1364 112 1396C174 1424 232 1436 280 1442Z" fill="url(#pgr-sky)" opacity="0.84" />
-          <path d="M280 1274C196 1248 114 1280 46 1348C28 1366 68 1410 136 1428C196 1444 242 1450 280 1452Z" fill="url(#pgr-mist-w)" />
+          <path d="M280 1164C208 1132 128 1162 64 1232C38 1262 64 1322 126 1354C186 1384 238 1400 280 1408Z"
+            fill="url(#pgr-sakura)" />
+          <path d="M280 1236C194 1194 98 1212 36 1278C16 1302 44 1364 112 1396C174 1424 232 1436 280 1442Z"
+            fill="url(#pgr-sky)" opacity="0.84" />
+          <path d="M280 1274C196 1248 114 1280 46 1348C28 1366 68 1410 136 1428C196 1444 242 1450 280 1452Z"
+            fill="url(#pgr-mist-w)" />
+          <!-- People standing behind the stone bridge balustrade -->
+          <use href="#spr-walk" transform="translate(198 1322.5) scale(-0.76 0.76)" fill="#3aa896" opacity="0.88" />
+          <use href="#spr-wave" transform="translate(152 1323.5) scale(-0.74 0.74)" fill="#e56a82" opacity="0.88" />
           <!-- Traditional Korean rainbow stone arch bridge (Hongyegyo) -->
           <use href="#pgr-stone-bridge" transform="translate(0 1298)" />
-          <path d="M280 1436C196 1408 106 1438 64 1516C40 1560 76 1632 148 1674C204 1706 244 1720 280 1728Z" fill="url(#pgr-sakura)" opacity="0.72" />
-          <path d="M280 1498C204 1474 132 1508 96 1584C78 1624 118 1684 188 1716C228 1734 256 1742 280 1746Z" fill="url(#pgr-apricot)" opacity="0.58" />
+          <path d="M280 1436C196 1408 106 1438 64 1516C40 1560 76 1632 148 1674C204 1706 244 1720 280 1728Z"
+            fill="url(#pgr-sakura)" opacity="0.72" />
+          <path d="M280 1498C204 1474 132 1508 96 1584C78 1624 118 1684 188 1716C228 1734 256 1742 280 1746Z"
+            fill="url(#pgr-apricot)" opacity="0.58" />
           <use href="#pgr-bush" transform="translate(-86 1408) scale(0.86)" fill="url(#pgr-bush-m)" opacity="0.84" />
           <use href="#pgr-cloud" transform="translate(-14 1644) scale(1.06)" />
         </g>
-        <use href="#spr-walk" transform="translate(198 1310) scale(-0.76 0.76)" fill="#3aa896" opacity="0.76" />
-        <use href="#spr-wave" transform="translate(152 1312) scale(-0.74 0.74)" fill="#e56a82" opacity="0.76" />
 
         <!-- Chapter 3 (1800–2700): Waterside Jeongja Pavilion & lotus-pond reading terrace -->
         <g filter="url(#psr-grain)">
-          <path d="M280 1984C188 1962 104 1994 64 2076C38 2128 74 2266 148 2348C202 2406 244 2436 280 2450Z" fill="url(#pgr-sky)" opacity="0.64" />
+          <path d="M280 1984C188 1962 104 1994 64 2076C38 2128 74 2266 148 2348C202 2406 244 2436 280 2450Z"
+            fill="url(#pgr-sky)" opacity="0.64" />
           <path d="M108 2144L244 2144L244 2168L108 2168Z" fill="#e5dcd0" opacity="0.88" />
           <rect x="124" y="2064" width="8" height="80" fill="#d99a74" opacity="0.78" />
           <rect x="172" y="2064" width="8" height="80" fill="#d99a74" opacity="0.78" />
           <rect x="220" y="2064" width="8" height="80" fill="#d99a74" opacity="0.78" />
           <path d="M124 2120H228M124 2132H228" stroke="#d99a74" stroke-width="2.2" opacity="0.6" />
-          <path d="M266 2070C226 2064 196 2038 174 2012C152 2038 120 2062 82 2064C92 2078 108 2084 126 2082L246 2082C258 2082 264 2078 266 2070Z" fill="url(#pgr-roof)" />
-          <!-- Gentle arched Korean stone pond bridge cushioned by bushes & cloud mist -->
-          <use href="#pgr-stone-bridge" transform="translate(0 2188)" />
-          <use href="#pgr-bush" transform="translate(-88 2292) scale(0.92)" fill="url(#pgr-bush-m)" opacity="0.86" />
-          <use href="#pgr-cloud" transform="translate(8 2324) scale(1.08)" />
+          <path
+            d="M266 2070C226 2064 196 2038 174 2012C152 2038 120 2062 82 2064C92 2078 108 2084 126 2082L246 2082C258 2082 264 2078 266 2070Z"
+            fill="url(#pgr-roof)" />
+          <!-- Gentle arched Korean stone pond bridge tucked cleanly below the terrace path -->
+          <use href="#pgr-stone-bridge" transform="translate(0 2218)" />
+          <use href="#pgr-bush" transform="translate(-88 2322) scale(0.92)" fill="url(#pgr-bush-m)" opacity="0.86" />
+          <use href="#pgr-cloud" transform="translate(8 2354) scale(1.08)" />
         </g>
         <path
-          d="M280 2162C202 2150 128 2164 92 2202C70 2226 80 2260 126 2282C176 2306 230 2316 280 2324L280 2296C232 2288 182 2278 140 2258C108 2242 102 2224 118 2208C150 2180 208 2176 280 2188Z"
+          d="M280 2164C208 2158 134 2164 62 2180L62 2202C134 2186 208 2182 280 2188Z"
           fill="url(#pgr-road)" stroke="#e4dfd6" stroke-width="1" />
-        <use href="#spr-read" transform="translate(154 2138) scale(-0.84 0.84)" fill="#4e90e0" opacity="0.8" />
-        <use href="#spr-read" transform="translate(196 2134) scale(-0.8 0.8)" fill="#eb8c3f" opacity="0.78" />
+        <use href="#spr-read" transform="translate(154 2124) scale(-0.84 0.84)" fill="#4e90e0" opacity="0.8" />
+        <use href="#spr-read" transform="translate(196 2125) scale(-0.8 0.8)" fill="#eb8c3f" opacity="0.78" />
 
         <!-- Chapter 4 (2700–3600): Modern Korean Suspension Bridge (Gwangan Bridge style) & coastal skyline -->
         <g filter="url(#psr-grain)">
           <rect x="200" y="2806" width="52" height="174" rx="8" fill="#f7e5cf" opacity="0.76" />
           <rect x="142" y="2848" width="50" height="142" rx="8" fill="#d9efe6" opacity="0.74" />
           <rect x="92" y="2886" width="42" height="114" rx="7" fill="#e8e2f8" opacity="0.66" />
+          <g fill="#fdfbf8" opacity="0.78">
+            <rect x="210" y="2828" width="12" height="12" rx="2.2" />
+            <rect x="229" y="2828" width="12" height="12" rx="2.2" />
+            <rect x="229" y="2854" width="12" height="12" rx="2.2" />
+            <rect x="210" y="2880" width="12" height="12" rx="2.2" />
+            <rect x="153" y="2868" width="11" height="11" rx="2.2" />
+            <rect x="170" y="2868" width="11" height="11" rx="2.2" />
+            <rect x="153" y="2892" width="11" height="11" rx="2.2" />
+            <rect x="101" y="2904" width="10" height="10" rx="2" />
+            <rect x="116" y="2904" width="10" height="10" rx="2" />
+          </g>
           <use href="#pgr-cloud" transform="translate(14 2926) scale(0.96)" />
-          <!-- Modern Gwangan-style twin-pylon suspension bridge sweeping across the pastel bay -->
+          <!-- Flowing pastel river running beneath the suspension bridge piers -->
+          <path d="M280 3096C210 3094 132 3106 68 3132C28 3148 16 3174 36 3198C68 3234 148 3254 280 3264Z"
+            fill="url(#pgr-river)" />
+          <path d="M280 3128C214 3124 138 3138 72 3160C50 3168 48 3188 72 3202C116 3226 194 3236 280 3242Z"
+            fill="url(#pgr-river-deep)" />
+          <!-- Modern Gwangan-style twin-pylon suspension bridge sweeping across the pastel river -->
           <use href="#pgr-susp-bridge" transform="translate(0 2962)" />
-          <!-- Organic curved bay water, apricot & sakura hills + cloud cushion -->
-          <path d="M280 3118C188 3096 104 3126 62 3202C34 3254 70 3358 142 3424C198 3474 242 3494 280 3506Z" fill="url(#pgr-sky)" opacity="0.62" />
-          <use href="#pgr-cloud" transform="translate(8 3120) scale(1.08)" />
-          <path d="M280 3358C188 3336 106 3366 70 3438C46 3486 84 3566 158 3598C210 3616 246 3616 280 3616Z" fill="url(#pgr-sakura)" opacity="0.7" />
+          <!-- Soft water ripples lapping around pier bases & across the river -->
+          <g fill="none" stroke="#fdfbf8" stroke-linecap="round" opacity="0.76">
+            <path d="M252 3128Q222 3133 192 3128" stroke-width="2" />
+            <path d="M126 3141Q98 3146 70 3141" stroke-width="1.8" />
+            <path d="M238 3152Q192 3146 146 3153" stroke-width="1.6" opacity="0.72" />
+            <path d="M186 3170Q134 3164 84 3172" stroke-width="1.5" opacity="0.66" />
+            <path d="M256 3188Q204 3182 150 3190" stroke-width="1.5" opacity="0.6" />
+            <path d="M198 3206Q152 3202 108 3208" stroke-width="1.3" opacity="0.52" />
+          </g>
+          <!-- Soft lower riverbank hill, apricot & sakura hills + cloud cushion -->
+          <path d="M280 3234C188 3216 104 3246 62 3312C34 3358 70 3424 142 3468C198 3502 242 3514 280 3520Z"
+            fill="url(#pgr-sky)" opacity="0.54" />
+          <use href="#pgr-cloud" transform="translate(14 3214) scale(1.04)" />
+          <path d="M280 3358C188 3336 106 3366 70 3438C46 3486 84 3566 158 3598C210 3616 246 3616 280 3616Z"
+            fill="url(#pgr-sakura)" opacity="0.7" />
           <use href="#pgr-bush" transform="translate(4 3322) scale(0.96)" fill="url(#pgr-bush-p)" opacity="0.82" />
           <use href="#pgr-cloud" transform="translate(-14 3520) scale(1.06)" />
         </g>
-        <use href="#spr-walk" transform="translate(194 3060) scale(-0.74 0.74)" fill="#8c78d6" opacity="0.78" />
-        <use href="#spr-wave" transform="translate(222 3326) scale(-0.74 0.74)" fill="#3aa896" opacity="0.76" />
+        <use href="#pgr-car" transform="translate(186 3095.2) rotate(-7.07) scale(0.94)" fill="#e56f86"
+          opacity="0.86" />
+        <use href="#pgr-car" transform="translate(142 3100.6) rotate(-7.07) scale(-0.9 0.9)" fill="#8c78d6"
+          opacity="0.86" />
+        <use href="#pgr-van" transform="translate(66 3110.0) rotate(-7.07) scale(0.84)" fill="#43ad9b" opacity="0.84" />
       </g>
     </svg>
   </div>
@@ -665,7 +880,7 @@
     <svg class="hero-scene" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <filter id="h-grain" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="17" result="n" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="17" result="n" />
           <feColorMatrix type="matrix" in="n" result="g"
             values="0.62 0.62 0.62 0 -0.38 0.62 0.62 0.62 0 -0.38 0.62 0.62 0.62 0 -0.38 0 0 0 0 0.40" />
           <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
@@ -719,6 +934,11 @@
           <stop offset="76%" stop-color="#f7f3ec" />
           <stop offset="100%" stop-color="#eae4da" />
         </linearGradient>
+        <linearGradient id="hg-sw" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f2e9dc" />
+          <stop offset="68%" stop-color="#e5dac9" />
+          <stop offset="100%" stop-color="#d4c7b4" />
+        </linearGradient>
         <linearGradient id="hg-door" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#475175" />
           <stop offset="58%" stop-color="#69759e" />
@@ -749,6 +969,26 @@
           <stop offset="70%" stop-color="#f6b5a0" stop-opacity="0.68" />
           <stop offset="100%" stop-color="#fce4d8" stop-opacity="0" />
         </radialGradient>
+        <linearGradient id="hg-can-m" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#d8f6e8" />
+          <stop offset="52%" stop-color="#9be0c2" />
+          <stop offset="100%" stop-color="#6fc1a2" stop-opacity="0.92" />
+        </linearGradient>
+        <linearGradient id="hg-can-s" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#feeef4" />
+          <stop offset="52%" stop-color="#fbc0d5" />
+          <stop offset="100%" stop-color="#ea91b0" stop-opacity="0.92" />
+        </linearGradient>
+        <linearGradient id="hg-can-g" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#fff4ce" />
+          <stop offset="52%" stop-color="#fcd784" />
+          <stop offset="100%" stop-color="#efa94d" stop-opacity="0.92" />
+        </linearGradient>
+        <radialGradient id="hg-tree-gd" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#fde49c" stop-opacity="0.65" />
+          <stop offset="68%" stop-color="#f6be68" stop-opacity="0.26" />
+          <stop offset="100%" stop-color="#fcecc4" stop-opacity="0" />
+        </radialGradient>
         <linearGradient id="hg-mtn-l" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0%" stop-color="#f7a8c6" stop-opacity="0.64" />
           <stop offset="58%" stop-color="#9be0cb" stop-opacity="0.46" />
@@ -768,13 +1008,55 @@
         <!-- Reusable Gwangan-style twin portal suspension pylon -->
         <g id="h-pylon">
           <path d="M-18 0L-9 0Q0 12 9 0L18 0L18 168L9 168L9 74C9 56 -9 56 -9 74L-9 168L-18 168Z" fill="#99b6ea" />
-          <path d="M-14.5 4L-10.5 4L-10.5 166L-14.5 166ZM10.5 4L14.5 4L14.5 166L10.5 166Z" fill="#fdfbf8" opacity="0.56" />
+          <path d="M-14.5 4L-10.5 4L-10.5 166L-14.5 166ZM10.5 4L14.5 4L14.5 166L10.5 166Z" fill="#fdfbf8"
+            opacity="0.56" />
           <path d="M-9 28Q0 36 9 28L9 35Q0 43 -9 35Z" fill="#dce8fb" opacity="0.86" />
         </g>
         <!-- Reusable soft scalloped cloud puff -->
         <path id="h-cl"
           d="M-86 30C-86 10 -60 -4 -34 2C-18 -16 20 -16 38 2C62 -4 90 10 94 30C102 42 82 50 52 50L-52 50C-80 50 -92 42 -86 30Z"
           fill="url(#hg-cloud)" />
+        <!-- Reusable dreamy organic pastel Korean street trees (mint, sakura cherry-blossom, golden ginkgo) -->
+        <g id="h-tree-m">
+          <circle cx="0" cy="-32" r="25" fill="url(#hg-tree-mt)" opacity="0.48" />
+          <ellipse cx="0" cy="0.3" rx="9.5" ry="2.2" fill="#6b8f82" opacity="0.18" />
+          <path d="M-2 0Q-0.6 -11 -1.3 -22L1.0 -22Q1.3 -11 2 0Z" fill="#b49179" opacity="0.88" />
+          <path d="M-0.4 -14.5Q-6.8 -19 -10.5 -25M0.6 -17Q6.5 -21.5 10 -26.5" fill="none" stroke="#b49179"
+            stroke-width="1.5" stroke-linecap="round" opacity="0.82" />
+          <path
+            d="M-18.5 -24C-23 -31 -18 -41 -8 -42C-3.5 -50.5 9 -50.5 14.5 -41.5C23.5 -39 25 -27 17.5 -20C10 -14.5 -13 -15.5 -18.5 -24Z"
+            fill="url(#hg-can-m)" />
+          <path d="M-12.5 -31.5C-15.5 -38 -9 -46.5 0 -46.5C8.5 -46.5 13 -39 10 -32.5C5.5 -27 -8 -26 -12.5 -31.5Z"
+            fill="#e5faf0" opacity="0.52" />
+        </g>
+        <g id="h-tree-s">
+          <circle cx="1" cy="-31" r="27" fill="url(#hg-tree-pk)" opacity="0.48" />
+          <ellipse cx="0" cy="0.3" rx="10" ry="2.2" fill="#8b7c8a" opacity="0.16" />
+          <path d="M-1.7 0Q1.7 -10 -0.9 -21L1.3 -21Q3.2 -10 2.2 0Z" fill="#ae8a74" opacity="0.88" />
+          <path d="M-0.2 -14Q-7.6 -18.5 -12.5 -24M0.9 -16.5Q7.8 -20 13 -25.5" fill="none" stroke="#ae8a74"
+            stroke-width="1.5" stroke-linecap="round" opacity="0.82" />
+          <path
+            d="M-22.5 -23C-26 -30.5 -19 -39.5 -10 -39.5C-5.5 -48.5 10 -48.5 17 -40C26 -39 28 -27.5 20 -21C12.5 -15 -14.5 -15.5 -22.5 -23Z"
+            fill="url(#hg-can-s)" />
+          <path d="M-15.5 -29C-18 -36 -10 -44 -1 -43.5C8 -44 15.5 -37 13.5 -29C8 -24 -10 -24 -15.5 -29Z" fill="#fff2f7"
+            opacity="0.54" />
+          <ellipse cx="24.5" cy="-16" rx="2.4" ry="1.2" transform="rotate(-24 24.5 -16)" fill="#fbc8db"
+            opacity="0.72" />
+          <ellipse cx="-23.5" cy="-13.5" rx="2" ry="1.05" transform="rotate(18 -23.5 -13.5)" fill="#fbc8db"
+            opacity="0.65" />
+        </g>
+        <g id="h-tree-g">
+          <circle cx="0" cy="-34" r="26" fill="url(#hg-tree-gd)" opacity="0.64" />
+          <ellipse cx="0" cy="0.3" rx="9.5" ry="2.2" fill="#8b846d" opacity="0.16" />
+          <path d="M-1.8 0Q-1.3 -11 -0.5 -23L1.5 -23Q1.1 -11 1.9 0Z" fill="#b08b72" opacity="0.88" />
+          <path d="M-0.2 -15.5Q-6.2 -20.5 -9.5 -27M0.7 -17.5Q6.2 -22 9.5 -28" fill="none" stroke="#b08b72"
+            stroke-width="1.5" stroke-linecap="round" opacity="0.82" />
+          <path
+            d="M-16.5 -22.5C-22 -29.5 -18 -41 -9 -44.5C-4.5 -53.5 7.5 -53.5 12 -44.5C21 -41 23 -28.5 16.5 -21C9 -15 -9.5 -15.5 -16.5 -22.5Z"
+            fill="url(#hg-can-g)" />
+          <path d="M-10 -33C-12.5 -41 -5.5 -49 2.2 -49C9 -48 13.5 -40 10 -32C5.5 -26.5 -5.5 -27.5 -10 -33Z"
+            fill="#fff8de" opacity="0.56" />
+        </g>
       </defs>
 
       <!-- Soft layered Korean mountains & rising golden sun with periwinkle crescent cap -->
@@ -782,7 +1064,8 @@
         <circle cx="152" cy="146" r="56" fill="url(#hg-sun)" opacity="0.94" />
         <path d="M104 120A56 56 0 0 1 206 132Q156 146 104 120Z" fill="#9ca7ea" opacity="0.62" />
         <path d="M-30 302C84 188 228 176 378 272C462 326 534 388 624 432L624 720L-30 720Z" fill="url(#hg-mtn-l)" />
-        <path d="M1470 286C1346 170 1206 168 1060 264C968 326 892 390 808 438L808 720L1470 720Z" fill="url(#hg-mtn-r)" />
+        <path d="M1470 286C1346 170 1206 168 1060 264C968 326 892 390 808 438L808 720L1470 720Z"
+          fill="url(#hg-mtn-r)" />
       </g>
 
       <!-- Misty distant horizon sakura, peach & sage-mint trees -->
@@ -830,7 +1113,8 @@
           <rect x="122" y="38" width="6" height="72" fill="#d9a074" opacity="0.78" />
           <rect x="40" y="51" width="18" height="26" rx="1.6" fill="#fce8c8" stroke="#d9a074" stroke-width="1.2" />
           <rect x="100" y="51" width="18" height="26" rx="1.6" fill="#fce8c8" stroke="#d9a074" stroke-width="1.2" />
-          <rect x="68" y="60" width="21" height="34" rx="1.8" fill="url(#hg-door)" stroke="#b67d54" stroke-width="1.2" />
+          <rect x="68" y="60" width="21" height="34" rx="1.8" fill="url(#hg-door)" stroke="#b67d54"
+            stroke-width="1.2" />
           <path d="M-4 40C30 35 58 16 79 -2C100 16 130 35 162 40C154 51 138 53 122 51L36 51C20 53 4 51 -4 40Z"
             fill="url(#hg-roof)" />
         </g>
@@ -862,19 +1146,36 @@
           <use href="#h-post" transform="translate(260 301)" />
           <use href="#h-post" transform="translate(362 322)" />
         </g>
+        <!-- Pastel Korean street trees flanking Left L1 & L2 buildings and stone arches -->
+        <g opacity="0.92">
+          <use href="#h-tree-s" transform="translate(104 316) scale(0.9)" />
+          <use href="#h-tree-m" transform="translate(256 318) scale(0.94)" />
+          <use href="#h-tree-g" transform="translate(358 334) scale(0.84)" />
+          <use href="#h-tree-m" transform="translate(26 558) scale(1.0)" />
+          <use href="#h-tree-s" transform="translate(174 548) scale(0.98)" />
+          <use href="#h-tree-g" transform="translate(334 560) scale(0.96)" />
+        </g>
       </g>
 
-      <!-- Left sweeping Korean promenade roads (L1 upper, L2 lower) -->
+      <!-- Left sweeping Korean promenade roads + raised stone front sidewalks (L1 upper, L2 lower) -->
       <path d="M-20 330C110 296 248 292 388 340L380 364C244 316 112 320 -20 354Z" fill="url(#hg-road)" stroke="#ded7cd"
         stroke-width="1.2" />
       <path d="M-20 342C110 308 248 304 384 352" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
         opacity="0.78" />
-      <path d="M-20 354C112 320 244 316 380 364" fill="none" stroke="#cdc4b8" stroke-width="1.5" opacity="0.74" />
+      <path d="M-20 354C112 320 244 316 380 364L376 375C242 327 112 331 -20 365Z" fill="url(#hg-sw)" stroke="#cfc5b6"
+        stroke-width="1.1" />
+      <path d="M-20 359.5C112 325.5 243 321.5 378 369.5" fill="none" stroke="#c8beb0" stroke-width="1"
+        stroke-dasharray="1.4 16" opacity="0.62" />
+      <path d="M-20 365C112 331 242 327 376 375" fill="none" stroke="#bfb4a4" stroke-width="1.8" opacity="0.86" />
       <path d="M-20 564C118 522 260 518 424 574L416 600C256 544 120 548 -20 590Z" fill="url(#hg-road)" stroke="#ded7cd"
         stroke-width="1.2" />
       <path d="M-20 577C118 535 260 531 420 587" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
         opacity="0.78" />
-      <path d="M-20 590C120 548 256 544 416 600" fill="none" stroke="#cdc4b8" stroke-width="1.6" opacity="0.74" />
+      <path d="M-20 590C120 548 256 544 416 600L412 612C254 556 120 560 -20 602Z" fill="url(#hg-sw)" stroke="#cfc5b6"
+        stroke-width="1.15" />
+      <path d="M-20 596C120 554 255 550 414 606" fill="none" stroke="#c8beb0" stroke-width="1.1"
+        stroke-dasharray="1.5 18" opacity="0.62" />
+      <path d="M-20 602C120 560 254 556 412 612" fill="none" stroke="#bfb4a4" stroke-width="2" opacity="0.88" />
 
       <!-- RIGHT KOREAN ARCHITECTURAL WING: N Seoul Tower, Gwanghwamun Gatehouse, Modern Houses & Hongyegyo Bridge -->
       <g filter="url(#h-grain)">
@@ -958,19 +1259,37 @@
           <use href="#h-post" transform="translate(1242 293)" />
           <use href="#h-post" transform="translate(1332 295)" />
         </g>
+        <!-- Pastel Korean street trees flanking Right R1 & R2 buildings and stone arches -->
+        <g opacity="0.92">
+          <use href="#h-tree-g" transform="translate(1066 330) scale(0.86)" />
+          <use href="#h-tree-s" transform="translate(1244 310) scale(0.92)" />
+          <use href="#h-tree-m" transform="translate(1332 311) scale(0.88)" />
+          <use href="#h-tree-s" transform="translate(1424 322) scale(0.9)" />
+          <use href="#h-tree-m" transform="translate(1072 570) scale(0.96)" />
+          <use href="#h-tree-g" transform="translate(1228 552) scale(0.98)" />
+          <use href="#h-tree-s" transform="translate(1396 564) scale(1.0)" />
+        </g>
       </g>
 
-      <!-- Right sweeping Korean promenade roads (R1 upper, R2 lower) -->
+      <!-- Right sweeping Korean promenade roads + raised stone front sidewalks (R1 upper, R2 lower) -->
       <path d="M1044 334C1176 286 1318 286 1460 326L1460 350C1318 310 1180 310 1052 358Z" fill="url(#hg-road)"
         stroke="#ded7cd" stroke-width="1.2" />
-      <path d="M1048 346C1178 298 1318 298 1460 338" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
-        opacity="0.78" />
-      <path d="M1052 358C1180 310 1318 310 1460 350" fill="none" stroke="#cdc4b8" stroke-width="1.5" opacity="0.74" />
+      <path d="M1048 346C1178 298 1318 298 1460 338" fill="none" stroke="#d8d1c7" stroke-width="1"
+        stroke-dasharray="4 7" opacity="0.78" />
+      <path d="M1052 358C1180 310 1318 310 1460 350L1460 361C1318 321 1182 321 1056 369Z" fill="url(#hg-sw)"
+        stroke="#cfc5b6" stroke-width="1.1" />
+      <path d="M1054 363.5C1181 315.5 1318 315.5 1460 355.5" fill="none" stroke="#c8beb0" stroke-width="1"
+        stroke-dasharray="1.4 16" opacity="0.62" />
+      <path d="M1056 369C1182 321 1318 321 1460 361" fill="none" stroke="#bfb4a4" stroke-width="1.8" opacity="0.86" />
       <path d="M1016 584C1160 526 1310 526 1460 572L1460 598C1310 552 1164 552 1024 610Z" fill="url(#hg-road)"
         stroke="#ded7cd" stroke-width="1.2" />
-      <path d="M1020 597C1162 539 1310 539 1460 585" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="4 7"
-        opacity="0.78" />
-      <path d="M1024 610C1164 552 1310 552 1460 598" fill="none" stroke="#cdc4b8" stroke-width="1.6" opacity="0.74" />
+      <path d="M1020 597C1162 539 1310 539 1460 585" fill="none" stroke="#d8d1c7" stroke-width="1"
+        stroke-dasharray="4 7" opacity="0.78" />
+      <path d="M1024 610C1164 552 1310 552 1460 598L1460 610C1310 564 1166 564 1028 622Z" fill="url(#hg-sw)"
+        stroke="#cfc5b6" stroke-width="1.15" />
+      <path d="M1026 616C1165 558 1310 558 1460 604" fill="none" stroke="#c8beb0" stroke-width="1.1"
+        stroke-dasharray="1.5 18" opacity="0.62" />
+      <path d="M1028 622C1166 564 1310 564 1460 610" fill="none" stroke="#bfb4a4" stroke-width="2" opacity="0.88" />
 
       <!-- Live animated Korean promenade student icons (populated & animated by app.js) -->
       <g id="heroPeople"></g>
@@ -1023,7 +1342,7 @@
           <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
             <defs>
               <filter id="dk-grain" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="41" result="n" />
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="41" result="n" />
                 <feColorMatrix type="matrix" in="n" result="g"
                   values="0.6 0.6 0.6 0 -0.38 0.6 0.6 0.6 0 -0.38 0.6 0.6 0.6 0 -0.38 0 0 0 0 0.34" />
                 <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
@@ -1079,7 +1398,8 @@
                 <!-- Far wing -->
                 <path d="M-2 -2L-10 -15C-10.6 -16 -9.4 -17 -8.2 -16.6L6 -3.6Z" opacity="0.76" />
                 <!-- Fuselage -->
-                <path d="M-19 -1.2C-19 -2.8 -14 -4.2 -4 -4.2L11 -3.6C16.5 -3.4 21 -1.5 21 0C21 1.5 16.5 3.4 11 3.6L-4 4.2C-14 4.2 -19 2.8 -19 1.2Z" />
+                <path
+                  d="M-19 -1.2C-19 -2.8 -14 -4.2 -4 -4.2L11 -3.6C16.5 -3.4 21 -1.5 21 0C21 1.5 16.5 3.4 11 3.6L-4 4.2C-14 4.2 -19 2.8 -19 1.2Z" />
                 <!-- Tail fin -->
                 <path d="M-16.5 -2.2L-21.5 -10.5C-22 -11.4 -20.8 -12.2 -19.8 -11.6L-11 -3.4Z" />
                 <!-- Near wing -->
@@ -1208,8 +1528,10 @@
           <div class="scene-bg" id="sceneBg" aria-hidden="true"></div>
           <svg class="map" id="map" viewBox="-60 0 440 379" role="img"
             aria-label="Map of international students across South Korean provinces"></svg>
+          <aside class="stage-side-pie" id="stageSidePie" aria-live="polite"></aside>
         </div>
         <aside class="map-info" id="mapInfo" aria-live="polite"></aside>
+        <aside class="map-rank" id="mapRank" aria-label="Korean regions ranked by international student population"></aside>
         <div class="univ-wrap" id="univWrap"
           aria-label="Interactive horizontal lollipop graph of all 389 Korean host campuses">
           <div class="univ-bar">
@@ -1235,7 +1557,9 @@
           </div>
         </div>
         <aside class="univ-info" id="univInfo" aria-live="polite"></aside>
-        <div class="globe-title" aria-hidden="true">Where do they <mark>come</mark> <span class="gt-end"><mark>from?</mark><span class="globe-person dot" id="globePerson" aria-hidden="true"></span></span></div>
+        <div class="globe-title" aria-hidden="true">Where do they <mark>come</mark> <span
+            class="gt-end"><mark>from?</mark><span class="globe-person dot" id="globePerson"
+              aria-hidden="true"></span></span></div>
         <div class="globe-wrap" id="globeWrap"
           aria-label="Interactive 3D Earth showing all 191 countries sending students to South Korea">
           <canvas id="globeCanvas"></canvas>
@@ -1261,12 +1585,15 @@
       2010–2026 nationality line chart, “Others” groups every country outside China, Vietnam and Uzbekistan (188
       countries in 2026, led by Nepal and Mongolia), and 2010–2014 counts combine each country with its ethnic-Korean
       diaspora rows to match KEDI’s post-2014 methodology. Province boundaries come from Statistics Korea (KOSTAT, 2018)
-      and are simplified for display. Icons are rounded to 100 using largest-remainder rounding as a visual
-      simplification.</p>
+      and are simplified for display. Foreign resident satisfaction, stay intent, daily hurdles and community-belonging
+      figures come from the 2025 Seoul Survey (Seoul Metropolitan Government, 2,500 foreign residents, reported February
+      2026 by Etoday, Chosun Ilbo and The Korea Times). Icons are rounded to 100 using largest-remainder rounding as a
+      visual simplification.</p>
   </footer>
 
   <script defer src="./js/data.js"></script>
   <script defer src="./js/globe-data.js"></script>
+  <script defer src="./js/ko.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 

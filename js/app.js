@@ -1,22 +1,96 @@
 (() => {
   "use strict";
 
-  const { C, MP, MC, PR, TOT, NY, DR, TS, S, UNIV_REGIONS, UNIV_TYPES, UNIV } =
+  const { C, MP, MP_PUZZLE, MC, PR, TOT, NY, DR, TS, S, UNIV_REGIONS, UNIV_TYPES, UNIV } =
     window.KoreaStudentsData;
   const GLOBE_DATA = window.KoreaGlobeData || { CONTINENTS: [], COUNTRIES: [], WORLD_LAND: [] };
+  const I18N = window.KOREA_I18N || {
+    isKo: false,
+    ui: {
+      locale: "en-US",
+      fontSans: '"DM Sans", system-ui, sans-serif',
+      genderMapTitle: "Students by gender",
+      genderMapCap: "April 2026 · each icon is about 3,000 students",
+      dotsMapTitle: "Two regions host 51 in 100 students",
+      dotsMapCap: "April 2026 · each icon is about 3,000 students",
+      rankingHead: "Ranking",
+      vs2016: (sign, growth) => `${sign}${growth}% vs 2016`,
+      womenLabel: "women",
+      menLabel: "men",
+      mapMetaFull: (sign, growth, w, m) => `${sign}${growth}% vs 2016 · ${w}% women · ${m}% men`,
+      studentsCount: (num, share) => `<strong>${num}</strong> ${num === "1" ? "student" : "students"} (${share}%)`,
+      provAria: (name, num) => `${name}: ${num} students`,
+      closeRegion: "Reset selection",
+      closeCountry: "Close country details",
+      closeModal: "Close",
+      resetCampus: "Reset campus selection",
+      of2500: "of 2,500",
+      outOf10: "out of 10",
+      per100: (n) => `${n}/100`,
+      surveyCount: (val, pct) => `${val} (${pct}%)`,
+      univZones: null,
+      univRank: (rank) => `Rank #${rank} in Korea`,
+      univSegs: { ug: "UG", ma: "MA", phd: "PhD", lang: "Lang", oth: "Other" },
+      univNoMatchTitle: "No match in 389 campuses",
+      univNoMatchHint: "Try another English, Korean, or region name.",
+      univLegendCap: (count, tot) => `All ${count} host campuses · ${tot} students`,
+      globeRank: (rank, total, cont) => `Rank #${rank} of ${total} · ${cont}`,
+      globeSegs: { ug: "UG", grad: "Grad", lang: "Lang", oth: "Other" },
+      globeLegendCap: (tot) => `191 countries · ${tot} students · 2026 Data`,
+      lineSeries: { c: "China", v: "Vietnam", u: "Uzbekistan", o: "Others" },
+      seeOthersBtn: "See the other countries ▸",
+      drillTitle: "What’s inside “Others”?",
+      drillSub: "The 110,864 students from outside China, Vietnam and Uzbekistan, by country, April 2026",
+      drillFoot: "Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to go back.",
+      drillMoreAria: (n) => `Show all ${n} more countries`,
+      drillMoreTitle: (n) => `${n} more countries`,
+      drillMoreSub: (tot, n) => `${tot} students from ${n} countries and territories, April 2026`,
+      drillMorePlaceholder: (n) => `Search ${n} countries…`,
+      drillMoreAriaSearch: (n) => `Search the ${n} more countries`,
+      drillMoreEmpty: (q) => `No countries match “${q}”.`,
+      drillMoreFoot: "Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to close.",
+      backBtn: "← Back",
+      backAria: "Back to summary",
+      barCountLabel: (yr, num) => (yr ? `${yr} · ${num}` : num),
+      chapters: null
+    },
+    prov: (en) => en,
+    uShort: (eng, kor, fb) => fb,
+    fmtCount: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)),
+    fmtAxisK: (v) => (v === 0 ? "0" : `${v / 1000}k`),
+    switchLang: () => {}
+  };
+  const UI = I18N.ui;
+
+  // Wire top-right EN / 한국어 switcher
+  const langToggle = document.getElementById("langToggle");
+  if (langToggle) {
+    langToggle.querySelectorAll(".lang-btn").forEach((btn) => {
+      const active = (btn.dataset.lang === "ko") === I18N.isKo;
+      btn.classList.toggle("on", active);
+      btn.setAttribute("aria-pressed", String(active));
+      btn.addEventListener("click", () => {
+        if ((btn.dataset.lang === "ko") === I18N.isKo) return;
+        I18N.switchLang(btn.dataset.lang);
+      });
+    });
+  }
 
   /* ========================================================================
      DOM References
      ======================================================================== */
   const prog = document.getElementById("prog");
+  const chapNavZone = document.getElementById("chapNavZone");
+  const chapHandle = document.getElementById("chapHandle");
+  const chapHandleDot = document.getElementById("chapHandleDot");
+  const chapHandleLabel = document.getElementById("chapHandleLabel");
+  const chapNav = document.getElementById("chapNav");
   const pageScenery = document.getElementById("pageScenery");
   const pageSides = pageScenery ? [...pageScenery.querySelectorAll(".page-side")] : [];
-  const scFar = pageScenery ? [...pageScenery.querySelectorAll(".sc-far")] : [];
-  const scMid = pageScenery ? [...pageScenery.querySelectorAll(".sc-mid")] : [];
-  const scNear = pageScenery ? [...pageScenery.querySelectorAll(".sc-near")] : [];
   const mapEl = document.getElementById("map");
   const sceneBg = document.getElementById("sceneBg");
   const mapInfo = document.getElementById("mapInfo");
+  const mapRank = document.getElementById("mapRank");
   const univWrap = document.getElementById("univWrap");
   const univCanvas = document.getElementById("univCanvas");
   const univSearch = document.getElementById("univSearch");
@@ -27,6 +101,7 @@
   const globePerson = document.getElementById("globePerson");
   const steps = document.getElementById("steps");
   const stage = document.getElementById("stage");
+  const stageSidePie = document.getElementById("stageSidePie");
   const viz1 = stage ? stage.closest(".viz") : null;
   const legend = document.getElementById("legend");
   const bars = document.getElementById("bars");
@@ -56,8 +131,8 @@
       v: (n) => (PR[n][2] / PR[n][1]) * 100,
       f: (v) => `${Math.round(v)}%`,
       div: true,
-      title: "Students by gender",
-      cap: "April 2026"
+      title: UI.genderMapTitle,
+      cap: UI.genderMapCap
     }
   };
 
@@ -68,6 +143,173 @@
     "Gyeongbuk", "Gyeongnam", "Jeju",
     "Seoul", "Incheon", "Sejong", "Daejeon", "Gwangju", "Daegu", "Ulsan", "Busan"
   ];
+
+  // Precomputed seamless puzzle-piece fills & deduplicated shared border arcs (zero overlapping seams)
+  const SMOOTH_MP = MP_PUZZLE.provs;
+
+  function buildPuzzleBorders(key) {
+    const isDots = key === "dots";
+    const groupOf = (n) => {
+      if (!n) return "";
+      if (isDots) return dotsRegionKey(n);
+      return (PR[n][2] / PR[n][1]) * 100 >= 50 ? "v" : "c";
+    };
+    const prio = isDots ? { u: 1, o: 2, c: 3, v: 4 } : { c: 1, v: 2 };
+
+    const items = MP_PUZZLE.borders.map(([a, b, d]) => {
+      const ga = groupOf(a);
+      const gb = groupOf(b);
+      let g = ga;
+      if (gb && (prio[gb] || 0) > (prio[ga] || 0)) g = gb;
+      const soft = isDots && a && b && ga === "u" && gb === "u";
+      const rank = soft ? 0 : (prio[g] || 1);
+      return { a: a || "", b: b || "", g, soft, rank, d };
+    });
+
+    // Draw lower-priority border arcs first so higher-priority group outlines close cleanly at triple junctions
+    items.sort((x, y) => x.rank - y.rank);
+
+    return (
+      '<g class="map-borders" aria-hidden="true">' +
+      items
+        .map(
+          ({ a, b, g, soft, d }) =>
+            `<path class="sborder${soft ? " sborder-soft" : ""}" data-a="${a}" data-b="${b}" data-g="${g}" d="${d}"/>`
+        )
+        .join("") +
+      "</g>"
+    );
+  }
+
+  const KOREA_RIVERS = [
+    // Geographically accurate Four Major Rivers (4대강), flowing downstream from their inland mountain
+    // headwaters to their real sea estuaries (clipped cleanly at each mouth under the coastal borders)
+    // 1. Han River (한강): Taebaek Mts (Gangwon) -> Gyeonggi & Seoul -> West Sea (Incheon border)
+    { d: "M156 91C136 102 108 98 86 84C68 73 54 77 40 75C32 74 27 75 21 76", sm: false },
+    // 2. Nakdong River (낙동강): Taebaek Mts -> Andong & west of Daegu -> South Sea (Busan)
+    { d: "M158 95C154 122 134 148 126 178C121 200 132 222 148 232C156 237 159 244 160 256", sm: false },
+    // 3. Geum River (금강): Deogyusan (Jeonbuk) -> north past Daejeon & Sejong -> southwest to West Sea (Gunsan)
+    { d: "M88 190C90 172 86 154 70 146C54 139 46 164 34 176C28 181 24 183 18 186", sm: true },
+    // 4. Yeongsan River (영산강): Damyang hills -> through Gwangju -> West Sea (Mokpo)
+    { d: "M54 228C48 238 40 245 30 254C22 261 15 267 6 274", sm: true }
+  ];
+
+  function buildKoreaDecor(isWomen) {
+    const clipPaths = MAP_ORDER.map((n) => `<path d="${SMOOTH_MP[n]}" clip-rule="evenodd"/>`).join("");
+    const clipDef = `<clipPath id="korea-land-clip">${clipPaths}</clipPath>`;
+
+    const rivers = KOREA_RIVERS.map(
+      ({ d, sm }) =>
+        `<path class="map-river${sm ? " map-river-sm" : ""}" d="${d}"/>` +
+        `<path class="map-shimmer" d="${d}"/>`
+    ).join("");
+
+    // Mint-green illustrated mountain peaks placed at Korea's real ranges (and anchoring each river headwater):
+    // Seoraksan (Gangwon), Taebaeksan (Han & Nakdong source), Sobaeksan, Deogyusan (Geum source),
+    // Jirisan, Noryeong/Damyang (Yeongsan source), and Hallasan (Jeju)
+    const mountains =
+      '<g class="map-mtns">' +
+      '<path d="M114 42L123 28L132 42Z" opacity="0.86"/>' +
+      '<path d="M125 42L133 32L141 42Z" opacity="0.68"/>' +
+      '<path d="M147 97L156 82L165 97Z" opacity="0.9"/>' +
+      '<path d="M157 97L165 86L173 97Z" opacity="0.72"/>' +
+      '<path d="M113 125L120 114L127 125Z" opacity="0.76"/>' +
+      '<path d="M81 195L88 183L95 195Z" opacity="0.86"/>' +
+      '<path d="M77 228L84 216L91 228Z" opacity="0.82"/>' +
+      '<path d="M86 229L92 220L98 229Z" opacity="0.66"/>' +
+      '<path d="M47 232L54 221L61 232Z" opacity="0.84"/>' +
+      '<path d="M24 370L31 360L38 370Z" opacity="0.86"/>' +
+      "</g>";
+
+    // Playful pastel accent dots in open regions not occupied by a landmark
+    const accents = isWomen
+      ? '<circle cx="94" cy="42" r="2.8" fill="var(--l)" opacity="0.88"/>' +
+      '<circle cx="102" cy="136" r="2.8" fill="var(--l)" opacity="0.86"/>' +
+      '<circle cx="62" cy="264" r="2.8" fill="var(--l)" opacity="0.86"/>' +
+      '<circle cx="114" cy="236" r="2.8" fill="var(--o)" opacity="0.84"/>' +
+      '<ellipse cx="53" cy="73" rx="5.2" ry="2.6" fill="var(--u)" opacity="0.88"/>'
+      : '<circle cx="94" cy="42" r="2.5" fill="var(--l)" opacity="0.76"/>' +
+      '<circle cx="102" cy="136" r="2.5" fill="var(--l)" opacity="0.76"/>' +
+      '<circle cx="62" cy="264" r="2.5" fill="var(--l)" opacity="0.76"/>' +
+      '<circle cx="114" cy="236" r="2.5" fill="var(--o)" opacity="0.74"/>';
+
+    // Minimalist geometric landmarks (same dark-navy + single pastel accent style as N Seoul Tower)
+    const capitalLandmarks = isWomen
+      ? // Seoul: N Seoul Tower on Namsan
+      '<g class="lm">' +
+      '<line x1="53" y1="72" x2="53" y2="59.5" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<line x1="53" y1="59.5" x2="53" y2="55.5" stroke="var(--ink)" stroke-width="1.05" stroke-linecap="round"/>' +
+      '<rect x="50.4" y="61.6" width="5.2" height="2.8" rx="1.2" fill="var(--ink)"/>' +
+      '<circle cx="53" cy="54.8" r="1.75" fill="var(--v)"/>' +
+      "</g>" +
+      // Gyeonggi (Suwon): Hwaseong Fortress Gate
+      '<g class="lm">' +
+      '<rect x="66.5" y="100.5" width="11" height="5.5" rx="1.2" fill="var(--ink)"/>' +
+      '<path d="M70.3 106V103.5A1.7 1.7 0 0 1 73.7 103.5V106Z" fill="var(--bg)"/>' +
+      '<path d="M64.8 100.8Q72 97.6 79.2 100.8L77.8 98.4Q72 96.4 66.2 98.4Z" fill="var(--ink)"/>' +
+      '<circle cx="72" cy="96.1" r="1.35" fill="var(--o)"/>' +
+      "</g>"
+      : "";
+
+    const regionalLandmarks =
+      // Gangwon (East Coast): Minimalist Lighthouse
+      '<g class="lm">' +
+      '<ellipse cx="152" cy="65.8" rx="4.2" ry="1.8" fill="var(--u)" opacity="0.85"/>' +
+      '<path d="M149.7 65.5L150.7 56.8H153.3L154.3 65.5Z" fill="var(--ink)"/>' +
+      '<rect x="150.4" y="54.4" width="3.2" height="2.4" rx="0.6" fill="var(--l)"/>' +
+      '<path d="M149.7 54.6L152 52.3L154.3 54.6Z" fill="var(--ink)"/>' +
+      '<circle cx="152" cy="51.7" r="1.35" fill="var(--v)"/>' +
+      "</g>" +
+      // Chungnam (Buyeo): Baekje 3-Story Stone Pagoda
+      '<g class="lm">' +
+      '<rect x="26.8" y="142.4" width="6.4" height="2.1" rx="0.7" fill="var(--ink)"/>' +
+      '<rect x="27.7" y="139.5" width="4.6" height="2.2" rx="0.7" fill="var(--ink)"/>' +
+      '<rect x="28.5" y="136.8" width="3.0" height="2.0" rx="0.7" fill="var(--ink)"/>' +
+      '<line x1="30" y1="136.8" x2="30" y2="134.2" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="30" cy="133.5" r="1.4" fill="var(--o)"/>' +
+      "</g>" +
+      // Gyeongbuk (Gyeongju): Cheomseongdae Observatory
+      '<g class="lm">' +
+      '<path d="M160.2 183.5C161.2 179.6 161.6 176.5 161.3 173.4H166.7C166.4 176.5 166.8 179.6 167.8 183.5Z" fill="var(--ink)"/>' +
+      '<rect x="160.6" y="171.8" width="6.8" height="1.9" rx="0.7" fill="var(--ink)"/>' +
+      '<rect x="162.8" y="176.2" width="2.4" height="2.6" rx="0.6" fill="var(--l)"/>' +
+      "</g>" +
+      // Jeonbuk (Jeonju): Minimalist Hanok
+      '<g class="lm">' +
+      '<rect x="38.2" y="204.2" width="7.6" height="4.8" rx="0.9" fill="var(--ink)"/>' +
+      '<rect x="40.7" y="205.8" width="2.6" height="3.2" rx="0.6" fill="var(--l)"/>' +
+      '<path d="M36.0 204.4Q42 200.4 48.0 204.4L46.4 201.6Q42 199.4 37.6 201.6Z" fill="var(--ink)"/>' +
+      "</g>" +
+      // Busan: Gwangan Suspension Bridge
+      '<g class="lm">' +
+      '<line x1="166.2" y1="245.5" x2="177.8" y2="245.5" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<line x1="169" y1="245.5" x2="169" y2="239.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<line x1="175" y1="245.5" x2="175" y2="239.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M166.5 245.1Q169 240.5 169 240.5Q172 245.2 175 240.5Q175 240.5 177.5 245.1" fill="none" stroke="var(--ink)" stroke-width="1.0" stroke-linecap="round"/>' +
+      '<circle cx="169" cy="239.2" r="1.15" fill="var(--v)"/>' +
+      '<circle cx="175" cy="239.2" r="1.15" fill="var(--v)"/>' +
+      "</g>" +
+      // Jeju: Minimalist Dol Hareubang + Tangerine dot
+      '<g class="lm">' +
+      '<rect x="13.4" y="364.8" width="5.2" height="5.6" rx="2.1" fill="var(--ink)"/>' +
+      '<ellipse cx="16" cy="364.6" rx="3.4" ry="1.35" fill="var(--ink)"/>' +
+      '<path d="M13.6 364.2A2.4 2.2 0 0 1 18.4 364.2Z" fill="var(--ink)"/>' +
+      '<circle cx="14.9" cy="366.7" r="0.6" fill="var(--bg)"/>' +
+      '<circle cx="17.1" cy="366.7" r="0.6" fill="var(--bg)"/>' +
+      '<circle cx="21.2" cy="369.0" r="1.8" fill="var(--l)"/>' +
+      "</g>";
+
+    const towerHtml = `<g class="map-landmarks" aria-hidden="true">${capitalLandmarks}${regionalLandmarks}</g>`;
+
+    return {
+      clipDef,
+      decorHtml:
+        '<g class="map-decor" aria-hidden="true">' +
+        `<g clip-path="url(#korea-land-clip)">${rivers}${mountains}${accents}</g>` +
+        "</g>",
+      towerHtml
+    };
+  }
 
   // Clickable pill callouts flanking the Korea map so all 17 region names & % sit cleanly outside
   const SMOOTH_PILLS = {
@@ -90,7 +332,8 @@
     Gyeongnam: [276, 286, 96, "right"]
   };
 
-  const DOTS_MAP_CAP = "Click or tap any region to highlight it · each icon is about 3,000 students";
+  const DOTS_MAP_TITLE = UI.dotsMapTitle;
+  const DOTS_MAP_CAP = UI.dotsMapCap;
   let defaultMapCap = "";
   let selectedProv = null;
 
@@ -100,8 +343,8 @@
     const total2026 = Object.values(PR).reduce((a, v) => a + v[1], 0);
     const womenPct = Math.round((P[2] / P[1]) * 100);
     return {
-      name: n,
-      students: P[1].toLocaleString("en-US"),
+      name: I18N.prov(n),
+      students: P[1].toLocaleString(UI.locale),
       share: ((P[1] / total2026) * 100).toFixed(1),
       sign: P[1] >= P[0] ? "+" : "",
       growth: Math.round((P[1] / P[0] - 1) * 100),
@@ -139,18 +382,18 @@
     const accent = g && C[g] ? C[g] : "var(--o)";
     const isGenderMap = mapEl.dataset.k === "women";
     const metaHtml = isGenderMap
-      ? `<p class="mi-meta">${st.sign}${st.growth}% vs 2016</p>` +
+      ? `<p class="mi-meta">${UI.vs2016(st.sign, st.growth)}</p>` +
       `<div class="mi-gender">` +
-      `<span><strong>${st.womenPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--v) 30%,#ffffff)">women</b></span>` +
-      `<span><strong>${st.menPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--c) 30%,#ffffff)">men</b></span>` +
+      `<span><strong>${st.womenPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--v) 30%,#ffffff)">${UI.womenLabel}</b></span>` +
+      `<span><strong>${st.menPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--c) 30%,#ffffff)">${UI.menLabel}</b></span>` +
       `</div>`
-      : `<p class="mi-meta">${st.sign}${st.growth}% vs 2016 · ${st.womenPct}% women · ${st.menPct}% men</p>`;
+      : `<p class="mi-meta">${UI.mapMetaFull(st.sign, st.growth, st.womenPct, st.menPct)}</p>`;
     mapInfo.innerHTML =
       `<div class="mi-head">` +
       `<span class="mi-title"><i style="background:${accent}"></i>${st.name}</span>` +
-      (pinned ? `<button type="button" class="mi-close" aria-label="Reset selection">×</button>` : "") +
+      (pinned ? `<button type="button" class="mi-close" aria-label="${UI.closeRegion}">×</button>` : "") +
       `</div>` +
-      `<p class="mi-main"><strong>${st.students}</strong> students (${st.share}%)</p>` +
+      `<p class="mi-main">${UI.studentsCount(st.students, st.share)}</p>` +
       metaHtml;
     mapInfo.classList.add("show");
   }
@@ -158,8 +401,8 @@
   function setOutline(cls, n) {
     const el = mapEl.querySelector(`.${cls}`);
     if (!el) return;
-    if (n && MP[n]) {
-      el.setAttribute("d", MP[n]);
+    if (n && SMOOTH_MP[n]) {
+      el.setAttribute("d", SMOOTH_MP[n]);
       const g = provinceGroup(n);
       if (g) el.setAttribute("data-g", g);
       else el.removeAttribute("data-g");
@@ -177,12 +420,23 @@
       if (el.hasAttribute("aria-pressed")) el.setAttribute("aria-pressed", String(isSel));
     });
 
+    mapEl.querySelectorAll(".sborder").forEach((el) => {
+      const touches = el.dataset.a === selectedProv || el.dataset.b === selectedProv;
+      el.classList.toggle("muted", Boolean(selectedProv) && !touches);
+    });
+
+    const decorEl = mapEl.querySelector(".map-decor");
+    if (decorEl) decorEl.classList.toggle("muted", Boolean(selectedProv));
+    const lmEl = mapEl.querySelector(".map-landmarks");
+    if (lmEl) lmEl.classList.toggle("muted", Boolean(selectedProv));
+
     setOutline("sprov-hl-sel", selectedProv);
 
-    if (mapEl.dataset.k === "dots") {
+    if (mapEl.dataset.k === "dots" || mapEl.dataset.k === "women") {
+      const isWomenMap = mapEl.dataset.k === "women";
       dots.forEach((d) => {
         const match = !selectedProv || d.dataset.prov === selectedProv;
-        const rk = dotsRegionKey(d.dataset.prov);
+        const rk = isWomenMap ? (d.dataset.k || "v") : dotsRegionKey(d.dataset.prov);
         d.classList.toggle("dim", Boolean(selectedProv) && !match);
         d.style.color = selectedProv && match ? `var(--${rk}-dk)` : C[rk];
         d.style.setProperty("--s", selectedProv && match ? 0.68 : 0.54);
@@ -190,6 +444,7 @@
     }
 
     renderMapInfo(selectedProv, Boolean(selectedProv));
+    syncMapRankState(selectedProv, null);
 
     const capEl = document.getElementById("mcap");
     if (capEl) {
@@ -197,17 +452,55 @@
     }
   }
 
+  function syncMapRankState(selName, hovName) {
+    if (!mapRank) return;
+    mapRank.querySelectorAll(".mr-row").forEach((btn) => {
+      const n = btn.dataset.n;
+      const isSel = Boolean(selName) && n === selName;
+      const isHov = Boolean(hovName) && n === hovName;
+      btn.classList.toggle("sel", isSel);
+      btn.classList.toggle("hov", isHov);
+      btn.classList.toggle("muted", Boolean(selName) && !isSel && !isHov);
+      btn.setAttribute("aria-pressed", String(isSel));
+    });
+  }
+
+  function renderMapRank(show) {
+    if (!mapRank) return;
+    if (!show) {
+      mapRank.classList.remove("show");
+      stage.classList.remove("has-map-rank");
+      return;
+    }
+    if (!mapRank.dataset.built) {
+      const sorted = Object.entries(PR).sort((a, b) => b[1][1] - a[1][1]);
+      mapRank.innerHTML =
+        `<div class="mr-head">${UI.rankingHead}</div>` +
+        `<ol class="mr-list">` +
+        sorted
+          .map(([name], idx) => {
+            const rk = dotsRegionKey(name);
+            const col = C[rk] || "var(--u)";
+            return (
+              `<li><button type="button" class="mr-row" data-n="${name}" aria-pressed="false">` +
+              `<span class="mr-num">${idx + 1}</span>` +
+              `<i class="mr-dot" style="background:${col}" aria-hidden="true"></i>` +
+              `<span class="mr-name">${I18N.prov(name)}</span>` +
+              `</button></li>`
+            );
+          })
+          .join("") +
+        `</ol>`;
+      mapRank.dataset.built = "1";
+    }
+    stage.classList.add("has-map-rank");
+    mapRank.classList.add("show");
+    syncMapRankState(selectedProv, null);
+  }
+
   function drawMap(key) {
     selectedProv = null;
     renderMapInfo(null);
-
-    const mapGrainFilter =
-      '<filter id="map-grain" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">' +
-      '<feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="3" seed="17" result="n"/>' +
-      '<feColorMatrix type="matrix" in="n" result="g" values="0.62 0.62 0.62 0 -0.43 0.62 0.62 0.62 0 -0.43 0.62 0.62 0.62 0 -0.43 0 0 0 0 0.48"/>' +
-      '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
-      '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
-      "</filter>";
 
     const outlinesHtml =
       `<g class="map-outlines" transform="translate(${SMOOTH_OX} 0)" aria-hidden="true">` +
@@ -218,26 +511,22 @@
     if (key === "dots") {
       mapEl.setAttribute("viewBox", "-60 0 440 379");
       const total2026 = Object.values(PR).reduce((a, v) => a + v[1], 0);
-      const dotsDefs =
-        "<defs>" +
-        mapGrainFilter +
-        '<linearGradient id="md-v" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#fde8ed"/><stop offset="54%" stop-color="#f7cfd8"/><stop offset="100%" stop-color="#eeb2c0"/></linearGradient>' +
-        '<linearGradient id="md-o" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#efebfc"/><stop offset="54%" stop-color="#ded8f6"/><stop offset="100%" stop-color="#cabff0"/></linearGradient>' +
-        '<linearGradient id="md-c" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#e4f1fd"/><stop offset="54%" stop-color="#cbe2fa"/><stop offset="100%" stop-color="#aecff6"/></linearGradient>' +
-        '<linearGradient id="md-u" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#e5f6f2"/><stop offset="54%" stop-color="#cfece6"/><stop offset="100%" stop-color="#b4dfd6"/></linearGradient>' +
-        '<linearGradient id="md-v-hi" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#fbd5df"/><stop offset="54%" stop-color="#f2b5c4"/><stop offset="100%" stop-color="#e790a6"/></linearGradient>' +
-        '<linearGradient id="md-o-hi" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#e3dbfb"/><stop offset="54%" stop-color="#cbc1f2"/><stop offset="100%" stop-color="#b1a2e8"/></linearGradient>' +
-        '<linearGradient id="md-c-hi" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#d2e7fc"/><stop offset="54%" stop-color="#b1d4f8"/><stop offset="100%" stop-color="#8bbdf2"/></linearGradient>' +
-        '<linearGradient id="md-u-hi" x1="8%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#d3efe9"/><stop offset="54%" stop-color="#b4e2d8"/><stop offset="100%" stop-color="#90d1c3"/></linearGradient>' +
-        "</defs>";
+      const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(false);
+      const dotsDefs = `<defs>${clipDef}</defs>`;
+      const bordersHtml = buildPuzzleBorders("dots");
 
       const shapesHtml =
-        `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)"><g filter="url(#map-grain)">` +
+        `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
+        `<g class="map-provs">` +
         MAP_ORDER.map(
           (n) =>
-            `<path class="sprov prov" data-n="${n}" data-g="${dotsRegionKey(n)}" d="${MP[n]}" role="button" tabindex="0" aria-pressed="false" aria-label="${n}: ${PR[n][1].toLocaleString("en-US")} students"/>`
+            `<path class="sprov prov" data-n="${n}" data-g="${dotsRegionKey(n)}" d="${SMOOTH_MP[n]}" fill-rule="evenodd" role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(I18N.prov(n), PR[n][1].toLocaleString(UI.locale))}"/>`
         ).join("") +
-        `</g></g>`;
+        `</g>` +
+        decorHtml +
+        bordersHtml +
+        towerHtml +
+        `</g>`;
 
       const pillsHtml = Object.entries(SMOOTH_PILLS)
         .map(([n, [px, py, pw, side]]) => {
@@ -247,12 +536,13 @@
           const gAttr = ` data-g="${dotsRegionKey(n)}"`;
           const lx = side === "left" ? px + pw : px;
           const ly = py + 10.5;
+          const dispName = I18N.prov(n);
           return (
-            `<g class="spill prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${n}: ${PR[n][1].toLocaleString("en-US")} students">` +
+            `<g class="spill prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(dispName, PR[n][1].toLocaleString(UI.locale))}">` +
             `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
             `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
             `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
-            `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${n}${pctText}</text>` +
+            `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName}${pctText}</text>` +
             `</g>`
           );
         })
@@ -260,9 +550,11 @@
 
       mapEl.innerHTML = dotsDefs + shapesHtml + outlinesHtml + pillsHtml;
       defaultMapCap = DOTS_MAP_CAP;
-      legend.classList.remove("has-title");
-      stage.classList.remove("has-map-title");
-      legend.innerHTML = `<span class="cap2" id="mcap">${defaultMapCap}</span>`;
+      legend.classList.add("has-title");
+      stage.classList.add("has-map-title");
+      legend.innerHTML =
+        `<span class="lg-title">${DOTS_MAP_TITLE}</span>` +
+        `<span class="cap2" id="mcap">${defaultMapCap}</span>`;
       mapEl.dataset.k = key;
       return;
     }
@@ -273,46 +565,38 @@
     const lo = Math.min(...vs);
     const hi = Math.max(...vs);
 
+    // Clean, airy flat pastel fills matching the illustrated Seoul & Chungbuk stickers
     const col = (v) => {
       if (M.div) {
         if (v < 50) {
-          const t = Math.min(1, (50 - v) / 14);
-          return lerpColor("#f4f6fb", "#4e90e0", 0.16 + 0.62 * t);
+          const t = Math.min(1, (50 - v) / 12);
+          return lerpColor("#f9f6f0", "#4d95ea", 0.14 + 0.28 * t);
         }
         const t = Math.min(1, (v - 50) / 20);
-        return lerpColor("#fcf4f6", "#e56a82", 0.16 + 0.64 * t);
+        return lerpColor("#f9f6f0", "#e7637f", 0.14 + 0.28 * t);
       }
       const t = (v - lo) / (hi - lo);
       return lerpColor(M.rg[0], M.rg[1], t);
     };
 
-    const choroDefs =
-      "<defs>" +
-      mapGrainFilter +
-      MAP_ORDER.map((n, idx) => {
-        const v = M.v(n);
-        const base = col(v);
-        const hiCol = lerpColor(base, "#fdfbf8", 0.26);
-        const dkTarget = M.div ? (v >= 50 ? "#b5405c" : "#2c65b5") : "#252c42";
-        const loCol = lerpColor(base, dkTarget, 0.18);
-        return (
-          `<linearGradient id="mg-${idx}" x1="10%" y1="0%" x2="88%" y2="100%">` +
-          `<stop offset="0%" stop-color="${hiCol}"/>` +
-          `<stop offset="54%" stop-color="${base}"/>` +
-          `<stop offset="100%" stop-color="${loCol}"/>` +
-          `</linearGradient>`
-        );
-      }).join("") +
-      "</defs>";
+    const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(true);
+    const choroDefs = `<defs>${clipDef}</defs>`;
+    const bordersHtml = buildPuzzleBorders("women");
 
     const shapesHtml =
-      `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)"><g filter="url(#map-grain)">` +
-      MAP_ORDER.map((n, idx) => {
+      `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
+      `<g class="map-provs">` +
+      MAP_ORDER.map((n) => {
         const v = M.v(n);
         const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
-        return `<path class="sprov choro prov" data-n="${n}"${gAttr} d="${MP[n]}" style="fill:url(#mg-${idx})" role="button" tabindex="0" aria-pressed="false" aria-label="${n}: ${M.f(v)}"/>`;
+        const dispName = I18N.prov(n);
+        return `<path class="sprov choro prov" data-n="${n}"${gAttr} d="${SMOOTH_MP[n]}" fill-rule="evenodd" style="fill:${col(v)}" role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${M.f(v)}"/>`;
       }).join("") +
-      `</g></g>`;
+      `</g>` +
+      decorHtml +
+      bordersHtml +
+      towerHtml +
+      `</g>`;
 
     const pillsHtml = Object.entries(SMOOTH_PILLS)
       .map(([n, [px, py, pw, side]]) => {
@@ -322,12 +606,13 @@
         const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
         const lx = side === "left" ? px + pw : px;
         const ly = py + 10.5;
+        const dispName = I18N.prov(n);
         return (
-          `<g class="spill choro prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${n}: ${valText}">` +
+          `<g class="spill choro prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${valText}">` +
           `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
           `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
           `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
-          `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${n} ${valText}</text>` +
+          `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName} ${valText}</text>` +
           `</g>`
         );
       })
@@ -352,11 +637,13 @@
     if (!prov) {
       setOutline("sprov-hl-hov", null);
       renderMapInfo(selectedProv, Boolean(selectedProv));
+      syncMapRankState(selectedProv, null);
       return;
     }
     const n = prov.dataset.n;
     setOutline("sprov-hl-hov", n);
     renderMapInfo(n, n === selectedProv);
+    syncMapRankState(selectedProv, n);
   }
 
   const isSelectableMap = () =>
@@ -398,9 +685,33 @@
   mapEl.addEventListener("pointerleave", () => {
     setOutline("sprov-hl-hov", null);
     renderMapInfo(selectedProv, Boolean(selectedProv));
+    syncMapRankState(selectedProv, null);
     const capEl = document.getElementById("mcap");
     if (capEl) capEl.textContent = defaultMapCap;
   });
+
+  if (mapRank) {
+    mapRank.addEventListener("pointerover", (e) => {
+      const row = e.target.closest(".mr-row");
+      if (!row) return;
+      const n = row.dataset.n;
+      setOutline("sprov-hl-hov", n);
+      renderMapInfo(n, n === selectedProv);
+      syncMapRankState(selectedProv, n);
+    });
+    mapRank.addEventListener("pointerleave", () => {
+      setOutline("sprov-hl-hov", null);
+      renderMapInfo(selectedProv, Boolean(selectedProv));
+      syncMapRankState(selectedProv, null);
+    });
+    mapRank.addEventListener("click", (e) => {
+      const row = e.target.closest(".mr-row");
+      if (!row || !isSelectableMap()) return;
+      const n = row.dataset.n;
+      selectedProv = selectedProv === n ? null : n;
+      applyProvSelection();
+    });
+  }
 
   if (mapInfo) {
     mapInfo.addEventListener("click", (e) => {
@@ -412,7 +723,12 @@
   }
 
   document.addEventListener("click", (e) => {
-    if (selectedProv && !e.target.closest("#mapInfo") && !e.target.closest("#map .prov")) {
+    if (
+      selectedProv &&
+      !e.target.closest("#mapInfo") &&
+      !e.target.closest("#mapRank") &&
+      !e.target.closest("#map .prov")
+    ) {
       selectedProv = null;
       applyProvSelection();
     }
@@ -478,15 +794,78 @@
     stage.appendChild(defsSvg);
   })();
 
+  // Bake a lightweight 96x96 alpha-only risograph grain tile once (replaces expensive full-screen mix-blend-mode + SVG feTurbulence)
+  (function bakePageGrain() {
+    try {
+      const sz = 96;
+      const cv = document.createElement("canvas");
+      cv.width = sz;
+      cv.height = sz;
+      const gctx = cv.getContext("2d");
+      if (!gctx) return;
+      const img = gctx.createImageData(sz, sz);
+      const data = img.data;
+      let seed = 1337;
+      for (let p = 0; p < data.length; p += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const v = (seed >>> 24) & 255;
+        const dark = v < 128;
+        data[p] = dark ? 37 : 253;
+        data[p + 1] = dark ? 44 : 251;
+        data[p + 2] = dark ? 66 : 248;
+        data[p + 3] = Math.round(Math.abs(v - 128) * 0.17);
+      }
+      gctx.putImageData(img, 0, 0);
+      document.documentElement.style.setProperty("--grain-tile", `url("${cv.toDataURL("image/png")}")`);
+    } catch (_) {}
+  })();
+
   const PSVG =
-    '<svg viewBox="0 0 24 40" aria-hidden="true"><g class="bob">' +
+    '<svg viewBox="0 0 24 40" aria-hidden="true">' +
+    '<ellipse class="p-shad" cx="12" cy="39.2" rx="5.5" ry="1.35" fill="#252c42" opacity="0.16"/>' +
+    '<g class="bob">' +
     '<circle class="hd" cx="12" cy="6" r="5.5"/>' +
+    '<g class="prop-g hat-cap">' +
+    '<path d="M6.3 4.2C6.7 -0.2 17.3 -0.2 17.7 4.2Z" fill="#2c3550"/>' +
+    '<path d="M12.2 3.3L20.6 3.3C21.4 3.3 21.5 4.7 20.3 5.0L11.6 4.8Z" fill="#2c3550"/>' +
+    '<circle cx="12" cy="0.6" r="1.1" fill="#465274"/>' +
+    "</g>" +
+    '<g class="prop-g hat-brim">' +
+    '<ellipse cx="12" cy="3.9" rx="9.4" ry="2.1" fill="#e6b86a"/>' +
+    '<path d="M7.2 3.6C7.5 -0.4 16.5 -0.4 16.8 3.6Z" fill="#f0c87e"/>' +
+    '<rect x="7.3" y="2.2" width="9.4" height="1.5" rx="0.6" fill="#c76b6b"/>' +
+    "</g>" +
     '<rect x="4" y="13" width="16" height="15" rx="6"/>' +
     '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
     '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
     '<rect class="lg l" x="6.5" y="24" width="4.5" height="15" rx="2"/>' +
     '<rect class="lg r" x="13" y="24" width="4.5" height="15" rx="2"/>' +
-    '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/><rect class="ph-scr" x="17.2" y="15.5" width="3.2" height="5.2" rx="0.6"/></g>' +
+    '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/></g>' +
+    '<g class="prop-g case-prop">' +
+    '<path d="M5.2 25.4L-1.4 29.8" stroke="#3c445c" stroke-width="1.35" stroke-linecap="round"/>' +
+    '<rect x="-11.6" y="25.6" width="9.6" height="12.2" rx="2.2" transform="rotate(-11 -6.8 31.7)" fill="#4b587c"/>' +
+    '<rect x="-9.6" y="27.4" width="5.6" height="8.4" rx="1" transform="rotate(-11 -6.8 31.7)" fill="#6a7aa6" opacity="0.55"/>' +
+    '<circle cx="-9.8" cy="38.2" r="1.45" fill="#1e2436"/>' +
+    '<circle cx="-3.6" cy="37.2" r="1.45" fill="#1e2436"/>' +
+    "</g>" +
+    '<g class="prop-g cane-prop">' +
+    '<path d="M17.2 24.4C17.2 22.1 20.5 22.1 20.7 24.4L23.4 38.6" fill="none" stroke="#8b5a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="23.5" cy="38.8" r="1.15" fill="#2b2f3d"/>' +
+    "</g>" +
+    '<g class="prop-g dog-prop">' +
+    '<path class="dog-leash" d="M18.6 25.4Q26.5 31.6 35.8 31.0" fill="none" stroke="#47506b" stroke-width="1.05" stroke-linecap="round"/>' +
+    '<g class="dog-body">' +
+    '<path class="dog-tail" d="M27.6 32.8C25.2 31.2 25.6 28.4 27.6 29.0" fill="none" stroke="#d48a4a" stroke-width="2.1" stroke-linecap="round"/>' +
+    '<rect class="dog-leg dl1" x="28.2" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
+    '<rect class="dog-leg dl2" x="34.4" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
+    '<rect x="27.2" y="30.8" width="10.4" height="5.2" rx="2.5" fill="#df9958"/>' +
+    '<circle cx="37.4" cy="29.6" r="3.1" fill="#df9958"/>' +
+    '<ellipse cx="40.0" cy="30.2" rx="1.7" ry="1.25" fill="#f3d6b4"/>' +
+    '<circle cx="41.4" cy="29.8" r="0.7" fill="#232838"/>' +
+    '<polygon points="35.3,27.6 36.8,24.8 38.2,27.4" fill="#c98042"/>' +
+    '<rect x="35.4" y="30.6" width="2.5" height="1.3" rx="0.6" fill="#d95674"/>' +
+    "</g>" +
+    "</g>" +
     "</g></svg>";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -537,6 +916,24 @@
   }
 
   let dragState = null;
+  let stageW = Math.max(1, stage.clientWidth || 600);
+  let stageH = Math.max(1, stage.clientHeight || 516);
+
+  function placeDot(d) {
+    const px = (d._x * 0.01) * stageW;
+    const py = (d._y * 0.01) * stageH;
+    d.style.setProperty("--px", `${px.toFixed(2)}px`);
+    d.style.setProperty("--py", `${py.toFixed(2)}px`);
+  }
+
+  function syncStageSize() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (w < 10 || h < 10 || (w === stageW && h === stageH)) return;
+    stageW = w;
+    stageH = h;
+    for (let j = 0; j < dots.length; j++) placeDot(dots[j]);
+  }
 
   function sendDotHome(d) {
     const dx = d._tx - d._x;
@@ -545,8 +942,7 @@
     if (reducedMotion.matches || dist < 0.3) {
       d._x = d._tx;
       d._y = d._ty;
-      d.style.left = `${d._x}%`;
-      d.style.top = `${d._y}%`;
+      placeDot(d);
       d._moving = false;
       d._arrivedAt = performance.now();
       d.classList.remove("walk");
@@ -660,8 +1056,9 @@
       const clampedY = Math.max(12, Math.min(window.innerHeight - 12, e.clientY + dragState.offY));
       d._x = ((clampedX - sRect.left) / sRect.width) * 100;
       d._y = ((clampedY - sRect.top) / sRect.height) * 100;
-      d.style.left = `${d._x}%`;
-      d.style.top = `${d._y}%`;
+      stageW = sRect.width;
+      stageH = sRect.height;
+      placeDot(d);
       const vx = e.clientX - dragState.lastX;
       dragState.lastX = e.clientX;
       const tilt = Math.max(-24, Math.min(24, -vx * 1.35));
@@ -670,7 +1067,12 @@
     d.addEventListener("pointerup", finishDrag);
     d.addEventListener("pointercancel", finishDrag);
     stage.appendChild(d);
+    placeDot(d);
     dots.push(d);
+  }
+
+  if ("ResizeObserver" in window && stage) {
+    new ResizeObserver(syncStageSize).observe(stage);
   }
 
   let walkRaf = 0;
@@ -723,8 +1125,7 @@
         // Arrived at exact destination: snap and stop limbs on this exact frame
         d._x = d._tx;
         d._y = d._ty;
-        d.style.left = `${d._x}%`;
-        d.style.top = `${d._y}%`;
+        placeDot(d);
         d._moving = false;
         d._arrivedAt = now;
         d.classList.remove("walk");
@@ -734,8 +1135,7 @@
       const p = easeWalk(t);
       d._x = d._sx + (d._tx - d._sx) * p;
       d._y = d._sy + (d._ty - d._sy) * p;
-      d.style.left = `${d._x}%`;
-      d.style.top = `${d._y}%`;
+      placeDot(d);
       if (!d.classList.contains("walk")) {
         clearIdle(d);
         d.classList.add("walk");
@@ -748,7 +1148,7 @@
 
   // Trigger occasional natural standing/waiting animations on settled figures
   setInterval(() => {
-    if (reducedMotion.matches || stage.classList.contains("hide") || walkwayLifeActive) return;
+    if (reducedMotion.matches || stage.classList.contains("hide") || stage.classList.contains("fade-out") || walkwayLifeActive) return;
     const rect = stage.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > window.innerHeight) return;
 
@@ -810,6 +1210,7 @@
   function renderFlag(code) {
     if (!code || !FLAGS[code]) {
       flagBox.classList.remove("show");
+      stage.classList.remove("on-flag");
       return;
     }
     if (flagBox.dataset.code !== code) {
@@ -823,6 +1224,7 @@
         "</svg>";
     }
     flagBox.classList.add("show");
+    stage.classList.add("on-flag");
   }
 
   const SEOUL_PATH =
@@ -915,7 +1317,7 @@
     '<svg viewBox="-560 0 1440 600" preserveAspectRatio="none">' +
     "<defs>" +
     '<filter id="sc-grain" x="-2%" y="-4%" width="104%" height="108%" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="23" result="n"/>' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="23" result="n"/>' +
     '<feColorMatrix type="matrix" in="n" result="g" values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42"/>' +
     '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
     '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
@@ -930,9 +1332,16 @@
     '<linearGradient id="sg-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a6c1eb" stop-opacity="0.82"/><stop offset="52%" stop-color="#a9dae0" stop-opacity="0.76"/><stop offset="100%" stop-color="#b8d5ec" stop-opacity="0.68"/></linearGradient>' +
     '<linearGradient id="sg-sun" x1="0.3" y1="1" x2="0.6" y2="0"><stop offset="0%" stop-color="#fffdf8"/><stop offset="54%" stop-color="#fde08c"/><stop offset="100%" stop-color="#f7b75e"/></linearGradient>' +
     '<linearGradient id="sg-rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="76%" stop-color="#f7f3ec"/><stop offset="100%" stop-color="#eae4da"/></linearGradient>' +
+    '<linearGradient id="sg-sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2e9dc"/><stop offset="68%" stop-color="#e5dac9"/><stop offset="100%" stop-color="#d4c7b4"/></linearGradient>' +
     '<linearGradient id="sg-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475175"/><stop offset="58%" stop-color="#69759e"/><stop offset="100%" stop-color="#f4d9b5"/></linearGradient>' +
     '<linearGradient id="sg-arch-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8da2d4" stop-opacity="0.46"/><stop offset="48%" stop-color="#d5dfef" stop-opacity="0.78"/><stop offset="100%" stop-color="#fdfbf8" stop-opacity="0.96"/></linearGradient>' +
     '<linearGradient id="sg-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="72%" stop-color="#fdfbf8" stop-opacity="0.62"/><stop offset="100%" stop-color="#f9f6f1" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="sg-lawn-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8efd6"/><stop offset="52%" stop-color="#a2deb9"/><stop offset="100%" stop-color="#87cca4"/></linearGradient>' +
+    '<linearGradient id="sg-lawn-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#aee4c2"/><stop offset="48%" stop-color="#8bd3a9"/><stop offset="100%" stop-color="#74bd96"/></linearGradient>' +
+    '<linearGradient id="sg-can-m" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#d8f6e8"/><stop offset="52%" stop-color="#9be0c2"/><stop offset="100%" stop-color="#6fc1a2" stop-opacity="0.92"/></linearGradient>' +
+    '<linearGradient id="sg-can-s" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#feeef4"/><stop offset="52%" stop-color="#fbc0d5"/><stop offset="100%" stop-color="#ea91b0" stop-opacity="0.92"/></linearGradient>' +
+    '<linearGradient id="sg-can-g" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#fff4ce"/><stop offset="52%" stop-color="#fcd784"/><stop offset="100%" stop-color="#efa94d" stop-opacity="0.92"/></linearGradient>' +
+    '<radialGradient id="sg-tg" cx="50%" cy="46%" r="54%"><stop offset="0%" stop-color="#fde49c" stop-opacity="0.65"/><stop offset="68%" stop-color="#f6be68" stop-opacity="0.26"/><stop offset="100%" stop-color="#fcecc4" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="sg-tp" cx="46%" cy="42%" r="56%"><stop offset="0%" stop-color="#fbc0d2"/><stop offset="70%" stop-color="#f097ab" stop-opacity="0.68"/><stop offset="100%" stop-color="#fad2dc" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="sg-tm" cx="48%" cy="44%" r="56%"><stop offset="0%" stop-color="#9fe0c2"/><stop offset="68%" stop-color="#76c69c" stop-opacity="0.68"/><stop offset="100%" stop-color="#c6ecd4" stop-opacity="0"/></radialGradient>' +
     // Reusable Korean stone pillar with rounded lotus-bud finial (dongjaju)
@@ -949,6 +1358,37 @@
     "</g>" +
     // Reusable scalloped pastel cloud puff
     '<path id="sc-cl" d="M-76 26C-76 8 -54 -4 -30 2C-16 -14 18 -14 34 2C56 -4 80 8 84 26C92 36 74 44 46 44L-46 44C-72 44 -82 36 -76 26Z" fill="url(#sg-cloud)"/>' +
+    // Dreamy organic pastel Korean trees (soft asymmetric airbrush foliage clouds & gently curved trunks)
+    '<g id="sc-tree-m">' +
+    '<circle cx="0" cy="-29" r="22" fill="url(#sg-tm)" opacity="0.55"/>' +
+    '<ellipse cx="0" cy="0.3" rx="8.5" ry="1.9" fill="#6b8f82" opacity="0.18"/>' +
+    '<path d="M-1.8 0Q-0.5 -10 -1.1 -20L0.9 -20Q1.1 -10 1.8 0Z" fill="#b49179" opacity="0.88"/>' +
+    '<path d="M-0.4 -13Q-6 -17 -9.5 -22.5M0.5 -15Q5.8 -19 9 -23.5" fill="none" stroke="#b49179" stroke-width="1.3" stroke-linecap="round" opacity="0.82"/>' +
+    '<path d="M-16.5 -21.5C-20.5 -27.5 -16 -36.5 -7 -37.5C-3 -45 8 -45 13 -37C21 -35 22.5 -24 15.5 -18C9 -13 -11.5 -14 -16.5 -21.5Z" fill="url(#sg-can-m)"/>' +
+    '<path d="M-11 -28C-14 -34 -8 -41.5 0 -41.5C7.5 -41.5 11.5 -35 9 -29C5 -24 -7 -23 -11 -28Z" fill="#e5faf0" opacity="0.52"/>' +
+    "</g>" +
+    '<g id="sc-tree-s">' +
+    '<circle cx="1" cy="-28" r="24" fill="url(#sg-tp)" opacity="0.56"/>' +
+    '<ellipse cx="0" cy="0.3" rx="9" ry="1.9" fill="#8b7c8a" opacity="0.16"/>' +
+    '<path d="M-1.5 0Q1.5 -9 -0.8 -19L1.1 -19Q2.8 -9 1.9 0Z" fill="#ae8a74" opacity="0.88"/>' +
+    '<path d="M-0.2 -12.5Q-6.8 -16.5 -11 -21.5M0.8 -14.5Q7 -18 11.5 -22.5" fill="none" stroke="#ae8a74" stroke-width="1.3" stroke-linecap="round" opacity="0.82"/>' +
+    '<path d="M-20 -20.5C-23 -27 -17 -35 -9 -35C-5 -43 9 -43 15 -35.5C23 -34.5 25 -24.5 18 -18.5C11 -13.5 -13 -14 -20 -20.5Z" fill="url(#sg-can-s)"/>' +
+    '<path d="M-14 -26C-16 -32 -9 -39 -1 -38.5C7 -39 14 -33 12 -26C7 -21.5 -9 -21.5 -14 -26Z" fill="#fff2f7" opacity="0.54"/>' +
+    '<ellipse cx="22" cy="-14" rx="2.1" ry="1.1" transform="rotate(-24 22 -14)" fill="#fbc8db" opacity="0.72"/>' +
+    '<ellipse cx="-21" cy="-12" rx="1.8" ry="0.95" transform="rotate(18 -21 -12)" fill="#fbc8db" opacity="0.65"/>' +
+    "</g>" +
+    '<g id="sc-tree-g">' +
+    '<circle cx="0" cy="-30" r="23" fill="url(#sg-tg)" opacity="0.64"/>' +
+    '<ellipse cx="0" cy="0.3" rx="8.5" ry="1.9" fill="#8b846d" opacity="0.16"/>' +
+    '<path d="M-1.6 0Q-1.2 -10 -0.4 -20.5L1.3 -20.5Q1.0 -10 1.7 0Z" fill="#b08b72" opacity="0.88"/>' +
+    '<path d="M-0.2 -14Q-5.5 -18.5 -8.5 -24M0.6 -15.5Q5.5 -19.5 8.5 -25" fill="none" stroke="#b08b72" stroke-width="1.3" stroke-linecap="round" opacity="0.82"/>' +
+    '<path d="M-14.5 -20C-19.5 -26 -16 -36.5 -8 -39.5C-4 -47.5 6.5 -47.5 10.5 -39.5C18.5 -36.5 20.5 -25.5 14.5 -18.5C8 -13.5 -8.5 -14 -14.5 -20Z" fill="url(#sg-can-g)"/>' +
+    '<path d="M-9 -29.5C-11 -36.5 -5 -43.5 2 -43.5C8 -42.5 12 -35.5 9 -28.5C5 -23.5 -5 -24.5 -9 -29.5Z" fill="#fff8de" opacity="0.56"/>' +
+    "</g>" +
+    // Soft dreamy organic bush mound
+    '<g id="sc-shrub">' +
+    '<path d="M-24 0C-23 -9 -14 -15 -4 -13C3 -20 15 -18 20 -10C25 -8 26 -3 24 0Z" fill="url(#sg-can-m)" opacity="0.76"/>' +
+    "</g>" +
     "</defs>" +
     // Distant rising golden sun with periwinkle crescent cap (asymmetric left-of-center)
     '<g filter="url(#sc-grain)">' +
@@ -1170,58 +1610,64 @@
     '<use href="#sc-post" transform="translate(388 213)"/><use href="#sc-post" transform="translate(584 216)"/>' +
     '<use href="#sc-post" transform="translate(762 222)"/>' +
     "</g>" +
-    // LOWER FOUNDATION (below Deck 3 down to y=600): Layered Korean pastel hills, asymmetric riverfront arches, cozy riverside mini-houses & clouds
-    '<path d="M-560 326C-340 296 -120 314 100 324C340 336 600 300 880 314L880 600L-560 600Z" fill="url(#sg-sak)" opacity="0.78"/>' +
-    '<path d="M-560 364C-300 328 -40 356 200 340C440 324 680 348 880 330L880 600L-560 600Z" fill="url(#sg-aqa)" opacity="0.72"/>' +
-    '<path d="M-560 416C-260 374 40 426 320 392C560 364 740 398 880 384L880 600L-560 600Z" fill="url(#sg-apr)" opacity="0.58"/>' +
-    // Asymmetric lower stone riverfront rainbow arches extending cleanly down to y=600
-    '<g opacity="0.9">' +
-    '<path d="M-418 600L-418 412A44 44 0 0 1 -330 412L-330 600Z" fill="url(#sg-lav)" opacity="0.7"/>' +
-    '<path d="M-406 600L-406 416A32 32 0 0 1 -342 416L-342 600Z" fill="#fdfbf8"/>' +
-    '<path d="M-192 600L-192 396A54 54 0 0 1 -84 396L-84 600Z" fill="url(#sg-sky)" opacity="0.66"/>' +
-    '<path d="M-178 600L-178 402A40 40 0 0 1 -98 402L-98 600Z" fill="#fdfbf8"/>' +
-    '<path d="M46 600L46 390A60 60 0 0 1 166 390L166 600Z" fill="url(#sg-apr)" opacity="0.72"/>' +
-    '<path d="M62 600L62 398A44 44 0 0 1 150 398L150 600Z" fill="#fff8ef"/>' +
-    '<path d="M312 600L312 404A46 46 0 0 1 404 404L404 600Z" fill="url(#sg-sky)" opacity="0.68"/>' +
-    '<path d="M324 600L324 410A34 34 0 0 1 392 410L392 600Z" fill="#fdfbf8"/>' +
-    '<path d="M562 600L562 396A54 54 0 0 1 670 396L670 600Z" fill="url(#sg-lav)" opacity="0.68"/>' +
-    '<path d="M576 600L576 402A40 40 0 0 1 656 402L656 600Z" fill="#fdfbf8"/>' +
+    // LOWER MINIMALIST PARK (meets Deck 3 sidewalk directly with zero gap): Calm rolling pastel meadows & dreamy organic trees
+    '<path d="M-560 342C-80 310 400 360 880 326L880 600L-560 600Z" fill="url(#sg-lawn-far)"/>' +
+    '<path d="M-560 398C-280 378 -40 404 220 388C480 374 680 398 880 388L880 600L-560 600Z" fill="url(#sg-lawn-near)"/>' +
+    // Sparse, soft bush domes staggered naturally across upper and lower meadow slopes
+    '<g opacity="0.88">' +
+    '<use href="#sc-shrub" transform="translate(-310 388) scale(0.95)"/>' +
+    '<use href="#sc-shrub" transform="translate(-142 420) scale(1.12)"/>' +
+    '<use href="#sc-shrub" transform="translate(132 392) scale(0.92)"/>' +
+    '<use href="#sc-shrub" transform="translate(318 422) scale(1.15)"/>' +
+    '<use href="#sc-shrub" transform="translate(646 394) scale(0.96)"/>' +
     "</g>" +
-    // Small modern Korean riverside houses & mini-building tucked organically among the lower pastel hills
-    '<g opacity="0.9">' +
-    '<g transform="translate(-306 346)">' +
-    '<polygon points="-2,18 22,2 46,18" fill="#e6a0b4"/>' +
-    '<rect x="3" y="18" width="38" height="44" rx="2" fill="#fff8f0"/>' +
-    '<rect x="10" y="26" width="10" height="10" rx="1.5" fill="#fce4bc"/><rect x="24" y="26" width="10" height="10" rx="1.5" fill="#d7eaf7"/>' +
+    // Storybook pastel Korean street & park trees (mint, sakura & golden ginkgo)
+    '<g opacity="0.94">' +
+    // Deck 1 roadside trees (behind upper walkway)
+    '<use href="#sc-tree-s" transform="translate(-449 146) scale(0.74)"/>' +
+    '<use href="#sc-tree-m" transform="translate(-220 130) scale(0.8)"/>' +
+    '<use href="#sc-tree-g" transform="translate(28 122) scale(0.74)"/>' +
+    '<use href="#sc-tree-s" transform="translate(278 121) scale(0.78)"/>' +
+    '<use href="#sc-tree-m" transform="translate(395 124) scale(0.74)"/>' +
+    '<use href="#sc-tree-g" transform="translate(740 145) scale(0.78)"/>' +
+    // Deck 2 roadside trees (between Hanok & modern storefronts)
+    '<use href="#sc-tree-m" transform="translate(-387 244) scale(0.84)"/>' +
+    '<use href="#sc-tree-s" transform="translate(-214 245) scale(0.82)"/>' +
+    '<use href="#sc-tree-g" transform="translate(-42 242) scale(0.86)"/>' +
+    '<use href="#sc-tree-s" transform="translate(146 236) scale(0.86)"/>' +
+    '<use href="#sc-tree-m" transform="translate(390 228) scale(0.82)"/>' +
+    '<use href="#sc-tree-g" transform="translate(563 226) scale(0.84)"/>' +
+    '<use href="#sc-tree-s" transform="translate(779 230) scale(0.82)"/>' +
+    // Lower park trees — naturally staggered in depth (upper meadow & lower foreground grass)
+    '<use href="#sc-tree-s" transform="translate(-348 386) scale(0.84)"/>' +
+    '<use href="#sc-tree-m" transform="translate(-194 420) scale(1.04)"/>' +
+    '<use href="#sc-tree-g" transform="translate(-42 394) scale(0.9)"/>' +
+    '<use href="#sc-tree-g" transform="translate(88 386) scale(0.82)"/>' +
+    '<use href="#sc-tree-m" transform="translate(236 422) scale(1.06)"/>' +
+    '<use href="#sc-tree-s" transform="translate(384 394) scale(0.9)"/>' +
+    '<use href="#sc-tree-g" transform="translate(498 420) scale(1.02)"/>' +
+    '<use href="#sc-tree-m" transform="translate(604 390) scale(0.84)"/>' +
     "</g>" +
-    '<g transform="translate(216 336)">' +
-    '<rect x="0" y="10" width="44" height="60" rx="3.5" fill="#e5dff7"/>' +
-    '<rect x="6" y="19" width="32" height="4" rx="1.5" fill="#fffaf2"/>' +
-    '<rect x="6" y="30" width="13" height="11" rx="1.5" fill="#fce8c8"/><rect x="25" y="30" width="13" height="11" rx="1.5" fill="#fffaf2"/>' +
-    '<rect x="6" y="47" width="32" height="12" rx="1.5" fill="#fffaf2" opacity="0.9"/>' +
     "</g>" +
-    '<g transform="translate(454 344)">' +
-    '<polygon points="-2,20 26,3 54,20" fill="#95c8df"/>' +
-    '<rect x="4" y="20" width="44" height="46" rx="2" fill="#fff8f0"/>' +
-    '<rect x="10" y="28" width="12" height="12" rx="1.5" fill="#fce4bc"/><rect x="28" y="28" width="12" height="12" rx="1.5" fill="#fce4bc"/>' +
-    "</g>" +
-    "</g>" +
-    // Soft scalloped cloud puffs & pastel mist softening every lower building base & arch edge
-    '<use href="#sc-cl" transform="translate(-284 374) scale(1.22)"/>' +
-    '<use href="#sc-cl" transform="translate(-14 376) scale(1.08)"/>' +
-    '<use href="#sc-cl" transform="translate(242 372) scale(1.18)"/>' +
-    '<use href="#sc-cl" transform="translate(476 374) scale(1.22)"/>' +
-    "</g>" +
-    // 3 continuous elevated Korean promenade roads spanning 100% side-to-side (1:1 aligned with all 100 icons!)
+    // 3 continuous elevated Korean promenade roads + raised warm-stone front sidewalks for sitting figures
+    // Deck 1 street + raised sidewalk apron (+16 to +23)
     '<path d="M-560 156C-100 108 420 106 880 158L880 174C420 122 -100 124 -560 172Z" fill="url(#sg-rd)" stroke="#ded7cd" stroke-width="1"/>' +
     '<path d="M-560 164C-100 116 420 114 880 166" fill="none" stroke="#d8d1c7" stroke-width="0.9" stroke-dasharray="3 6" opacity="0.78"/>' +
-    '<path d="M-560 172C-100 124 420 122 880 174" fill="none" stroke="#cdc4b8" stroke-width="1.3" opacity="0.72"/>' +
+    '<path d="M-560 172C-100 124 420 122 880 174L880 181C420 129 -100 131 -560 179Z" fill="url(#sg-sw)" stroke="#cfc5b6" stroke-width="0.9"/>' +
+    '<path d="M-560 175.5C-100 127.5 420 125.5 880 177.5" fill="none" stroke="#c8beb0" stroke-width="0.9" stroke-dasharray="1 14" opacity="0.62"/>' +
+    '<path d="M-560 179C-100 131 420 129 880 181" fill="none" stroke="#bfb4a4" stroke-width="1.6" opacity="0.86"/>' +
+    // Deck 2 street + raised sidewalk apron (+18 to +26)
     '<path d="M-560 236C-80 266 400 202 880 234L880 252C400 220 -80 284 -560 254Z" fill="url(#sg-rd)" stroke="#ded7cd" stroke-width="1"/>' +
     '<path d="M-560 245C-80 275 400 211 880 243" fill="none" stroke="#d8d1c7" stroke-width="0.95" stroke-dasharray="3 6" opacity="0.78"/>' +
-    '<path d="M-560 254C-80 284 400 220 880 252" fill="none" stroke="#cdc4b8" stroke-width="1.4" opacity="0.74"/>' +
+    '<path d="M-560 254C-80 284 400 220 880 252L880 260C400 228 -80 292 -560 262Z" fill="url(#sg-sw)" stroke="#cfc5b6" stroke-width="0.95"/>' +
+    '<path d="M-560 258C-80 288 400 224 880 256" fill="none" stroke="#c8beb0" stroke-width="0.95" stroke-dasharray="1.2 15" opacity="0.62"/>' +
+    '<path d="M-560 262C-80 292 400 228 880 260" fill="none" stroke="#bfb4a4" stroke-width="1.7" opacity="0.88"/>' +
+    // Deck 3 street + raised sidewalk apron (+20 to +29)
     '<path d="M-560 326C-80 294 400 344 880 310L880 330C400 364 -80 314 -560 346Z" fill="url(#sg-rd)" stroke="#ded7cd" stroke-width="1"/>' +
     '<path d="M-560 336C-80 304 400 354 880 320" fill="none" stroke="#d8d1c7" stroke-width="1" stroke-dasharray="3 6" opacity="0.78"/>' +
-    '<path d="M-560 346C-80 314 400 364 880 330" fill="none" stroke="#cdc4b8" stroke-width="1.5" opacity="0.74"/>' +
+    '<path d="M-560 346C-80 314 400 364 880 330L880 339C400 373 -80 323 -560 355Z" fill="url(#sg-sw)" stroke="#cfc5b6" stroke-width="1"/>' +
+    '<path d="M-560 350.5C-80 318.5 400 368.5 880 334.5" fill="none" stroke="#c8beb0" stroke-width="1" stroke-dasharray="1.3 16" opacity="0.62"/>' +
+    '<path d="M-560 355C-80 323 400 373 880 339" fill="none" stroke="#bfb4a4" stroke-width="1.8" opacity="0.88"/>' +
     "</svg>";
 
   function renderScene(kind) {
@@ -1249,14 +1695,62 @@
     illustBox.classList.add("show");
   }
 
+  const WORLD_HERO_PLANE_HTML =
+    '<div class="hero-plane-wrap" aria-hidden="true">' +
+    '<svg class="hero-plane-svg" viewBox="0 0 360 96">' +
+    "<defs>" +
+    '<filter id="hp-grain" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="19" result="n"/>' +
+    '<feColorMatrix type="matrix" in="n" result="g" values="0.58 0.58 0.58 0 -0.35 0.58 0.58 0.58 0 -0.35 0.58 0.58 0.58 0 -0.35 0 0 0 0 0.36"/>' +
+    '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
+    '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
+    "</filter>" +
+    '<linearGradient id="hp-pl-g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#f9b5b0"/>' +
+    '<stop offset="52%" stop-color="#f28c68"/>' +
+    '<stop offset="100%" stop-color="#d95674"/>' +
+    "</linearGradient>" +
+    '<linearGradient id="hp-tr-g" x1="0%" y1="100%" x2="100%" y2="0%">' +
+    '<stop offset="0%" stop-color="#f49c4e" stop-opacity="0"/>' +
+    '<stop offset="48%" stop-color="#eb8c3f" stop-opacity="0.52"/>' +
+    '<stop offset="100%" stop-color="#e56a82" stop-opacity="0.82"/>' +
+    "</linearGradient>" +
+    '<mask id="hp-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="96">' +
+    '<path id="heroPlaneMaskPath" d="M56 72Q204 68 352 12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="68"/>' +
+    "</mask>" +
+    "</defs>" +
+    '<path class="hp-trail" id="heroPlaneTrail" d="M56 72Q204 68 352 12" fill="none" stroke="url(#hp-tr-g)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 7" mask="url(#hp-trail-mask)"/>' +
+    '<g class="hp-craft" id="heroPlaneCraft" transform="translate(162.6 63.3) rotate(-8.7)" filter="url(#hp-grain)">' +
+    '<g class="hp-idle" fill="url(#hp-pl-g)">' +
+    '<path d="M-2 -2L-10 -15C-10.6 -16 -9.4 -17 -8.2 -16.6L6 -3.6Z" opacity="0.76"/>' +
+    '<path d="M-19 -1.2C-19 -2.8 -14 -4.2 -4 -4.2L11 -3.6C16.5 -3.4 21 -1.5 21 0C21 1.5 16.5 3.4 11 3.6L-4 4.2C-14 4.2 -19 2.8 -19 1.2Z"/>' +
+    '<path d="M-16.5 -2.2L-21.5 -10.5C-22 -11.4 -20.8 -12.2 -19.8 -11.6L-11 -3.4Z"/>' +
+    '<path d="M-1 1.8L-9.5 16.2C-10.1 17.2 -8.7 18.2 -7.5 17.5L8.2 3.2Z"/>' +
+    "</g>" +
+    "</g>" +
+    "</svg>" +
+    "</div>";
+
   S.forEach((s, i) => {
     const el = document.createElement("section");
-    el.className = "step" + (s.wide ? " wide" : "") + (s.univ ? " univ-step" : "") + (s.globe ? " globe-step" : "");
+    el.className =
+      "step" +
+      (s.wide ? " wide" : "") +
+      (s.hero ? " hero-step" : "") +
+      (s.side === "left" ? " side-l" : s.side === "right" ? " side-r" : "") +
+      (s.univ ? " univ-step" : "") +
+      (s.globe ? " globe-step" : "");
     el.dataset.i = i;
     const tagHtml = s.tag ? `<span class="scope-tag">${s.tag}</span>` : "";
-    el.innerHTML = `<div class="box">${tagHtml}<h2>${s.h}</h2><p>${s.t}</p></div>`;
+    const headHtml = s.h ? `<h2>${s.h}</h2>` : "";
+    const planeHtml = s.worldHero ? WORLD_HERO_PLANE_HTML : "";
+    el.innerHTML = `<div class="box">${tagHtml}${headHtml}<p>${s.t}</p>${planeHtml}</div>`;
     steps.appendChild(el);
   });
+
+  const heroPlaneCraft = document.getElementById("heroPlaneCraft");
+  const heroPlaneTrail = document.getElementById("heroPlaneTrail");
+  const heroPlaneMaskPath = document.getElementById("heroPlaneMaskPath");
 
   let sel = null;
 
@@ -1301,7 +1795,7 @@
       lift: 3.5,
       laneMin: -2.0,
       laneMax: 4.2,
-      sitDrop: 12.1,
+      sitDrop: 19.1,
       enterLift: 9.8,
       pts: [[-560, 156], [-100, 108], [420, 106], [880, 158]],
       doors: [0.1597, 0.3278, 0.7021, 0.7889, 0.8333]
@@ -1312,7 +1806,7 @@
       lift: 3.0,
       laneMin: -2.2,
       laneMax: 4.8,
-      sitDrop: 13.7,
+      sitDrop: 21.7,
       enterLift: 10.6,
       pts: [[-560, 236], [-80, 266], [400, 202], [880, 234]],
       doors: [0.0694, 0.1868, 0.2826, 0.4319, 0.5486, 0.6028, 0.7361, 0.8326, 0.8819]
@@ -1323,7 +1817,7 @@
       lift: 2.5,
       laneMin: -2.5,
       laneMax: 5.2,
-      sitDrop: 15.4,
+      sitDrop: 24.4,
       enterLift: 11.4,
       pts: [[-560, 326], [-80, 294], [400, 344], [880, 310]],
       doors: [0.0778, 0.2056, 0.35, 0.4681, 0.6222, 0.75, 0.8847]
@@ -1338,20 +1832,38 @@
     ];
   }
 
-  function getWalkwayBounds() {
+  let cachedWalkwayBounds = null;
+  function getWalkwayBounds(force) {
+    if (!force && cachedWalkwayBounds) return cachedWalkwayBounds;
     const sRect = stage.getBoundingClientRect();
     const pxPerUnit = Math.max(0.5, sRect.width / 440);
     const safeHalf = Math.min(680, Math.max(195, (window.innerWidth * 0.46) / pxPerUnit));
     const tMargin = Math.max(0.03, (720 - safeHalf) / 1440);
-    return { tMargin, tSpan: 1 - 2 * tMargin };
+    cachedWalkwayBounds = { tMargin, tSpan: 1 - 2 * tMargin };
+    return cachedWalkwayBounds;
   }
 
   let walkwayLifeActive = false;
+  let walkwayVisible = true;
   let walkwayLifeRaf = 0;
   let walkwayLastTs = 0;
 
   function clearWalkwayActs(d) {
-    d.classList.remove("act-sit", "act-phone", "act-talk", "act-talk-l", "act-talk-r", "face-l", "door-anim");
+    d.classList.remove(
+      "act-sit",
+      "act-phone",
+      "act-talk",
+      "act-talk-l",
+      "act-talk-r",
+      "act-run",
+      "prop-hat-cap",
+      "prop-hat-brim",
+      "prop-case",
+      "prop-cane",
+      "prop-dog",
+      "face-l",
+      "door-anim"
+    );
     d.style.removeProperty("z-index");
     d.style.removeProperty("opacity");
     d.style.removeProperty("pointer-events");
@@ -1384,7 +1896,11 @@
     });
   }
 
-  function pickWalkPace(onPhone) {
+  function pickWalkPace(onPhone, p) {
+    if (p && p.runner) return 0.044 + Math.random() * 0.014; // steady morning jogger
+    if (p && p.cane) return 0.0075 + Math.random() * 0.0055; // unhurried cane stroll
+    if (p && p.dog) return 0.022 + Math.random() * 0.015; // brisk dog walk
+    if (p && p.case) return 0.016 + Math.random() * 0.012; // traveler rolling suitcase
     if (onPhone) return 0.0085 + Math.random() * 0.008;
     const r = Math.random();
     if (r < 0.34) return 0.0095 + Math.random() * 0.0085; // slow leisurely stroller
@@ -1406,24 +1922,38 @@
     const isWalking = p.state === "walk" || p.state === "toDoor" || p.state === "enter" || p.state === "exit";
     const isSitting = p.state === "sit";
     const isTalking = p.state === "talk";
-    const onPhone = Boolean(p.phone) && p.state !== "enter" && p.state !== "exit" && p.state !== "inside";
+    const inDoor = p.state === "enter" || p.state === "exit" || p.state === "inside";
+    const isRunning = Boolean(p.runner) && p.state === "walk";
+    const onPhone = Boolean(p.phone) && !inDoor && !p.dog && !p.cane && !p.runner;
+    const hasDirProp = Boolean(p.dog || p.case || p.cane || p.hat === "cap");
+    const faceLeft = !isTalking && (onPhone || hasDirProp || isRunning) && p.dir < 0;
 
     d.classList.toggle("walk", isWalking);
+    d.classList.toggle("act-run", isRunning);
     d.classList.toggle("act-sit", isSitting);
     d.classList.toggle("act-phone", onPhone);
-    d.classList.toggle("face-l", onPhone && p.dir < 0);
+    d.classList.toggle("prop-hat-cap", p.hat === "cap");
+    d.classList.toggle("prop-hat-brim", p.hat === "brim");
+    d.classList.toggle("prop-case", Boolean(p.case) && !isSitting);
+    d.classList.toggle("prop-cane", Boolean(p.cane) && !isSitting);
+    d.classList.toggle("prop-dog", Boolean(p.dog) && !inDoor);
+    d.classList.toggle("face-l", faceLeft);
     d.classList.toggle("act-talk", isTalking);
     d.classList.toggle("act-talk-r", isTalking && p.talkSide === "r");
     d.classList.toggle("act-talk-l", isTalking && p.talkSide === "l");
-    d.classList.toggle("door-anim", p.state === "enter" || p.state === "exit" || p.state === "inside");
+    d.classList.toggle("door-anim", inDoor);
 
     if (isWalking) {
       const effSpeed = p.state === "enter" || p.state === "exit" ? 0.016 : p.speed;
-      const stride = Math.max(0.24, Math.min(0.8, 0.88 - effSpeed * 11.2)).toFixed(2);
+      const stride = isRunning
+        ? Math.max(0.32, Math.min(0.38, 0.44 - effSpeed * 1.9)).toFixed(2)
+        : Math.max(0.26, Math.min(0.84, 0.88 - effSpeed * 11.2)).toFixed(2);
       const lean =
         p.state === "enter" || p.state === "exit"
           ? "0"
-          : (p.dir * Math.min(7.5, 1.6 + effSpeed * 92)).toFixed(1);
+          : isRunning
+            ? (p.dir * 6.5).toFixed(1)
+            : (p.dir * Math.min(7.5, 1.6 + effSpeed * 92)).toFixed(1);
       d.style.setProperty("--step", `${stride}s`);
       d.style.setProperty("--lean", `${lean}deg`);
     } else {
@@ -1468,8 +1998,8 @@
     p.state = "walk";
     p.dir = p.talkSide === "r" ? -1 : 1;
     if (Math.random() < 0.35) p.dir = -p.dir;
-    p.phone = Math.random() < 0.14;
-    p.speed = pickWalkPace(p.phone);
+    p.phone = !p.dog && !p.cane && !p.runner && Math.random() < 0.14;
+    p.speed = pickWalkPace(p.phone, p);
     p.until = now + 4000 + Math.random() * 6500;
     syncWalkwayPose(d, p);
     if (other && other._wl && other._wl.partner === d) {
@@ -1482,7 +2012,7 @@
     stopWalkwayLife();
     walkwayLifeActive = true;
     const now = performance.now();
-    const { tMargin } = getWalkwayBounds();
+    const { tMargin } = getWalkwayBounds(true);
     const visMin = tMargin + 0.04;
     const visMax = 1 - tMargin - 0.04;
 
@@ -1508,6 +2038,11 @@
         offY: -deck.lift,
         state: "walk",
         phone,
+        hat: null,
+        case: false,
+        cane: false,
+        dog: false,
+        runner: false,
         partner: null,
         talkSide: "r",
         until: now + 3200 + Math.random() * 6800,
@@ -1517,13 +2052,68 @@
       byDeck[deckIdx].push(d);
     });
 
-    // Seed immediate natural life: ~7 talking pairs, ~10 sitting on the road border, ~8 on phone, ~6 entering buildings
+    // Seed immediate natural life: talking pairs, sitters, phones, door-goers, plus runners, dog walkers, suitcases, canes & hats
     const used = new Set();
     byDeck.forEach((list, deckIdx) => {
       const deck = WALKWAY_DECKS[deckIdx];
       const visible = list
         .filter((d) => d._wl.t >= visMin && d._wl.t <= visMax)
         .sort((a, b) => a._wl.t - b._wl.t);
+
+      // Assign distinct everyday character props & runners on each deck (guaranteed visible)
+      const propPool = [...visible];
+      for (let k = propPool.length - 1; k > 0; k--) {
+        const r = Math.floor(Math.random() * (k + 1));
+        const tmp = propPool[k];
+        propPool[k] = propPool[r];
+        propPool[r] = tmp;
+      }
+      let pCursor = 0;
+      const takeProp = (count, fn) => {
+        for (let n = 0; n < count && pCursor < propPool.length; n++, pCursor++) {
+          const d = propPool[pCursor];
+          fn(d, d._wl);
+          d._wl.speed = pickWalkPace(d._wl.phone, d._wl);
+          d._wl.delayUntil = now + Math.random() * 350;
+          syncWalkwayPose(d, d._wl);
+        }
+      };
+      // 3 runners per deck (some wearing sporty baseball caps)
+      takeProp(3, (d, p) => {
+        p.runner = true;
+        p.phone = false;
+        p.hat = Math.random() < 0.5 ? "cap" : null;
+        p.until = now + 9000 + Math.random() * 9000;
+        used.add(d);
+      });
+      // 2-3 dog walkers per deck
+      takeProp(deckIdx === 1 ? 3 : 2, (d, p) => {
+        p.dog = true;
+        p.phone = false;
+        p.hat = Math.random() < 0.35 ? "cap" : null;
+        p.until = now + 8000 + Math.random() * 8000;
+        used.add(d);
+      });
+      // 2-3 travelers pulling rolling suitcases per deck
+      takeProp(deckIdx === 2 ? 3 : 2, (d, p) => {
+        p.case = true;
+        p.phone = false;
+        p.hat = Math.random() < 0.35 ? "brim" : null;
+        p.until = now + 5500 + Math.random() * 6500;
+        used.add(d);
+      });
+      // 2-3 walkers with wooden walking canes per deck
+      takeProp(deckIdx === 0 ? 2 : 3, (d, p) => {
+        p.cane = true;
+        p.phone = false;
+        p.hat = Math.random() < 0.55 ? "brim" : null;
+        p.until = now + 7000 + Math.random() * 7000;
+        used.add(d);
+      });
+      // Extra casual hats (caps & brimmed sun hats) scattered on other people on this deck
+      takeProp(4, (d, p) => {
+        p.hat = Math.random() < 0.52 ? "cap" : "brim";
+      });
 
       // 2-3 talking pairs per deck
       const pairCount = Math.min(3, Math.floor(visible.length / 8));
@@ -1604,7 +2194,7 @@
   }
 
   function tickWalkwayLife(now) {
-    if (!walkwayLifeActive) {
+    if (!walkwayLifeActive || !walkwayVisible) {
       walkwayLifeRaf = 0;
       return;
     }
@@ -1677,8 +2267,7 @@
         d._y = py;
         d._tx = px;
         d._ty = py;
-        d.style.left = `${px}%`;
-        d.style.top = `${py}%`;
+        placeDot(d);
         d.style.zIndex = String(1 + p.deck);
         if (p.doorProg >= 1) {
           p.state = "inside";
@@ -1705,13 +2294,12 @@
         d._y = py;
         d._tx = px;
         d._ty = py;
-        d.style.left = `${px}%`;
-        d.style.top = `${py}%`;
+        placeDot(d);
         d.style.zIndex = String(2 + p.deck);
         if (p.doorProg >= 1) {
           p.state = "walk";
-          p.phone = Math.random() < 0.14;
-          p.speed = pickWalkPace(p.phone);
+          p.phone = !p.dog && !p.cane && !p.runner && Math.random() < 0.14;
+          p.speed = pickWalkPace(p.phone, p);
           p.until = now + 4200 + Math.random() * 6200;
           d.style.removeProperty("opacity");
           d.style.setProperty("--s", deck.scale);
@@ -1744,8 +2332,7 @@
         d._tx = px;
         d._ty = py;
         d._wT = p.t;
-        d.style.left = `${px}%`;
-        d.style.top = `${py}%`;
+        placeDot(d);
         d.style.zIndex = String(2 + p.deck);
         continue;
       }
@@ -1758,16 +2345,16 @@
         } else if (p.state === "sit") {
           p.state = "walk";
           p.dir = Math.random() < 0.5 ? -1 : 1;
-          p.phone = Math.random() < 0.16;
-          p.speed = pickWalkPace(p.phone);
+          p.phone = !p.dog && !p.cane && !p.runner && Math.random() < 0.16;
+          p.speed = pickWalkPace(p.phone, p);
           p.until = now + 4500 + Math.random() * 6500;
           sitCount = Math.max(0, sitCount - 1);
           syncWalkwayPose(d, p);
         } else if (p.state === "phone") {
           p.state = "walk";
           p.dir = Math.random() < 0.5 ? -1 : 1;
-          p.phone = Math.random() < 0.35; // sometimes keep looking at phone while starting to stroll
-          p.speed = pickWalkPace(p.phone);
+          p.phone = !p.dog && !p.cane && !p.runner && Math.random() < 0.35; // sometimes keep looking at phone while starting to stroll
+          p.speed = pickWalkPace(p.phone, p);
           p.until = now + 3800 + Math.random() * 5800;
           phoneStandCount = Math.max(0, phoneStandCount - 1);
           syncWalkwayPose(d, p);
@@ -1777,7 +2364,7 @@
           const roll = Math.random();
           let switched = false;
 
-          if (inView && roll < 0.22 && talkCount < 16) {
+          if (inView && !p.runner && !p.dog && !p.case && roll < 0.22 && talkCount < 16) {
             // Find a nearby walker on the same deck to stop and chat with
             let best = null;
             let bestDist = 0.036;
@@ -1791,7 +2378,10 @@
                 other._moving ||
                 op.deck !== p.deck ||
                 op.state !== "walk" ||
-                op.phone
+                op.phone ||
+                op.runner ||
+                op.dog ||
+                op.case
               ) {
                 continue;
               }
@@ -1808,26 +2398,26 @@
             }
           }
 
-          if (!switched && inView && roll >= 0.22 && roll < 0.4 && doorBusyCount < 14) {
+          if (!switched && inView && !p.dog && !p.runner && roll >= 0.22 && roll < 0.4 && doorBusyCount < 14) {
             // Walk up to a nearby building doorway / stone arch and step inside
             const doorT = pickVisibleDoor(deck, visMin, visMax, p.t);
             p.state = "toDoor";
             p.doorT = doorT;
             p.phone = false;
             p.dir = doorT >= p.t ? 1 : -1;
-            p.speed = 0.019 + Math.random() * 0.016;
+            p.speed = p.cane ? 0.011 : 0.019 + Math.random() * 0.016;
             p.until = now + 15000;
             doorBusyCount++;
             syncWalkwayPose(d, p);
             switched = true;
-          } else if (!switched && inView && roll >= 0.4 && roll < 0.56 && sitCount < 13) {
+          } else if (!switched && inView && !p.dog && !p.case && !p.runner && roll >= 0.4 && roll < 0.56 && sitCount < 13) {
             p.state = "sit";
-            p.phone = Math.random() < 0.32;
+            p.phone = !p.cane && Math.random() < 0.32;
             p.until = now + 7500 + Math.random() * 8500;
             sitCount++;
             syncWalkwayPose(d, p);
             switched = true;
-          } else if (!switched && inView && roll >= 0.56 && roll < 0.7 && phoneStandCount < 10) {
+          } else if (!switched && inView && !p.dog && !p.cane && !p.runner && roll >= 0.56 && roll < 0.7 && phoneStandCount < 10) {
             p.state = "phone";
             p.phone = true;
             p.until = now + 3600 + Math.random() * 5200;
@@ -1838,10 +2428,10 @@
 
           if (!switched) {
             // Vary walking speed, toggle phone while strolling, or casually reverse direction
-            if (Math.random() < 0.18) p.dir = -p.dir;
-            p.phone = Math.random() < 0.16;
-            p.speed = pickWalkPace(p.phone);
-            p.until = now + 3200 + Math.random() * 5600;
+            if (Math.random() < (p.runner ? 0.1 : 0.18)) p.dir = -p.dir;
+            p.phone = !p.dog && !p.cane && !p.runner && Math.random() < 0.16;
+            p.speed = pickWalkPace(p.phone, p);
+            p.until = now + (p.runner ? 6500 : 3200) + Math.random() * 5600;
             syncWalkwayPose(d, p);
           }
         }
@@ -1890,15 +2480,20 @@
       const [wx, wy] = evalWalkwayCubic(deck.pts, p.t);
       const px = ((wx + 60) / 440) * 100;
       const py = ((wy + p.offY) / 379) * 100;
-      d._x = px;
-      d._y = py;
-      d._tx = px;
-      d._ty = py;
-      d._wT = p.t;
-      d.style.left = `${px}%`;
-      d.style.top = `${py}%`;
+      if (Math.abs(px - d._x) > 0.008 || Math.abs(py - d._y) > 0.008) {
+        d._x = px;
+        d._y = py;
+        d._tx = px;
+        d._ty = py;
+        d._wT = p.t;
+        placeDot(d);
+      }
       // Order front-to-back naturally: sitters on the curb in front of front-lane walkers in front of back-lane walkers
-      d.style.zIndex = p.state === "sit" ? String(8 + p.deck) : String(2 + p.deck + (p.laneY > 1 ? 2 : 0));
+      const nextZ = p.state === "sit" ? String(8 + p.deck) : String(2 + p.deck + (p.laneY > 1 ? 2 : 0));
+      if (d._lastZ !== nextZ) {
+        d._lastZ = nextZ;
+        d.style.zIndex = nextZ;
+      }
     }
 
     walkwayLifeRaf = requestAnimationFrame(tickWalkwayLife);
@@ -1908,7 +2503,7 @@
     const P = [];
     const Lb = [];
 
-    if (s.map === "dots") {
+    if (s.map === "dots" || s.map === "women") {
       const ns = Object.keys(PR);
       const tot = ns.reduce((a, n) => a + PR[n][1], 0);
       const raw = ns.map((n) => (PR[n][1] / tot) * 100);
@@ -1919,13 +2514,23 @@
         .slice(0, 100 - cnt.reduce((a, b) => a + b, 0))
         .forEach(([, i]) => cnt[i]++);
 
+      const isWomenMap = s.map === "women";
       ns.forEach((n, i) => {
         const c = cnt[i];
         if (!c) return;
         const center = SMOOTH_DOT_CENTERS[n] || [MC[n][0] + SMOOTH_OX, MC[n][1]];
-        sunflower(center[0], center[1], c, 5.2, 0.9, 1.4).forEach((q) => {
-          P.push([q[0], q[1], 0.54, n]);
-        });
+        const pts = sunflower(center[0], center[1], c, 5.2, 0.9, 1.4);
+        if (isWomenMap) {
+          const nWomen = Math.round(c * (PR[n][2] / PR[n][1]));
+          pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          pts.forEach((q, k) => {
+            P.push([q[0], q[1], 0.54, n, k < nWomen ? "v" : "c"]);
+          });
+        } else {
+          pts.forEach((q) => {
+            P.push([q[0], q[1], 0.54, n, dotsRegionKey(n)]);
+          });
+        }
       });
       return { P, Lb };
     }
@@ -2036,6 +2641,14 @@
     { key: "c", name: "Chungcheong", short: "Daejeon · Chungcheong", pals: ["#3c7ad4", "#68aef0", "#9cd4f8"], dk: "#2c65b5", regs: [5, 8, 10, 11] },
     { key: "l", name: "Honam · Gangwon · Jeju", short: "Honam · Gangwon · Jeju", pals: ["#e36f38", "#f49c4e", "#fcd07e"], dk: "#b85d19", regs: [6, 9, 12, 13, 16] }
   ];
+  if (UI.univZones) {
+    UNIV_ZONES.forEach((z, zi) => {
+      if (UI.univZones[zi]) {
+        z.name = UI.univZones[zi].name;
+        z.short = UI.univZones[zi].short;
+      }
+    });
+  }
 
   const REG_TO_ZONE = [];
   UNIV_ZONES.forEach((z, zi) => z.regs.forEach((r) => (REG_TO_ZONE[r] = zi)));
@@ -2083,7 +2696,7 @@
       rank: idx + 1,
       eng: u[0],
       kor: u[1],
-      short: UNIV_SHORT[u[0]] || u[0].replace(/ (University|College|National University|Inst\. of Technology)$/i, ""),
+      short: I18N.uShort(u[0], u[1], UNIV_SHORT[u[0]] || u[0].replace(/ (University|College|National University|Inst\. of Technology)$/i, "")),
       reg: u[2],
       regName,
       zone: REG_TO_ZONE[u[2]],
@@ -2394,27 +3007,29 @@
     const share = ((node.tot / UNIV_TOTAL) * 100).toFixed(2);
     const pct = (v) => ((v / Math.max(1, node.tot)) * 100).toFixed(1);
     const segs = [
-      [node.ug, "var(--c)", "UG"],
-      [node.ma, "var(--o)", "MA"],
-      [node.phd, "var(--u)", "PhD"],
-      [node.lang, "var(--l)", "Lang"],
-      [node.oth, "var(--n-dot)", "Other"]
+      [node.ug, "var(--c)", UI.univSegs.ug],
+      [node.ma, "var(--o)", UI.univSegs.ma],
+      [node.phd, "var(--u)", UI.univSegs.phd],
+      [node.lang, "var(--l)", UI.univSegs.lang],
+      [node.oth, "var(--n-dot)", UI.univSegs.oth]
     ];
+    const primaryName = I18N.isKo ? node.kor : node.eng;
+    const secondaryName = I18N.isKo ? node.eng : node.kor;
     univInfo.innerHTML =
-      `<span class="ui-rank">Rank #${node.rank} in Korea</span>` +
+      `<span class="ui-rank">${UI.univRank(node.rank)}</span>` +
       `<div class="mi-head">` +
-      `<span class="mi-title"><i style="background:${z.pals[0]}"></i>${node.eng}</span>` +
-      (pinned ? `<button type="button" class="mi-close" aria-label="Reset campus selection">×</button>` : "") +
+      `<span class="mi-title"><i style="background:${z.pals[0]}"></i>${primaryName}</span>` +
+      (pinned ? `<button type="button" class="mi-close" aria-label="${UI.resetCampus}">×</button>` : "") +
       `</div>` +
-      `<span class="ui-kor">${node.kor} · ${node.regName}</span>` +
-      `<p class="mi-main"><strong>${node.tot.toLocaleString("en-US")}</strong> students (${share}%)</p>` +
+      `<span class="ui-kor">${secondaryName} · ${node.regName}</span>` +
+      `<p class="mi-main">${UI.studentsCount(node.tot.toLocaleString(UI.locale), share)}</p>` +
       `<div class="ui-stack">${segs
         .filter(([v]) => v > 0)
         .map(([v, col]) => `<i style="width:${pct(v)}%;background:${col}"></i>`)
         .join("")}</div>` +
       `<div class="ui-break">${segs
         .filter(([v]) => v > 0)
-        .map(([v, , lab]) => `<span>${lab} <b>${v.toLocaleString("en-US")}</b></span>`)
+        .map(([v, , lab]) => `<span>${lab} <b>${v.toLocaleString(UI.locale)}</b></span>`)
         .join("")}</div>`;
     univInfo.classList.add("show");
   }
@@ -2460,11 +3075,11 @@
       ctx.strokeStyle = val === 0 ? "rgba(37, 44, 66, 0.22)" : "rgba(37, 44, 66, 0.08)";
       ctx.lineWidth = val === 0 ? 1.2 : 1;
       ctx.stroke();
-      ctx.font = '600 10px "DM Sans", system-ui, sans-serif';
+      ctx.font = `600 10px ${UI.fontSans}`;
       ctx.fillStyle = "#5d667e";
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(val === 0 ? "0" : `${val / 1000}k`, padL - 9, y);
+      ctx.fillText(I18N.fmtAxisK(val), padL - 9, y);
     });
 
     // Clip scrolling X-axis baseline labels & group underlines to the plot viewport
@@ -2494,7 +3109,7 @@
         const visR = Math.min(plotR - 4, bx2);
         const visW = visR - visL;
         if (visW >= 32) {
-          ctx.font = '700 10.5px "DM Sans", system-ui, sans-serif';
+          ctx.font = `700 10.5px ${UI.fontSans}`;
           ctx.fillStyle = b.col;
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
@@ -2526,7 +3141,7 @@
 
   function drawCalloutPill(ctx, text, x, y, borderCol, emph = false) {
     ctx.save();
-    ctx.font = `${emph ? 700 : 600} ${emph ? 11 : 9.8}px "DM Sans", system-ui, sans-serif`;
+    ctx.font = `${emph ? 700 : 600} ${emph ? 11 : 9.8}px ${UI.fontSans}`;
     const tw = ctx.measureText(text).width;
     const pw = tw + 12;
     const ph = emph ? 20 : 17;
@@ -2735,7 +3350,7 @@
           box.y + box.h + 3 > b.y
       );
 
-    const fmtCount = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v));
+    const fmtCount = (v) => I18N.fmtCount(v);
 
     // Always prioritize hovered / pinned campus pill on top (when inside viewport)
     topList.forEach((n) => {
@@ -2771,7 +3386,7 @@
         const z = UNIV_ZONES[n.zone];
         const isST = n.eng === "SeoulTech";
         const lbl = `${n.short} ${fmtCount(n.tot)}`;
-        ctx.font = `${isST ? 700 : 600} ${isST ? 10.5 : 9.8}px "DM Sans", system-ui, sans-serif`;
+        ctx.font = `${isST ? 700 : 600} ${isST ? 10.5 : 9.8}px ${UI.fontSans}`;
         const pw = ctx.measureText(lbl).width + 12;
         const ph = isST ? 19 : 17;
         const cand = {
@@ -3024,8 +3639,8 @@
           renderUnivInfo(first, false);
         } else if (univInfo) {
           univInfo.innerHTML =
-            `<span class="ui-rank">No match in 389 campuses</span>` +
-            `<p class="mi-meta" style="margin:4px 0 0">Try another English, Korean, or region name.</p>`;
+            `<span class="ui-rank">${UI.univNoMatchTitle}</span>` +
+            `<p class="mi-meta" style="margin:4px 0 0">${UI.univNoMatchHint}</p>`;
           univInfo.classList.add("show");
         }
       } else {
@@ -3051,7 +3666,7 @@
           `<button type="button" data-z="${zi}" class="${uZoneFilter === zi ? "sel" : ""}" aria-pressed="${uZoneFilter === zi}">` +
           `<i style="background:var(--${z.key})"></i>${z.name}</button>`
       ).join("") +
-      `<span class="cap2">All ${uNodes.length} host campuses · ${UNIV_TOTAL.toLocaleString("en-US")} students</span>`;
+      `<span class="cap2">${UI.univLegendCap(uNodes.length, UNIV_TOTAL.toLocaleString(UI.locale))}</span>`;
 
     legend.querySelectorAll("button[data-z]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3100,6 +3715,14 @@
     return pts;
   });
 
+  // Precompute 3D surface polylines for internal country borders
+  const GLOBE_BORDER_VECS = (GLOBE_DATA.WORLD_BORDERS || []).map((line) =>
+    line.map(([lon, lat]) => latLonToVec(lat, lon))
+  );
+
+  // Area-proportional bubble radii (sqrt scale) so major senders like Vietnam & China stand out clearly
+  const GLOBE_MAX = Math.max(1, ...GLOBE_DATA.COUNTRIES.map((c) => c[5]));
+
   // Precompute all 191 countries with 3D surface vectors & elevated great-circle arcs to Seoul
   const gCountries = GLOBE_DATA.COUNTRIES.map((c, idx) => {
     const vec = latLonToVec(c[3], c[4]);
@@ -3109,7 +3732,7 @@
     if (omega > 0.015) {
       const sinO = Math.sin(omega);
       const arch = 0.07 + 0.24 * (omega / Math.PI);
-      const N = 22;
+      const N = 34;
       arc = [];
       for (let s = 0; s <= N; s++) {
         const t = s / N;
@@ -3137,7 +3760,7 @@
       oth: c[9],
       vec,
       arc,
-      r: 2.3 + Math.min(5.2, Math.log10(Math.max(1, c[5])) * 1.05),
+      r: 2.0 + Math.sqrt(Math.max(0, c[5]) / GLOBE_MAX) * 13.5,
       sx: 0,
       sy: 0,
       sz: -1,
@@ -3204,8 +3827,8 @@
     globeCanvas.width = Math.round(gW * dpr);
     globeCanvas.height = Math.round(gH * dpr);
     gCx = gW * 0.5;
-    gCy = gH * 0.52;
-    gR = Math.max(90, Math.min(gW, gH) * 0.42);
+    gCy = gH * 0.505;
+    gR = Math.max(82, Math.min(gW, gH) * 0.355);
   }
 
   function renderGlobeInfo(c) {
@@ -3218,26 +3841,28 @@
     const share = ((c.tot / GLOBE_TOTAL) * 100).toFixed(c.tot / GLOBE_TOTAL >= 0.001 ? 1 : 2);
     const pct = (v) => ((v / Math.max(1, c.tot)) * 100).toFixed(1);
     const segs = [
-      [c.ug, "var(--c)", "UG"],
-      [c.grad, "var(--o)", "Grad"],
-      [c.lang, "var(--l)", "Lang"],
-      [c.oth, "var(--n-dot)", "Other"]
+      [c.ug, "var(--c)", UI.globeSegs.ug],
+      [c.grad, "var(--o)", UI.globeSegs.grad],
+      [c.lang, "var(--l)", UI.globeSegs.lang],
+      [c.oth, "var(--n-dot)", UI.globeSegs.oth]
     ];
+    const primaryCountry = I18N.isKo ? c.kor : c.eng;
+    const secondaryCountry = I18N.isKo ? c.eng : c.kor;
     globeInfo.innerHTML =
-      `<span class="ui-rank">Rank #${c.rank} of ${gCountries.length} · ${ct.name}</span>` +
+      `<span class="ui-rank">${UI.globeRank(c.rank, gCountries.length, ct.name)}</span>` +
       `<div class="mi-head">` +
-      `<span class="mi-title"><i style="background:${ct.col}"></i>${c.eng}</span>` +
-      `<button type="button" class="mi-close" aria-label="Close country details">×</button>` +
+      `<span class="mi-title"><i style="background:${ct.col}"></i>${primaryCountry}</span>` +
+      `<button type="button" class="mi-close" aria-label="${UI.closeCountry}">×</button>` +
       `</div>` +
-      `<span class="ui-kor">${c.kor}</span>` +
-      `<p class="mi-main"><strong>${c.tot.toLocaleString("en-US")}</strong> ${c.tot === 1 ? "student" : "students"} (${share}%)</p>` +
+      `<span class="ui-kor">${secondaryCountry}</span>` +
+      `<p class="mi-main">${UI.studentsCount(c.tot.toLocaleString(UI.locale), share)}</p>` +
       `<div class="ui-stack">${segs
         .filter(([v]) => v > 0)
         .map(([v, col]) => `<i style="width:${pct(v)}%;background:${col}"></i>`)
         .join("")}</div>` +
       `<div class="ui-break">${segs
         .filter(([v]) => v > 0)
-        .map(([v, , lab]) => `<span>${lab} <b>${v.toLocaleString("en-US")}</b></span>`)
+        .map(([v, , lab]) => `<span>${lab} <b>${v.toLocaleString(UI.locale)}</b></span>`)
         .join("")}</div>`;
     globeInfo.classList.add("show");
   }
@@ -3334,13 +3959,15 @@
     ctx.lineWidth = 0.75;
     ctx.stroke();
 
-    // Unified, Chaikin-smoothed world continents & islands with exact 3D horizon-arc clipping
+    // Crisp geometric world continents & islands with exact 3D horizon-arc clipping
     ctx.fillStyle = "#f7f1e7";
-    ctx.strokeStyle = "rgba(78, 144, 224, 0.34)";
-    ctx.lineWidth = 0.85;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
+    ctx.lineJoin = "miter";
+    ctx.miterLimit = 2.4;
+    ctx.lineCap = "square";
     const TAU = Math.PI * 2;
+    const coastStrokes = [];
+    ctx.save();
+    ctx.beginPath();
     for (let i = 0; i < GLOBE_LAND_VECS.length; i++) {
       const ring = GLOBE_LAND_VECS[i];
       const n = ring.length;
@@ -3356,16 +3983,16 @@
       if (frontCount === 0) continue;
 
       if (frontCount === n) {
-        ctx.beginPath();
+        const fullPts = [];
         for (let j = 0; j < n; j++) {
           const px = gCx + rot[j][0] * gR;
           const py = gCy - rot[j][1] * gR;
+          fullPts.push([px, py]);
           if (j === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        coastStrokes.push({ pts: fullPts, closed: true });
         continue;
       }
 
@@ -3407,7 +4034,6 @@
 
       // Close clipped chains along the horizon circle in strict CCW (anticlockwise=true) order
       const used = new Array(chains.length).fill(false);
-      ctx.beginPath();
       for (let s = 0; s < chains.length; s++) {
         if (used[s]) continue;
         let idx = s;
@@ -3440,19 +4066,62 @@
         }
         ctx.closePath();
       }
-      ctx.fill();
 
-      // Stroke only the visible coastline arcs (avoid double-stroking the outer horizon rim)
-      ctx.beginPath();
       for (let c = 0; c < chains.length; c++) {
-        const pts = chains[c].pts;
-        for (let k = 0; k < pts.length; k++) {
-          if (k === 0) ctx.moveTo(pts[k][0], pts[k][1]);
-          else ctx.lineTo(pts[k][0], pts[k][1]);
+        coastStrokes.push({ pts: chains[c].pts, closed: false });
+      }
+    }
+    ctx.fill();
+
+    // Clip internal country borders strictly inside the filled landmasses so no border line pokes into the ocean
+    if (GLOBE_BORDER_VECS.length) {
+      ctx.clip();
+      ctx.beginPath();
+      for (let b = 0; b < GLOBE_BORDER_VECS.length; b++) {
+        const line = GLOBE_BORDER_VECS[b];
+        let prev = null;
+        for (let k = 0; k < line.length; k++) {
+          const cur = rotateGlobeVec(line[k], cosLon, sinLon, cosLat, sinLat);
+          if (prev) {
+            if (prev[2] >= 0 && cur[2] >= 0) {
+              ctx.moveTo(gCx + prev[0] * gR, gCy - prev[1] * gR);
+              ctx.lineTo(gCx + cur[0] * gR, gCy - cur[1] * gR);
+            } else if (prev[2] < 0 && cur[2] >= 0) {
+              const t = -prev[2] / (cur[2] - prev[2]);
+              const ex = prev[0] + (cur[0] - prev[0]) * t;
+              const ey = prev[1] + (cur[1] - prev[1]) * t;
+              ctx.moveTo(gCx + ex * gR, gCy - ey * gR);
+              ctx.lineTo(gCx + cur[0] * gR, gCy - cur[1] * gR);
+            } else if (prev[2] >= 0 && cur[2] < 0) {
+              const t = prev[2] / (prev[2] - cur[2]);
+              const ex = prev[0] + (cur[0] - prev[0]) * t;
+              const ey = prev[1] + (cur[1] - prev[1]) * t;
+              ctx.moveTo(gCx + prev[0] * gR, gCy - prev[1] * gR);
+              ctx.lineTo(gCx + ex * gR, gCy - ey * gR);
+            }
+          }
+          prev = cur;
         }
       }
+      ctx.strokeStyle = "rgba(44, 62, 102, 0.36)";
+      ctx.lineWidth = 0.85;
       ctx.stroke();
     }
+    ctx.restore();
+
+    // Stroke defined outer coastlines cleanly on top
+    ctx.beginPath();
+    for (let c = 0; c < coastStrokes.length; c++) {
+      const { pts, closed } = coastStrokes[c];
+      for (let k = 0; k < pts.length; k++) {
+        if (k === 0) ctx.moveTo(pts[k][0], pts[k][1]);
+        else ctx.lineTo(pts[k][0], pts[k][1]);
+      }
+      if (closed) ctx.closePath();
+    }
+    ctx.strokeStyle = "rgba(42, 72, 126, 0.62)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
 
     // Soft-light risograph paper grain matching the website's tactile finish
     if (pat) {
@@ -3548,26 +4217,32 @@
       c.vis = rz > 0.03;
       if (c.vis) visibleDots.push(c);
     }
-    visibleDots.sort((a, b) => a.sz - b.sz);
+    // Draw larger bubbles first so smaller neighbors remain clearly visible & clickable on top
+    visibleDots.sort((a, b) => b.r - a.r || a.sz - b.sz);
 
     const drawDot = (c, emph) => {
       const ct = GLOBE_CONTINENTS[c.cont] || { col: "#e56a82", dk: "#b5405c" };
       const dim = gContFilter !== null && c.cont !== gContFilter && !emph;
-      const rad = c.r * (emph ? 1.38 : 1);
+      const rad = c.r + (emph ? Math.min(3.2, c.r * 0.22 + 1.2) : 0);
       ctx.save();
-      ctx.globalAlpha = dim ? 0.16 : 0.94;
+      ctx.globalAlpha = dim ? 0.14 : 0.86;
       if (emph) {
         ctx.beginPath();
         ctx.arc(c.sx, c.sy, rad + 4.5, 0, Math.PI * 2);
         ctx.fillStyle = ct.soft;
         ctx.globalAlpha = 0.45;
         ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = 0.98;
       }
       ctx.beginPath();
       ctx.arc(c.sx, c.sy, rad, 0, Math.PI * 2);
       ctx.fillStyle = ct.col;
       ctx.fill();
+      if (rad >= 4 || emph) {
+        ctx.lineWidth = emph ? 1.4 : 0.9;
+        ctx.strokeStyle = "rgba(253, 251, 248, 0.78)";
+        ctx.stroke();
+      }
       ctx.restore();
     };
 
@@ -3610,19 +4285,23 @@
     const tipNode = gHover && gHover.vis ? gHover : gSelected && gSelected.vis ? gSelected : null;
     if (tipNode) {
       const ct = GLOBE_CONTINENTS[tipNode.cont] || { dk: "#252c42" };
-      const lbl = `${tipNode.eng} · ${tipNode.tot.toLocaleString("en-US")}`;
+      const lbl = I18N.isKo ? tipNode.kor : tipNode.eng;
       ctx.save();
-      ctx.font = '700 11px "DM Sans", system-ui, sans-serif';
+      ctx.font = `700 14.5px ${UI.fontSans}`;
       const tw = ctx.measureText(lbl).width;
-      const pw = tw + 14;
-      const ph = 21;
+      const pw = tw + 22;
+      const ph = 29;
       const px = Math.max(8, Math.min(gW - pw - 8, tipNode.sx - pw / 2));
-      const py = Math.max(8, tipNode.sy - tipNode.r * 1.4 - ph - 6);
+      const py = Math.max(8, tipNode.sy - tipNode.r - ph - 9);
+      ctx.shadowColor = "rgba(10, 14, 28, 0.28)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
       roundRectPath(ctx, px, py, pw, ph, ph / 2);
-      ctx.fillStyle = "rgba(253, 251, 248, 0.96)";
+      ctx.fillStyle = "rgba(253, 251, 248, 0.97)";
       ctx.fill();
+      ctx.shadowColor = "transparent";
       ctx.strokeStyle = ct.col;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.65;
       ctx.stroke();
       ctx.fillStyle = "#252c42";
       ctx.textAlign = "center";
@@ -3648,7 +4327,7 @@
           `<button type="button" data-gc="${ci}" class="${gContFilter === ci ? "sel" : ""}" aria-pressed="${gContFilter === ci}">` +
           `<i style="background:${ct.col}"></i>${ct.name}</button>`
       ).join("") +
-      `<span class="cap2">191 countries · ${GLOBE_TOTAL.toLocaleString("en-US")} students · 2026 Data</span>`;
+      `<span class="cap2">${UI.globeLegendCap(GLOBE_TOTAL.toLocaleString(UI.locale))}</span>`;
 
     legend.querySelectorAll("button[data-gc]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3724,6 +4403,7 @@
     if (!globeWrap) return;
     globeWrap.classList.add("show");
     if (viz1) viz1.classList.add("on-globe");
+    if (document.body) document.body.classList.add("nav-dark");
     if (pageScenery) pageScenery.classList.add("scenery-hide");
     gContFilter = null;
     renderGlobeLegend();
@@ -3744,6 +4424,7 @@
     if (globePerson) clearIdle(globePerson);
     if (globeWrap) globeWrap.classList.remove("show");
     if (viz1) viz1.classList.remove("on-globe");
+    if (document.body) document.body.classList.remove("nav-dark");
     if (pageScenery) pageScenery.classList.remove("scenery-hide");
     gHover = null;
     gSelected = null;
@@ -3916,10 +4597,151 @@
     return pool;
   }
 
+  let pieRaf = 0;
+
+  function stopPieAnim() {
+    if (pieRaf) {
+      cancelAnimationFrame(pieRaf);
+      pieRaf = 0;
+    }
+  }
+
+  function pieWedgePath(cx, cy, r, a0, a1) {
+    const sweep = a1 - a0;
+    if (sweep <= 0.0001) return "";
+    if (sweep >= Math.PI * 2 - 0.0001) {
+      return `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx} ${cy + r}A${r} ${r} 0 1 1 ${cx} ${cy - r}Z`;
+    }
+    const x1 = cx + r * Math.cos(a0);
+    const y1 = cy + r * Math.sin(a0);
+    const x2 = cx + r * Math.cos(a1);
+    const y2 = cy + r * Math.sin(a1);
+    const largeArc = sweep > Math.PI ? 1 : 0;
+    return `M${cx} ${cy}L${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+  }
+
+  function pieGrainFilter(id, seed = 11) {
+    return (
+      `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="${seed}" result="n"/>` +
+      `<feColorMatrix type="matrix" in="n" result="g" values="0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0 0 0 0 0.34"/>` +
+      `<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>` +
+      `<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>` +
+      `</filter>`
+    );
+  }
+
+  function pieArrowHead(qx, qy, tx, ty) {
+    const ang = Math.atan2(ty - qy, tx - qx);
+    const len = 7.4;
+    const spread = 0.44;
+    const x1 = tx - len * Math.cos(ang - spread);
+    const y1 = ty - len * Math.sin(ang - spread);
+    const x2 = tx - len * Math.cos(ang + spread);
+    const y2 = ty - len * Math.sin(ang + spread);
+    const mx = tx - len * 0.62 * Math.cos(ang);
+    const my = ty - len * 0.62 * Math.sin(ang);
+    return `${tx.toFixed(1)},${ty.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  }
+
+  // Exact original website luminous airbrush 3-stop gradients (matching timeline #bg-* & horizontal bars)
+  const PIE_GRADS = {
+    v: ["#f9b5b0", "#f08398", "#d95674"],
+    c: ["#9cd4f8", "#68aef0", "#3c7ad4"],
+    u: ["#a6e0ba", "#52bfaa", "#2b8e84"],
+    l: ["#fcd07e", "#f49c4e", "#e36f38"],
+    o: ["#dcb0e6", "#9b89e3", "#6e59c4"],
+    m: ["#f5a8de", "#dc6cb8", "#b33a8e"],
+    n: ["#d4dae8", "#a8b2c8", "#7884a1"]
+  };
+
+  let sidePieRaf = 0;
+
+  function renderSidePie(cfg) {
+    if (sidePieRaf) {
+      cancelAnimationFrame(sidePieRaf);
+      sidePieRaf = 0;
+    }
+    if (!stageSidePie) return;
+    if (!cfg || !cfg.item) {
+      stageSidePie.classList.remove("show");
+      stageSidePie.innerHTML = "";
+      stage.classList.remove("has-side-pie");
+      return;
+    }
+    const [label, value, colorKey, countText, pctText, desc] = cfg.item;
+    const maxVal = cfg.max || 100;
+    const frac = Math.max(0, Math.min(1, value / maxVal));
+    const mid = -Math.PI / 2 + frac * Math.PI;
+    const lr = frac < 0.4 ? 25 : 20;
+    const lx = +(50 + lr * Math.cos(mid)).toFixed(1);
+    const ly = +(50 + lr * Math.sin(mid)).toFixed(1);
+    const grad = PIE_GRADS[colorKey] || PIE_GRADS.n;
+    const col = C[colorKey] || "var(--n-dot)";
+    const txColor = C[colorKey] ? `var(--${colorKey}-tx)` : "var(--ink)";
+    const instant = reducedMotion.matches;
+    const d = instant ? pieWedgePath(50, 50, 47, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2) : "";
+    const ariaVal = countText ? `${countText} (${pctText})` : pctText;
+
+    stageSidePie.innerHTML =
+      `<figure class="pie-card side-pie-card" role="group" aria-label="${label}: ${ariaVal}">` +
+      `<div class="pie-vis">` +
+      `<svg class="pie-svg" viewBox="0 0 100 100" aria-hidden="true">` +
+      `<defs>` +
+      pieGrainFilter("side-pie-gr", 29) +
+      `<linearGradient id="side-pie-g" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="92" y2="94">` +
+      `<stop offset="0%" stop-color="${grad[0]}"/>` +
+      `<stop offset="50%" stop-color="${grad[1]}"/>` +
+      `<stop offset="100%" stop-color="${grad[2]}"/>` +
+      `</linearGradient>` +
+      `</defs>` +
+      `<g filter="url(#side-pie-gr)">` +
+      `<circle class="pie-bg" cx="50" cy="50" r="47"/>` +
+      `<path class="pie-wedge" d="${d}" fill="url(#side-pie-g)"/>` +
+      `</g>` +
+      `<text class="pie-in-pct${instant ? " in" : ""}" x="${lx}" y="${ly}">${pctText}</text>` +
+      `</svg>` +
+      `</div>` +
+      `<figcaption class="pie-meta">` +
+      `<span class="pie-pill" style="background:${col}">${label}</span>` +
+      (countText ? `<span class="pie-val" style="color:${txColor}"><b>${countText}</b> <small>${UI.of2500}</small></span>` : "") +
+      (desc ? `<span class="pie-desc">${desc}</span>` : "") +
+      `</figcaption>` +
+      `</figure>`;
+
+    stage.classList.add("has-side-pie");
+    stageSidePie.classList.add("show");
+
+    if (!instant) {
+      const wedgePath = stageSidePie.querySelector(".pie-wedge");
+      const inPct = stageSidePie.querySelector(".pie-in-pct");
+      let startAt = 0;
+      const dur = 760;
+      const tickSidePie = (now) => {
+        if (!startAt) startAt = now;
+        const t = Math.max(0, Math.min(1, (now - startAt) / dur));
+        const ease = 1 - Math.pow(1 - t, 3);
+        const a0 = -Math.PI / 2;
+        const a1 = a0 + frac * ease * Math.PI * 2;
+        if (wedgePath) wedgePath.setAttribute("d", pieWedgePath(50, 50, 47, a0, a1));
+        if (t >= 0.68 && inPct) inPct.classList.add("in");
+        if (t < 1) {
+          sidePieRaf = requestAnimationFrame(tickSidePie);
+        } else {
+          sidePieRaf = 0;
+        }
+      };
+      sidePieRaf = requestAnimationFrame(tickSidePie);
+    }
+  }
+
   function show(i) {
     sel = null;
+    stopPieAnim();
     const s = S[i];
-    legend.classList.remove("has-title");
+    if (!s.sidePie) renderSidePie(null);
+    if (s.map !== "dots") renderMapRank(false);
+    legend.classList.remove("has-title", "fade-out");
     stage.classList.remove("has-map-title");
 
     if (s.globe) {
@@ -3931,7 +4753,7 @@
       renderMapInfo(null);
       stage.classList.remove("hide");
       stage.classList.add("fade-out");
-      bars.classList.remove("show");
+      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
       startGlobe();
       return;
     }
@@ -3947,7 +4769,7 @@
       renderMapInfo(null);
       stage.classList.remove("hide");
       stage.classList.add("fade-out");
-      bars.classList.remove("show");
+      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
       uZoneFilter = null;
       renderUnivLegend();
       startUniv(true);
@@ -3956,6 +4778,362 @@
 
     stopUniv();
 
+    if (s.hero) {
+      stopAllWalkers();
+      renderMapInfo(null);
+      stage.classList.remove("hide");
+      stage.classList.add("fade-out");
+      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+      legend.classList.add("fade-out");
+      return;
+    }
+
+    if (s.pie) {
+      stopAllWalkers();
+      renderFlag(null);
+      renderIllust(null);
+      renderScene(null);
+      renderMapInfo(null);
+      stage.classList.add("hide");
+      bars.classList.remove("cmp", "pies", "shift-l", "shift-r");
+      bars.classList.add("show", "pie-single");
+      const p = s.pie;
+      const total = p.slices.reduce((sum, sl) => sum + sl[1], 0) || 100;
+      const cx = 230;
+      const cy = 148;
+      const R = 80;
+
+      // Balanced orbiting pill badges & graceful curved dashed arrows around the centered pie
+      const CALLOUTS = [
+        // 0: Home friends (upper-right)
+        { px: 342, py: 42, pw: 106, sx: 338, sy: 54, qx: 317, qy: 66, tx: 306, ty: 97 },
+        // 1: Hobby clubs (lower-right)
+        { px: 340, py: 230, pw: 100, sx: 336, sy: 240, qx: 304, qy: 236, tx: 274, ty: 226 },
+        // 2: Volunteering (lower-left)
+        { px: 20, py: 230, pw: 102, sx: 104, sy: 226, qx: 124, qy: 208, tx: 162, ty: 208 },
+        // 3: Religious groups (mid-left)
+        { px: 8, py: 74, pw: 118, sx: 128, sy: 86, qx: 141, qy: 92, tx: 151, ty: 104 },
+        // 4: Other (top-right arching left-down into top slice)
+        { px: 244, py: 8, pw: 74, sx: 240, sy: 20, qx: 206, qy: 22, tx: 209, ty: 60 }
+      ];
+
+      let cum = 0;
+      const sliceMeta = p.slices.map(([label, val, colorKey, shortCap, fullDesc], idx) => {
+        const f0 = cum / total;
+        cum += val;
+        const f1 = cum / total;
+        const a0 = -Math.PI / 2 + f0 * Math.PI * 2;
+        const a1 = -Math.PI / 2 + f1 * Math.PI * 2;
+        const mid = (a0 + a1) / 2;
+        const lr = val < 12 ? 57 : 47;
+        return {
+          idx,
+          label,
+          val,
+          colorKey,
+          shortCap: shortCap || "",
+          desc: fullDesc || shortCap || "",
+          f0,
+          f1,
+          a0,
+          a1,
+          gx1: +(cx + R * 0.92 * Math.cos(a0)).toFixed(1),
+          gy1: +(cy + R * 0.92 * Math.sin(a0)).toFixed(1),
+          gx2: +(cx + R * 0.92 * Math.cos(a1)).toFixed(1),
+          gy2: +(cy + R * 0.92 * Math.sin(a1)).toFixed(1),
+          lx: +(cx + lr * Math.cos(mid)).toFixed(1),
+          ly: +(cy + lr * Math.sin(mid)).toFixed(1),
+          co: CALLOUTS[idx] || CALLOUTS[0]
+        };
+      });
+
+      const pieDefs =
+        "<defs>" +
+        pieGrainFilter("ps-grain", 11) +
+        `<clipPath id="ps-disc-clip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>` +
+        sliceMeta
+          .map((m) => {
+            const [c0, c1, c2] = PIE_GRADS[m.colorKey] || PIE_GRADS.n;
+            return (
+              `<linearGradient id="ps-g-${m.idx}" gradientUnits="userSpaceOnUse" x1="${m.gx1}" y1="${m.gy1}" x2="${m.gx2}" y2="${m.gy2}">` +
+              `<stop offset="0%" stop-color="${c0}"/>` +
+              `<stop offset="48%" stop-color="${c1}"/>` +
+              `<stop offset="100%" stop-color="${c2}"/>` +
+              `</linearGradient>`
+            );
+          })
+          .join("") +
+        "</defs>";
+
+      const instant = reducedMotion.matches;
+      const wedgesHtml = sliceMeta
+        .map((m) => {
+          const d = instant ? pieWedgePath(cx, cy, R, m.a0, m.a1) : "";
+          return (
+            `<g class="ps-wedge" data-idx="${m.idx}" aria-label="${m.label}: ${m.val.toFixed(1)}%">` +
+            `<path class="ps-path" d="${d}" fill="url(#ps-g-${m.idx})"/>` +
+            `</g>`
+          );
+        })
+        .join("");
+
+      const pctLabelsHtml = sliceMeta
+        .map((m) => {
+          const fontCls = m.val < 12 ? "ps-pct ps-pct-sm" : "ps-pct";
+          return `<text class="${fontCls}${instant ? " in" : ""}" data-idx="${m.idx}" x="${m.lx}" y="${m.ly}">${m.val.toFixed(1)}%</text>`;
+        })
+        .join("");
+
+      const calloutsHtml = sliceMeta
+        .map((m) => {
+          const { px, py, pw, sx, sy, qx, qy, tx, ty } = m.co;
+          const ph = 24;
+          const pcx = px + pw / 2;
+          const col = C[m.colorKey] || "var(--o)";
+          const txCol = C[m.colorKey] ? `var(--${m.colorKey}-tx)` : "var(--mute)";
+          const headPts = pieArrowHead(qx, qy, tx, ty);
+          const capHtml =
+            m.shortCap && m.idx < 4
+              ? `<text class="ps-sub" x="${pcx}" y="${py + ph + 12}" fill="${txCol}">${m.shortCap}</text>`
+              : "";
+          return (
+            `<g class="ps-callout${instant ? " in" : ""}" data-idx="${m.idx}" aria-label="${m.label}: ${m.val.toFixed(1)}%">` +
+            `<path class="ps-arrow" d="M${sx} ${sy}Q${qx} ${qy} ${tx} ${ty}" stroke="${col}"/>` +
+            `<polygon class="ps-head" points="${headPts}" fill="${col}"/>` +
+            `<rect class="ps-pill" x="${px}" y="${py}" width="${pw}" height="${ph}" rx="12" fill="${col}"/>` +
+            `<text class="ps-pill-tx" x="${pcx}" y="${py + ph / 2 + 0.5}">${m.label}</text>` +
+            capHtml +
+            `</g>`
+          );
+        })
+        .join("");
+
+      bars.innerHTML =
+        `<div class="ps-wrap">` +
+        `<svg class="ps-svg" viewBox="0 0 460 286" role="img" aria-label="${p.title || "Pie chart"}">` +
+        pieDefs +
+        `<g class="ps-disc">` +
+        `<g clip-path="url(#ps-disc-clip)" filter="url(#ps-grain)">` +
+        `<circle class="pie-bg" cx="${cx}" cy="${cy}" r="${R}"/>` +
+        wedgesHtml +
+        `</g>` +
+        pctLabelsHtml +
+        `</g>` +
+        calloutsHtml +
+        `</svg>` +
+        `<p class="ps-detail" id="psDetail"></p>` +
+        `</div>`;
+
+      const detailEl = bars.querySelector("#psDetail");
+      const wedgeEls = [...bars.querySelectorAll(".ps-wedge")];
+      const pathEls = wedgeEls.map((g) => g.querySelector(".ps-path"));
+      const pctEls = [...bars.querySelectorAll(".ps-pct")];
+      const calloutEls = [...bars.querySelectorAll(".ps-callout")];
+
+      const setSliceFocus = (idx) => {
+        wedgeEls.forEach((g) => {
+          const isOn = idx !== null && Number(g.dataset.idx) === idx;
+          g.classList.toggle("on", isOn);
+          g.classList.toggle("dim", idx !== null && !isOn);
+        });
+        pctEls.forEach((el) => {
+          const isOn = idx !== null && Number(el.dataset.idx) === idx;
+          el.classList.toggle("dim", idx !== null && !isOn);
+        });
+        calloutEls.forEach((g) => {
+          const isOn = idx !== null && Number(g.dataset.idx) === idx;
+          g.classList.toggle("on", isOn);
+          g.classList.toggle("dim", idx !== null && !isOn);
+        });
+        if (detailEl) {
+          const m = idx !== null ? sliceMeta[idx] : null;
+          if (m) {
+            const txColor = C[m.colorKey] ? `var(--${m.colorKey}-tx)` : "var(--mute)";
+            detailEl.textContent = m.desc;
+            detailEl.style.color = txColor;
+          } else {
+            detailEl.textContent = "";
+          }
+        }
+      };
+
+      [...wedgeEls, ...calloutEls].forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        el.addEventListener("pointerenter", () => setSliceFocus(idx));
+        el.addEventListener("pointerleave", () => setSliceFocus(null));
+      });
+      const psWrap = bars.querySelector(".ps-wrap");
+      if (psWrap) {
+        psWrap.addEventListener("pointerleave", () => setSliceFocus(null));
+      }
+
+      const hasPieTitle = Boolean(p.title);
+      legend.classList.toggle("has-title", hasPieTitle);
+      legend.innerHTML = hasPieTitle
+        ? `<span class="lg-title">${p.title}</span><span class="cap2">${p.cap}</span>`
+        : `<span class="cap">${p.cap}</span>`;
+
+      if (!instant) {
+        let startAt = 0;
+        const dur = 780;
+        const tickSinglePie = (now) => {
+          if (!startAt) startAt = now;
+          const t = Math.max(0, Math.min(1, (now - startAt) / dur));
+          const ease = 1 - Math.pow(1 - t, 3);
+          sliceMeta.forEach((m, idx) => {
+            const a0 = -Math.PI / 2 + m.f0 * ease * Math.PI * 2;
+            const a1 = -Math.PI / 2 + m.f1 * ease * Math.PI * 2;
+            if (pathEls[idx]) pathEls[idx].setAttribute("d", pieWedgePath(cx, cy, R, a0, a1));
+          });
+          if (t >= 0.65) {
+            pctEls.forEach((el) => el.classList.add("in"));
+            calloutEls.forEach((el) => el.classList.add("in"));
+          }
+          if (t < 1) {
+            pieRaf = requestAnimationFrame(tickSinglePie);
+          } else {
+            pieRaf = 0;
+          }
+        };
+        pieRaf = requestAnimationFrame(tickSinglePie);
+      }
+      return;
+    }
+
+    if (s.pies) {
+      stopAllWalkers();
+      renderFlag(null);
+      renderIllust(null);
+      renderScene(null);
+      renderMapInfo(null);
+      stage.classList.add("hide");
+      bars.classList.remove("cmp", "pie-single");
+      bars.classList.add("show", "pies");
+      const boxOnRight = !s.wide && (s.side ? s.side === "right" : i % 2 === 1);
+      bars.classList.toggle("shift-l", boxOnRight);
+      bars.classList.toggle("shift-r", !s.wide && !boxOnRight);
+      const p = s.pies;
+      const instant = reducedMotion.matches;
+      const rawRows = p.rows || [{ label: "", items: p.items || [] }];
+      const itemMeta = [];
+      const rowsMeta = rawRows.map((row) => {
+        const rowMax = row.max || p.max || 100;
+        const rowUnit = row.unit || p.unit || UI.of2500;
+        return {
+          label: row.label || "",
+          items: row.items.map(([label, value, colorKey, countText, pctText, desc]) => {
+            const idx = itemMeta.length;
+            const frac = Math.max(0, Math.min(1, value / rowMax));
+            const mid = -Math.PI / 2 + frac * Math.PI;
+            const lr = frac < 0.4 ? 25 : 20;
+            const meta = {
+              idx,
+              label,
+              value,
+              colorKey,
+              countText,
+              pctText,
+              desc,
+              unit: rowUnit,
+              frac,
+              lx: +(50 + lr * Math.cos(mid)).toFixed(1),
+              ly: +(50 + lr * Math.sin(mid)).toFixed(1)
+            };
+            itemMeta.push(meta);
+            return meta;
+          })
+        };
+      });
+
+      const renderPieCard = (m) => {
+        const grad = PIE_GRADS[m.colorKey] || PIE_GRADS.n;
+        const col = C[m.colorKey] || "var(--n-dot)";
+        const txColor = C[m.colorKey] ? `var(--${m.colorKey}-tx)` : "var(--ink)";
+        const d = instant ? pieWedgePath(50, 50, 47, -Math.PI / 2, -Math.PI / 2 + m.frac * Math.PI * 2) : "";
+        const ariaVal = m.countText ? `${m.countText} ${m.unit}` : m.pctText;
+        return (
+          `<figure class="pie-card" role="group" aria-label="${m.label}: ${ariaVal}">` +
+          `<div class="pie-vis">` +
+          `<svg class="pie-svg" viewBox="0 0 100 100" aria-hidden="true">` +
+          `<defs>` +
+          pieGrainFilter(`pie-gr-${m.idx}`, 13 + m.idx * 7) +
+          `<linearGradient id="pie-g-${m.idx}" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="92" y2="94">` +
+          `<stop offset="0%" stop-color="${grad[0]}"/>` +
+          `<stop offset="50%" stop-color="${grad[1]}"/>` +
+          `<stop offset="100%" stop-color="${grad[2]}"/>` +
+          `</linearGradient>` +
+          `</defs>` +
+          `<g filter="url(#pie-gr-${m.idx})">` +
+          `<circle class="pie-bg" cx="50" cy="50" r="47"/>` +
+          `<path class="pie-wedge" d="${d}" fill="url(#pie-g-${m.idx})"/>` +
+          `</g>` +
+          `<text class="pie-in-pct${instant ? " in" : ""}" x="${m.lx}" y="${m.ly}">${m.pctText}</text>` +
+          `</svg>` +
+          `</div>` +
+          `<figcaption class="pie-meta">` +
+          `<span class="pie-pill" style="background:${col}">${m.label}</span>` +
+          (m.countText ? `<span class="pie-val" style="color:${txColor}"><b>${m.countText}</b> <small>${m.unit}</small></span>` : "") +
+          (m.desc ? `<span class="pie-desc">${m.desc}</span>` : "") +
+          `</figcaption>` +
+          `</figure>`
+        );
+      };
+
+      const hasRowLabels = rowsMeta.some((r) => r.label);
+      const isDense = rowsMeta.length >= 3;
+      bars.innerHTML =
+        `<div class="pies-rows${isDense ? " is-dense" : ""}">` +
+        rowsMeta
+          .map(
+            (row) =>
+              `<div class="pies-row${row.label ? " has-label" : ""}">` +
+              (hasRowLabels
+                ? `<div class="pies-row-lab${row.label ? "" : " is-empty"}"${row.label ? "" : ' aria-hidden="true"'}>${row.label}</div>`
+                : "") +
+              `<div class="pies-grid${row.items.length >= 4 ? " cols-4" : ""}">` +
+              row.items.map(renderPieCard).join("") +
+              `</div>` +
+              `</div>`
+          )
+          .join("") +
+        "</div>";
+
+      const hasPieTitle = Boolean(p.title);
+      legend.classList.toggle("has-title", hasPieTitle);
+      legend.innerHTML = hasPieTitle
+        ? `<span class="lg-title">${p.title}</span><span class="cap2">${p.cap}</span>`
+        : `<span class="cap">${p.cap}</span>`;
+
+      if (!instant) {
+        const wedgePaths = [...bars.querySelectorAll(".pie-wedge")];
+        const inPcts = [...bars.querySelectorAll(".pie-in-pct")];
+        let startAt = 0;
+        const dur = 760;
+        const stagger = 65;
+        const tickMultiPies = (now) => {
+          if (!startAt) startAt = now;
+          let anyRunning = false;
+          itemMeta.forEach((m, idx) => {
+            const elapsed = now - startAt - idx * stagger;
+            const t = Math.max(0, Math.min(1, elapsed / dur));
+            const ease = 1 - Math.pow(1 - t, 3);
+            const a0 = -Math.PI / 2;
+            const a1 = a0 + m.frac * ease * Math.PI * 2;
+            if (wedgePaths[idx]) wedgePaths[idx].setAttribute("d", pieWedgePath(50, 50, 47, a0, a1));
+            if (t >= 0.68 && inPcts[idx]) inPcts[idx].classList.add("in");
+            if (t < 1) anyRunning = true;
+          });
+          if (anyRunning) {
+            pieRaf = requestAnimationFrame(tickMultiPies);
+          } else {
+            pieRaf = 0;
+          }
+        };
+        pieRaf = requestAnimationFrame(tickMultiPies);
+      }
+      return;
+    }
+
     if (s.bars) {
       stopAllWalkers();
       renderFlag(null);
@@ -3963,10 +5141,14 @@
       renderScene(null);
       renderMapInfo(null);
       stage.classList.add("hide");
+      bars.classList.remove("pies", "pie-single");
       bars.classList.add("show");
+      const boxOnRight = !s.wide && (s.side ? s.side === "right" : i % 2 === 1);
+      bars.classList.toggle("shift-l", boxOnRight);
+      bars.classList.toggle("shift-r", !s.wide && !boxOnRight);
       const b = s.bars;
       const isCmp = Boolean(b.base);
-      const scalePct = isCmp ? 80 : 76;
+      const scalePct = isCmp ? 80 : 70;
       const basePct = isCmp ? (b.base / b.max) * scalePct : 0;
 
       bars.classList.toggle("cmp", isCmp);
@@ -4015,9 +5197,11 @@
             return `<div class="row"><span class="lab">${label}</span>${trackHtml}</div>`;
           })
           .join("");
-      legend.classList.toggle("has-title", Boolean(isCmp && b.title));
-      legend.innerHTML = isCmp
-        ? `<span class="lg-title">${b.title || "Enrollment overview in one year"}</span>` +
+      const hasBarTitle = Boolean(b.title);
+      legend.classList.toggle("has-title", hasBarTitle);
+      legend.innerHTML = hasBarTitle
+        ? `<span class="lg-title">${b.title}</span>` +
+        (b.lg ? b.lg.map(([k, n]) => `<span><i style="background:${C[k]}"></i>${n}</span>`).join("") : "") +
         `<span class="cap2">${b.cap}</span>`
         : b.lg
           ? b.lg.map(([k, n]) => `<span><i style="background:${C[k]}"></i>${n}</span>`).join("") +
@@ -4025,7 +5209,6 @@
           : `<span class="cap">${b.cap}</span>`;
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          syncBaseLine();
           bars.querySelectorAll(".bar").forEach((x) => {
             x.style.width = `${x.dataset.w}%`;
           });
@@ -4038,14 +5221,23 @@
       stage.classList.remove("hide");
       void stage.offsetWidth;
     }
-    bars.classList.remove("show");
+    bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+    const stageCanShift = !s.wide && !s.map && s.scene !== "walkways";
+    const stageBoxRight = stageCanShift && (s.side ? s.side === "right" : i % 2 === 1);
+    stage.classList.toggle("shift-l", stageBoxRight && !s.sidePie);
+    stage.classList.toggle("shift-r", stageCanShift && !stageBoxRight && !s.sidePie);
     stage.classList.toggle("on-map", Boolean(s.map));
     renderFlag(s.flag);
     renderIllust(s.illust);
     renderScene(s.scene);
+    renderSidePie(s.sidePie);
+    renderMapRank(s.map === "dots");
 
+    const wasAliveWalkways = walkwayLifeActive && s.scene === "walkways" && Boolean(s.alive) && !reducedMotion.matches;
     const wasOnWalkways = dots.every((d) => typeof d._wDeck === "number") && !stage.classList.contains("on-map");
-    stopWalkwayLife();
+    if (!wasAliveWalkways) {
+      stopWalkwayLife();
+    }
     if (s.scene !== "walkways") {
       dots.forEach((d) => {
         d._wDeck = undefined;
@@ -4053,7 +5245,7 @@
       });
     }
 
-    const fade = Boolean(s.map) && s.map !== "dots";
+    const fade = Boolean(s.map) && s.map !== "dots" && s.map !== "women";
     const L = fade ? { P: [], Lb: [] } : layout(s);
     const pct = (x, y) => [((x + 60) / 440) * 100, (y / 379) * 100];
 
@@ -4064,7 +5256,7 @@
           const q = L.P[j] || [160, 190, 1];
           const [x, y] = pct(q[0], q[1]);
           const prov = q[3] || "";
-          slots.push({ x, y, s: q[2], key: dotsRegionKey(prov), prov });
+          slots.push({ x, y, s: q[2], key: q[4] || dotsRegionKey(prov), prov });
         }
       } else if (s.scene === "walkways") {
         const keys = getWalkwayColors(s);
@@ -4085,9 +5277,10 @@
       }
     }
 
-    // If transitioning directly from the standing walkways step into the alive walkways step,
-    // keep each person right where they stand and immediately bring them to life!
-    const keepInPlaceAlive = Boolean(s.alive && wasOnWalkways && !reducedMotion.matches);
+    // If transitioning directly between walkway steps (already alive or standing -> alive),
+    // keep every person right where they are so the living promenade continues uninterrupted!
+    const keepInPlaceAlive = Boolean(s.alive && (wasAliveWalkways || wasOnWalkways) && !reducedMotion.matches);
+    const snapForAliveWalkways = Boolean(s.alive && s.scene === "walkways" && !keepInPlaceAlive && !reducedMotion.matches);
 
     // Preserve each person's color/country identity so icons physically walk to their new group position
     const assigned = new Map();
@@ -4175,14 +5368,13 @@
         const dy = y - d._y;
         const dist = Math.hypot(dx, dy);
 
-        if (instant || dist < 0.3) {
+        if (instant || snapForAliveWalkways || dist < 0.3) {
           d._x = x;
           d._y = y;
           d._tx = x;
           d._ty = y;
           d._moving = false;
-          d.style.left = `${x}%`;
-          d.style.top = `${y}%`;
+          placeDot(d);
           d.classList.remove("walk");
         } else {
           // Slight per-move speed variation around each person's natural pace
@@ -4226,7 +5418,7 @@
       walkRaf = 0;
     }
 
-    if (s.alive && !fade) {
+    if (s.alive && !fade && !wasAliveWalkways) {
       startWalkwayLife();
     }
 
@@ -4236,7 +5428,12 @@
         const [x, y] = pct(t[0], t[1]);
         el.style.left = `${x}%`;
         el.style.top = `${y}%`;
-        el.innerHTML = t.length > 3 ? `${t[2]}<b>${t[3]}</b>` : t[2];
+        const valText = s.flag
+          ? UI.per100(t[3])
+          : s.scale
+            ? UI.surveyCount((t[3] * s.scale).toLocaleString(UI.locale), t[3])
+            : t[3];
+        el.innerHTML = t.length > 3 ? `${t[2]}<b>${valText}</b>` : t[2];
         el.style.opacity = 1;
       } else {
         el.style.opacity = 0;
@@ -4336,8 +5533,7 @@
   const YR = Object.keys(NY).map(Number).sort((a, b) => a - b);
   const MAX_I = YR.length - 1;
   const LC = { c: "#4e90e0", v: "#e56a82", u: "#3aa896", o: "#8c78d6" };
-  const LL = { c: "China", v: "Vietnam", u: "Uzbekistan", o: "Everyone else (incl. Nepal & Mongolia)" };
-  const LS = { c: "China", v: "Vietnam", u: "Uzbekistan", o: "Others" };
+  const LS = UI.lineSeries;
   const KO = ["c", "v", "u", "o"];
 
   const SER = {
@@ -4580,7 +5776,7 @@
     const targetYear = y || cur2.lim;
     const li = targetYear - 1999;
     const x = Math.max(60, Math.min(CW - 60, CL + li * SP + SP / 2));
-    tv.textContent = (y ? `${y} · ` : "") + TOT[li].toLocaleString("en-US");
+    tv.textContent = UI.barCountLabel(y, TOT[li].toLocaleString(UI.locale));
     tv.setAttribute("x", x.toFixed(1));
     tv.setAttribute("y", (CH - CB - TOT[li] * SC - 8).toFixed(1));
     segEls.forEach((r) => {
@@ -4609,7 +5805,7 @@
       c2.querySelectorAll(".lg").forEach((g) => {
         g.style.opacity = s.hl.length && !s.hl.includes(g.dataset.k) ? 0.15 : 1;
       });
-      lg2.innerHTML = `<button type="button" id="oth" class="oth-btn${s.hl.includes("o") ? " pulse" : ""}"><i style="background:${LC.o}"></i>See the other countries ▸</button>`;
+      lg2.innerHTML = `<button type="button" id="oth" class="oth-btn${s.hl.includes("o") ? " pulse" : ""}"><i style="background:${LC.o}"></i>${UI.seeOthersBtn}</button>`;
       if (cap2) {
         cap2.textContent = s.note || "";
         cap2.classList.toggle("show", Boolean(s.note));
@@ -4638,7 +5834,7 @@
   /* ========================================================================
      "Others" Country Drill-down Modal
      ======================================================================== */
-  const DR_EXCLUDED = new Set(["China", "Vietnam", "Uzbekistan", ...DR.slice(0, -1).map((x) => x[0])]);
+  const DR_EXCLUDED = new Set(["China", "Vietnam", "Uzbekistan", ...DR.slice(0, -1).map((x) => x[2] || x[0])]);
   const DR_MORE = (GLOBE_DATA.COUNTRIES || [])
     .filter((c) => !DR_EXCLUDED.has(c[0]))
     .sort((a, b) => b[5] - a[5]);
@@ -4656,15 +5852,16 @@
         )
         : DR_MORE;
       if (!filtered.length) {
-        return `<p class="dmore-empty">No countries match “${q}”.</p>`;
+        return `<p class="dmore-empty">${UI.drillMoreEmpty(q)}</p>`;
       }
       return filtered
         .map((c) => {
           const col = (conts[c[2]] && conts[c[2]].col) || "var(--o)";
+          const cName = I18N.isKo ? c[1] : c[0];
           return (
             `<div class="dmore-item">` +
-            `<span class="dmore-name"><i style="background:${col}"></i>${c[0]}</span>` +
-            `<b class="dmore-val">${c[5].toLocaleString("en-US")}</b>` +
+            `<span class="dmore-name"><i style="background:${col}"></i>${cName}</span>` +
+            `<b class="dmore-val">${c[5].toLocaleString(UI.locale)}</b>` +
             `</div>`
           );
         })
@@ -4673,13 +5870,13 @@
 
     const totalMore = DR_MORE.reduce((a, c) => a + c[5], 0);
     drill.innerHTML =
-      `<button type="button" class="dmore-back" aria-label="Back to summary">← Back</button>` +
-      `<button type="button" class="dx" aria-label="Close">×</button>` +
-      `<h3>${DR_MORE.length} more countries</h3>` +
-      `<p>${totalMore.toLocaleString("en-US")} students from ${DR_MORE.length} countries and territories, April 2026</p>` +
-      `<input type="search" class="dmore-search" id="dmoreSearch" placeholder="Search ${DR_MORE.length} countries…" autocomplete="off" aria-label="Search the ${DR_MORE.length} more countries">` +
+      `<button type="button" class="dmore-back" aria-label="${UI.backAria}">${UI.backBtn}</button>` +
+      `<button type="button" class="dx" aria-label="${UI.closeModal}">×</button>` +
+      `<h3>${UI.drillMoreTitle(DR_MORE.length)}</h3>` +
+      `<p>${UI.drillMoreSub(totalMore.toLocaleString(UI.locale), DR_MORE.length)}</p>` +
+      `<input type="search" class="dmore-search" id="dmoreSearch" placeholder="${UI.drillMorePlaceholder(DR_MORE.length)}" autocomplete="off" aria-label="${UI.drillMoreAriaSearch(DR_MORE.length)}">` +
       `<div class="dmore-list" id="dmoreList">${renderItems("")}</div>` +
-      `<small>Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to close.</small>`;
+      `<small>${UI.drillMoreFoot}</small>`;
 
     const searchEl = document.getElementById("dmoreSearch");
     const listEl = document.getElementById("dmoreList");
@@ -4692,19 +5889,19 @@
 
   function openDrill() {
     drill.innerHTML =
-      `<button type="button" class="dx" aria-label="Close">×</button>` +
-      `<h3>What’s inside “Others”?</h3>` +
-      `<p>The 110,864 students from outside China, Vietnam and Uzbekistan, by country, April 2026</p>` +
+      `<button type="button" class="dx" aria-label="${UI.closeModal}">×</button>` +
+      `<h3>${UI.drillTitle}</h3>` +
+      `<p>${UI.drillSub}</p>` +
       `<div class="dbars">${DR.map(([name, count], idx) => {
         const isMore = idx === DR.length - 1;
         return (
-          `<div class="row${isMore ? " row-more" : ""}"${isMore ? ' role="button" tabindex="0" aria-label="Show all 176 more countries"' : ""}>` +
+          `<div class="row${isMore ? " row-more" : ""}"${isMore ? ` role="button" tabindex="0" aria-label="${UI.drillMoreAria(DR_MORE.length)}"` : ""}>` +
           `<span class="lab">${isMore ? `${name} ▸` : name}</span><div class="track">` +
           `<div class="bar" data-w="${(count / 30000) * 76}" style="background:${isMore ? "linear-gradient(90deg,#7884a1,#b4bacd)" : "var(--o-g)"}"></div>` +
-          `<b class="val">${count.toLocaleString("en-US")}</b></div></div>`
+          `<b class="val">${count.toLocaleString(UI.locale)}</b></div></div>`
         );
       }).join("")}</div>` +
-      `<small>Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to go back.</small>`;
+      `<small>${UI.drillFoot}</small>`;
     drill.classList.add("show");
     if (drill.parentElement) drill.parentElement.classList.add("modal-open");
     requestAnimationFrame(() =>
@@ -4842,60 +6039,194 @@
     { w: st2.closest(".wrap"), el: st2, fn: show2, pf: raceAt, i: -1 }
   ];
 
-  const chinaIdx = S.findIndex((s) => s.h === "China");
+  const worldIdx = S.findIndex((s) => s.worldHero);
   const globeIdx = S.findIndex((s) => s.globe);
-  let duskLevel = 0;
+  const degIdx = S.findIndex((s) => Boolean(s.title) && !s.scale);
+  const seoulIllustIdx = S.findIndex((s) => s.illust === "seoul");
+  const genIdx = seoulIllustIdx > 0 ? seoulIllustIdx - 1 : S.findIndex((s) => s.map === "women");
+  const regIdx = S.findIndex((s) => s.map === "dots");
+  const univIdx = S.findIndex((s) => s.univ);
+  const futIdx = S.findIndex((s) => s.scene === "walkways");
+  const satIdx = S.findIndex((s) => s.satHero);
 
-  function applyDusk(level, slowExit) {
-    const t = Math.max(0, Math.min(1, level));
-    duskLevel = t;
-    if (!viz1) return;
-    const mid = Math.sin(Math.PI * t);
-    const skyOp = Math.min(1, Math.max(0, (t - 0.04) / 0.62));
-    viz1.classList.toggle("dusk-exit", Boolean(slowExit));
-    viz1.classList.toggle("dusk-mid", t >= 0.14 && t < 0.5);
-    viz1.classList.toggle("dusk-dark", t >= 0.5);
-    viz1.style.setProperty("--dusk", t.toFixed(3));
-    viz1.style.setProperty("--dusk-sky", skyOp.toFixed(3));
-    viz1.style.setProperty("--dusk-wash", `rgba(126, 118, 186, ${(mid * 0.28).toFixed(3)})`);
-    viz1.style.setProperty("--dusk-glow-a", `rgba(229, 106, 130, ${(mid * 0.14).toFixed(3)})`);
-    viz1.style.setProperty("--dusk-glow-b", `rgba(78, 144, 224, ${(mid * 0.18).toFixed(3)})`);
+  // Hover-reveal top chapter navigation
+  const CHAPTERS = [
+    { id: "intro", label: "Intro", col: "c", kind: "top" },
+    { id: "history", label: "History", col: "c", group: 1, step: 0 },
+    { id: "origins", label: "Origins", col: "v", group: 0, step: 0 },
+    { id: "world", label: "World", col: "l", group: 0, step: Math.max(0, worldIdx >= 0 ? worldIdx : globeIdx) },
+    { id: "degrees", label: "Degrees", col: "c", group: 0, step: Math.max(0, degIdx) },
+    { id: "gender", label: "Gender", col: "v", group: 0, step: Math.max(0, genIdx) },
+    { id: "regions", label: "Regions", col: "u", group: 0, step: Math.max(0, regIdx) },
+    { id: "campuses", label: "Campuses", col: "o", group: 0, step: Math.max(0, univIdx) },
+    { id: "satisfaction", label: "Satisfaction", col: "v", group: 0, step: Math.max(0, satIdx) },
+    { id: "future", label: "Future", col: "u", group: 0, step: Math.max(0, futIdx) }
+  ];
+  if (UI.chapters) {
+    CHAPTERS.forEach((ch) => {
+      if (UI.chapters[ch.id]) ch.label = UI.chapters[ch.id];
+    });
+  }
+
+  const chapBtns = [];
+  let activeChapId = "";
+
+  function setChapOpen(open) {
+    if (!chapNavZone || !chapHandle) return;
+    chapNavZone.classList.toggle("is-open", open);
+    chapHandle.setAttribute("aria-expanded", String(open));
+  }
+
+  function scrollToChapter(ch) {
+    setChapOpen(false);
+    const behavior = reducedMotion.matches ? "auto" : "smooth";
+    if (ch.kind === "top") {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const grp = groups[ch.group];
+    const stepEl = grp && grp.el && grp.el.children[ch.step];
+    if (!stepEl) return;
+    const box = stepEl.firstElementChild || stepEl;
+    const r = box.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const line = vh * (window.innerWidth <= 760 ? 0.85 : 0.55);
+    const targetTop = Math.max(0, window.scrollY + r.top + r.height / 2 - line + 12);
+    window.scrollTo({ top: targetTop, behavior });
+  }
+
+  function setActiveChapter(id) {
+    if (id === activeChapId) return;
+    activeChapId = id;
+    const ch = CHAPTERS.find((c) => c.id === id) || CHAPTERS[0];
+    chapBtns.forEach((btn) => {
+      const isOn = btn.dataset.chap === ch.id;
+      btn.classList.toggle("on", isOn);
+      if (isOn) btn.setAttribute("aria-current", "location");
+      else btn.removeAttribute("aria-current");
+    });
+    if (chapHandleLabel) chapHandleLabel.textContent = ch.label;
+    if (chapHandleDot) chapHandleDot.style.background = C[ch.col] || "var(--c)";
+  }
+
+  if (chapNav) {
+    CHAPTERS.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chap-btn";
+      btn.dataset.chap = ch.id;
+      btn.style.setProperty("--chap-col", C[ch.col] || "var(--c)");
+      btn.innerHTML = `<i class="chap-dot" style="background:${C[ch.col] || "var(--c)"}" aria-hidden="true"></i><span>${ch.label}</span>`;
+      btn.addEventListener("click", () => scrollToChapter(ch));
+      chapNav.appendChild(btn);
+      chapBtns.push(btn);
+    });
+    setActiveChapter("intro");
+  }
+
+  if (chapHandle && chapNavZone) {
+    chapHandle.addEventListener("click", () => {
+      setChapOpen(!chapNavZone.classList.contains("is-open"));
+    });
+    document.addEventListener("click", (e) => {
+      if (chapNavZone.classList.contains("is-open") && !chapNavZone.contains(e.target)) {
+        setChapOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && chapNavZone.classList.contains("is-open")) {
+        setChapOpen(false);
+      }
+    });
+  }
+
+  function updateActiveChapter() {
+    if (!chapBtns.length) return;
+    const vh = window.innerHeight || 1;
+    const line = vh * (window.innerWidth <= 760 ? 0.85 : 0.55);
+    const w2Rect = groups[1] && groups[1].w ? groups[1].w.getBoundingClientRect() : null;
+    if (w2Rect && w2Rect.top > line) {
+      setActiveChapter("intro");
+      return;
+    }
+    let current = "history";
+    for (let i = 1; i < CHAPTERS.length; i++) {
+      const ch = CHAPTERS[i];
+      const grp = groups[ch.group];
+      const stepEl = grp && grp.el && grp.el.children[ch.step];
+      if (!stepEl) continue;
+      const box = stepEl.firstElementChild || stepEl;
+      const r = box.getBoundingClientRect();
+      if (r.top + r.height / 2 <= line) current = ch.id;
+    }
+    setActiveChapter(current);
   }
 
   let rafId = 0;
+  let cachedMaxScroll = 0;
+  let cachedPageSideTravels = [];
+
+  function measureScrollMetrics() {
+    const vh = window.innerHeight || 1;
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    cachedPageSideTravels = pageSides.map((svg) => Math.max(0, svg.clientHeight - vh));
+    cachedWalkwayBounds = null;
+  }
+  measureScrollMetrics();
 
   function updateProgress() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100)) : 0;
-    prog.style.width = `${pct}%`;
+    const vh = window.innerHeight || 1;
+    const maxScroll = cachedMaxScroll || Math.max(0, document.documentElement.scrollHeight - vh);
+    const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
+    prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
     if (pageScenery) {
-      const vh = window.innerHeight || 1;
       const scFactor = Math.max(0, Math.min(1, (window.scrollY - vh * 0.12) / (vh * 0.62)));
-      const duskFade = Math.max(0, 1 - duskLevel * 1.15);
       const maxOp = window.innerWidth <= 760 ? 0.28 : 0.58;
-      pageScenery.style.opacity = (scFactor * duskFade * maxOp).toFixed(3);
-      const p = pct / 100;
-      // Glide smoothly down the 400vh side-margin storybook illustration as the user scrolls
-      pageSides.forEach((svg) => {
-        const travel = Math.max(0, svg.clientHeight - vh);
-        svg.style.transform = `translateY(${(-p * travel).toFixed(1)}px)`;
-      });
-      if (!reducedMotion.matches) {
-        const yFar = `translateY(${(p * 110).toFixed(1)}px)`;
-        const yMid = `translateY(${(p * 52).toFixed(1)}px)`;
-        scFar.forEach((el) => { el.style.transform = yFar; });
-        scMid.forEach((el) => { el.style.transform = yMid; });
+      pageScenery.style.opacity = (scFactor * maxOp).toFixed(3);
+      if (scFactor > 0.001 && !pageScenery.classList.contains("scenery-hide")) {
+        // GPU-composited glide down the 400vh side-margin storybook illustration
+        for (let idx = 0; idx < pageSides.length; idx++) {
+          const travel = cachedPageSideTravels[idx] || 0;
+          pageSides[idx].style.transform = `translate3d(0, ${(-ratio * travel).toFixed(1)}px, 0)`;
+        }
       }
     }
   }
+
+  function updateWorldHeroPlane(u) {
+    if (!heroPlaneCraft) return;
+    const t = Math.max(0, Math.min(1, u));
+    const ease = Math.pow(t, 1.55);
+    const s = 0.36 + ease * 0.72;
+    const m = 1 - s;
+    const x = m * m * 56 + 2 * m * s * 204 + s * s * 352;
+    const y = m * m * 72 + 2 * m * s * 68 + s * s * 12;
+    const dx = 296;
+    const dy = -8 * m - 112 * s;
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const op = s > 0.9 ? Math.max(0, 1 - (s - 0.9) / 0.18) : 1;
+    heroPlaneCraft.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+    heroPlaneCraft.style.opacity = op.toFixed(3);
+    heroPlaneCraft.classList.toggle("launching", t > 0.04);
+    if (heroPlaneTrail) {
+      const shown = Math.max(0, Math.min(100, (s - 0.045) * 100));
+      if (heroPlaneMaskPath) {
+        heroPlaneMaskPath.style.strokeDashoffset = (100 - shown).toFixed(1);
+      }
+      heroPlaneTrail.style.opacity = (0.34 + Math.min(0.66, t * 1.15) * op).toFixed(3);
+    }
+  }
+  updateWorldHeroPlane(0);
 
   function sync() {
     rafId = 0;
 
     const vh = window.innerHeight || 1;
     const line = vh * (window.innerWidth <= 760 ? 0.85 : 0.55);
-    let handledDusk = false;
+
+    // Batch layout reads before DOM writes to prevent forced synchronous reflows
+    updateActiveChapter();
 
     groups.forEach((g) => {
       const r = g.w.getBoundingClientRect();
@@ -4912,21 +6243,14 @@
         if (c <= line) active = idx;
       });
 
-      if (g.el === steps && chinaIdx >= 0 && globeIdx > chinaIdx) {
-        handledDusk = true;
-        const cChina = centers[chinaIdx];
+      if (g.el === steps && worldIdx >= 0 && globeIdx > worldIdx) {
+        const cWorld = centers[worldIdx];
         const cGlobe = centers[globeIdx];
-        const cAfter = globeIdx + 1 < centers.length ? centers[globeIdx + 1] : Infinity;
-
-        if (cAfter <= line) {
-          applyDusk(0, true);
-        } else {
-          const yStart = cChina - vh * 0.52;
-          const yEnd = cGlobe - vh * 0.1;
-          const span = Math.max(1, yEnd - yStart);
-          const u = Math.max(0, Math.min(1, (line - yStart) / span));
-          applyDusk(u, false);
-        }
+        const launchStart = cWorld;
+        const launchEnd = cGlobe - vh * 0.14;
+        const span = Math.max(1, launchEnd - launchStart);
+        const u = reducedMotion.matches ? 0 : Math.max(0, Math.min(1, (line - launchStart) / span));
+        updateWorldHeroPlane(u);
       }
 
       stepEls.forEach((el, idx) => el.classList.toggle("on", idx === active));
@@ -4945,33 +6269,33 @@
       }
     });
 
-    if (!handledDusk && duskLevel !== 0) {
-      applyDusk(0, false);
-    }
-
     updateProgress();
   }
 
-  function syncBaseLine() {
-    const line = bars.querySelector(".base-line");
-    if (!line || !bars.classList.contains("show")) return;
-    const slots = bars.querySelectorAll(".bar-slot");
-    if (!slots.length) return;
-    const br = bars.getBoundingClientRect();
-    const first = slots[0].getBoundingClientRect();
-    const last = slots[slots.length - 1].getBoundingClientRect();
-    line.style.top = `${first.top - br.top}px`;
-    line.style.height = `${last.bottom - first.top}px`;
+  if ("IntersectionObserver" in window && groups[0] && groups[0].w) {
+    const walkwayIo = new IntersectionObserver(
+      (entries) => {
+        walkwayVisible = Boolean(entries[0] && entries[0].isIntersecting);
+        if (walkwayVisible && walkwayLifeActive && !walkwayLifeRaf) {
+          walkwayLastTs = performance.now();
+          walkwayLifeRaf = requestAnimationFrame(tickWalkwayLife);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    walkwayIo.observe(groups[0].w);
   }
 
   const requestSync = () => {
     if (!rafId) rafId = requestAnimationFrame(sync);
   };
 
+  let resizeWalkwayTimer = 0;
   window.addEventListener("scroll", requestSync, { passive: true });
+  window.addEventListener("load", measureScrollMetrics);
   window.addEventListener("resize", () => {
+    measureScrollMetrics();
     requestSync();
-    syncBaseLine();
     if (univWrap && univWrap.classList.contains("show")) {
       layoutUniv(false);
       redrawUniv();
@@ -4980,8 +6304,406 @@
       layoutGlobe();
       redrawGlobe();
     }
+    const activeStep = S[groups[0].i];
+    if (activeStep && activeStep.scene === "walkways" && !activeStep.alive) {
+      clearTimeout(resizeWalkwayTimer);
+      resizeWalkwayTimer = setTimeout(() => {
+        const cur = S[groups[0].i];
+        if (cur && cur.scene === "walkways" && !cur.alive) show(groups[0].i);
+      }, 120);
+    }
   });
   window.addEventListener("load", requestSync);
+
+  /* ========================================================================
+     Animated Hero Promenade Student Icons (4 Korean Roads, Doorways & Curbs)
+     ======================================================================== */
+  (function initHeroPeople() {
+    const layer = document.getElementById("heroPeople");
+    const headerEl = document.querySelector("header");
+    if (!layer || !headerEl) return;
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const HERO_COLORS = ["#e56a82", "#4e90e0", "#3aa896", "#eb8c3f", "#8c78d6"];
+    const HERO_ROADS = [
+      {
+        scale: 0.92,
+        roadH: 24,
+        swH: 11,
+        tMin: 0.08,
+        tMax: 0.9,
+        pts: [[-20, 330], [110, 296], [248, 292], [388, 340]],
+        doors: [0.1977, 0.4945, 0.7993]
+      },
+      {
+        scale: 1.0,
+        roadH: 26,
+        swH: 12,
+        tMin: 0.08,
+        tMax: 0.9,
+        pts: [[-20, 564], [118, 522], [260, 518], [424, 574]],
+        doors: [0.2959, 0.612]
+      },
+      {
+        scale: 0.92,
+        roadH: 24,
+        swH: 11,
+        tMin: 0.1,
+        tMax: 0.92,
+        pts: [[1044, 334], [1176, 286], [1318, 286], [1460, 326]],
+        doors: [0.2897, 0.5947, 0.7979]
+      },
+      {
+        scale: 1.0,
+        roadH: 26,
+        swH: 12,
+        tMin: 0.1,
+        tMax: 0.92,
+        pts: [[1016, 584], [1160, 526], [1310, 526], [1460, 572]],
+        doors: [0.3112, 0.6617]
+      }
+    ];
+
+    const HP_INNER =
+      '<g class="hp-lean"><g transform="translate(-12 -39)"><g class="bob">' +
+      '<circle class="hd" cx="12" cy="6" r="5.5"/>' +
+      '<rect x="4" y="13" width="16" height="15" rx="6"/>' +
+      '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+      '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+      '<rect class="lg l" x="6.5" y="24" width="4.5" height="15" rx="2"/>' +
+      '<rect class="lg r" x="13" y="24" width="4.5" height="15" rx="2"/>' +
+      '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/></g>' +
+      "</g></g></g>";
+
+    function pickHeroSpeed(onPhone) {
+      if (onPhone) return 0.032 + Math.random() * 0.022;
+      const r = Math.random();
+      if (r < 0.34) return 0.038 + Math.random() * 0.026;
+      if (r < 0.75) return 0.072 + Math.random() * 0.042;
+      return 0.125 + Math.random() * 0.055;
+    }
+
+    function syncHeroPose(p) {
+      const el = p.el;
+      const walking = p.state === "walk" || p.state === "toDoor" || p.state === "enter" || p.state === "exit";
+      const onPhone = Boolean(p.phone) && p.state !== "enter" && p.state !== "exit" && p.state !== "inside";
+      el.classList.toggle("walk", walking);
+      el.classList.toggle("act-sit", p.state === "sit");
+      el.classList.toggle("act-phone", onPhone);
+      el.classList.toggle("face-l", onPhone && p.dir < 0);
+      el.classList.toggle("act-talk", p.state === "talk");
+      el.classList.toggle("act-talk-r", p.state === "talk" && p.talkSide === "r");
+      el.classList.toggle("act-talk-l", p.state === "talk" && p.talkSide === "l");
+      el.classList.toggle("act-wave", p.state === "wave");
+      if (walking) {
+        const eff = p.state === "enter" || p.state === "exit" ? 0.06 : p.speed;
+        const stride = Math.max(0.26, Math.min(0.76, 0.84 - eff * 3.1)).toFixed(2);
+        const lean = p.state === "enter" || p.state === "exit" ? "0" : (p.dir * Math.min(7, 1.5 + eff * 32)).toFixed(1);
+        el.style.setProperty("--step", `${stride}s`);
+        el.style.setProperty("--lean", `${lean}deg`);
+      } else {
+        el.style.setProperty("--lean", "0deg");
+      }
+    }
+
+    // Seed 16 colorful characters across the 4 Korean hero roads with varied immediate behaviors
+    const seeds = [
+      // Road 0 (L1 upper-left)
+      { road: 0, t: 0.28, state: "talk", side: "r", pair: 1, col: 1 },
+      { road: 0, t: 0.36, state: "talk", side: "l", pair: 0, col: 0 },
+      { road: 0, t: 0.64, state: "toDoor", doorIdx: 1, col: 3 },
+      { road: 0, t: 0.84, state: "walk", dir: -1, col: 4 },
+      // Road 1 (L2 lower-left)
+      { road: 1, t: 0.18, state: "walk", dir: 1, col: 4 },
+      { road: 1, t: 0.44, state: "sit", phone: true, col: 3 },
+      { road: 1, t: 0.68, state: "walk", dir: -1, phone: true, col: 2 },
+      { road: 1, t: 0.84, state: "wave", col: 0 },
+      // Road 2 (R1 upper-right)
+      { road: 2, t: 0.22, state: "toDoor", doorIdx: 0, col: 1 },
+      { road: 2, t: 0.46, state: "walk", dir: 1, col: 3 },
+      { road: 2, t: 0.66, state: "phone", phone: true, col: 0 },
+      { road: 2, t: 0.85, state: "walk", dir: -1, col: 2 },
+      // Road 3 (R2 lower-right)
+      { road: 3, t: 0.2, state: "sit", phone: false, col: 0 },
+      { road: 3, t: 0.48, state: "talk", side: "r", pair: 14, col: 2 },
+      { road: 3, t: 0.56, state: "talk", side: "l", pair: 13, col: 4 },
+      { road: 3, t: 0.78, state: "walk", dir: -1, col: 1 }
+    ];
+
+    const now0 = performance.now();
+    const actors = seeds.map((sd) => {
+      const road = HERO_ROADS[sd.road];
+      const g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("class", "hero-p");
+      g.setAttribute("fill", HERO_COLORS[sd.col]);
+      g.style.setProperty("--ph", (-Math.random() * 0.6).toFixed(2) + "s");
+      g.innerHTML = HP_INNER;
+      layer.appendChild(g);
+
+      const laneY = 7 + Math.random() * (road.roadH - 13);
+      const sitY = road.roadH + road.swH + 9.5 * road.scale;
+      const p = {
+        el: g,
+        roadIdx: sd.road,
+        t: sd.t,
+        dir: sd.dir || (Math.random() < 0.5 ? -1 : 1),
+        speed: pickHeroSpeed(Boolean(sd.phone)),
+        laneY,
+        offY: sd.state === "sit" ? sitY : laneY,
+        state: sd.state,
+        phone: Boolean(sd.phone),
+        talkSide: sd.side || "r",
+        partner: null,
+        doorT: typeof sd.doorIdx === "number" ? road.doors[sd.doorIdx] : null,
+        doorProg: 0,
+        until: now0 + 3600 + Math.random() * 5400
+      };
+      if (p.state === "toDoor" && p.doorT !== null) {
+        p.dir = p.doorT >= p.t ? 1 : -1;
+      }
+      return p;
+    });
+
+    seeds.forEach((sd, idx) => {
+      if (typeof sd.pair === "number") actors[idx].partner = actors[sd.pair];
+    });
+
+    function placeActor(p, scOverride) {
+      const road = HERO_ROADS[p.roadIdx];
+      const [wx, wy] = evalWalkwayCubic(road.pts, p.t);
+      const sc = typeof scOverride === "number" ? scOverride : road.scale;
+      const ny = wy + p.offY;
+      if (
+        p._lx !== undefined &&
+        Math.abs(wx - p._lx) < 0.06 &&
+        Math.abs(ny - p._ly) < 0.06 &&
+        Math.abs(sc - p._lsc) < 0.002
+      ) {
+        return;
+      }
+      p._lx = wx;
+      p._ly = ny;
+      p._lsc = sc;
+      p.el.setAttribute("transform", `translate(${wx.toFixed(1)} ${ny.toFixed(1)}) scale(${sc.toFixed(3)})`);
+    }
+
+    actors.forEach((p) => {
+      syncHeroPose(p);
+      placeActor(p);
+    });
+
+    if (reducedMotion.matches) return;
+
+    let heroVisible = true;
+    let heroRaf = 0;
+    let heroLast = performance.now();
+
+    function releaseHeroPair(p, now) {
+      const other = p.partner;
+      p.partner = null;
+      p.state = "walk";
+      p.dir = p.talkSide === "r" ? -1 : 1;
+      p.phone = Math.random() < 0.16;
+      p.speed = pickHeroSpeed(p.phone);
+      p.until = now + 3800 + Math.random() * 5200;
+      syncHeroPose(p);
+      if (other && other.partner === p) releaseHeroPair(other, now);
+    }
+
+    function tickHero(now) {
+      if (!heroVisible || document.hidden) {
+        heroRaf = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - heroLast) / 1000));
+      heroLast = now;
+
+      for (let i = 0; i < actors.length; i++) {
+        const p = actors[i];
+        const road = HERO_ROADS[p.roadIdx];
+        const sitY = road.roadH + road.swH + 9.5 * road.scale;
+
+        if (p.state === "inside") {
+          if (now >= p.until) {
+            p.doorT = road.doors[Math.floor(Math.random() * road.doors.length)];
+            p.t = p.doorT;
+            p.state = "exit";
+            p.doorProg = 0;
+            p.offY = 1.5;
+            p.dir = Math.random() < 0.5 ? -1 : 1;
+            syncHeroPose(p);
+          }
+          continue;
+        }
+
+        if (p.state === "enter") {
+          p.doorProg = Math.min(1, p.doorProg + dt / 0.72);
+          const e = p.doorProg * p.doorProg * (3 - 2 * p.doorProg);
+          p.offY = p.laneY * (1 - e) + 1.5 * e;
+          p.el.style.opacity = Math.max(0, 1 - e).toFixed(3);
+          placeActor(p, road.scale * (1 - 0.26 * e));
+          if (p.doorProg >= 1) {
+            p.state = "inside";
+            p.until = now + 3400 + Math.random() * 5200;
+            p.el.style.opacity = "0";
+            syncHeroPose(p);
+          }
+          continue;
+        }
+
+        if (p.state === "exit") {
+          p.doorProg = Math.min(1, p.doorProg + dt / 0.72);
+          const e = p.doorProg * p.doorProg * (3 - 2 * p.doorProg);
+          p.offY = 1.5 * (1 - e) + p.laneY * e;
+          p.el.style.opacity = e.toFixed(3);
+          placeActor(p, road.scale * (0.74 + 0.26 * e));
+          if (p.doorProg >= 1) {
+            p.state = "walk";
+            p.phone = Math.random() < 0.16;
+            p.speed = pickHeroSpeed(p.phone);
+            p.until = now + 3800 + Math.random() * 5200;
+            p.el.style.opacity = "1";
+            syncHeroPose(p);
+          }
+          continue;
+        }
+
+        if (p.state === "toDoor") {
+          const diff = p.doorT - p.t;
+          const step = p.speed * dt;
+          if (Math.abs(diff) <= step + 0.006) {
+            p.t = p.doorT;
+            p.state = "enter";
+            p.doorProg = 0;
+            syncHeroPose(p);
+          } else {
+            p.dir = diff >= 0 ? 1 : -1;
+            p.t += p.dir * step;
+          }
+          p.offY += (7 - p.offY) * Math.min(1, dt * 6);
+          placeActor(p);
+          continue;
+        }
+
+        if (now >= p.until) {
+          if (p.state === "talk") {
+            releaseHeroPair(p, now);
+          } else if (p.state === "sit" || p.state === "phone" || p.state === "wave") {
+            p.state = "walk";
+            p.dir = Math.random() < 0.5 ? -1 : 1;
+            p.phone = Math.random() < 0.18;
+            p.speed = pickHeroSpeed(p.phone);
+            p.until = now + 3600 + Math.random() * 5200;
+            syncHeroPose(p);
+          } else {
+            const roll = Math.random();
+            let switched = false;
+            if (roll < 0.26) {
+              // Pair up with another walker on this same hero road
+              const peer = actors.find(
+                (q) =>
+                  q !== p &&
+                  q.roadIdx === p.roadIdx &&
+                  q.state === "walk" &&
+                  !q.phone &&
+                  Math.abs(q.t - p.t) < 0.16 &&
+                  Math.abs(q.t - p.t) > 0.03
+              );
+              if (peer) {
+                const left = p.t <= peer.t ? p : peer;
+                const right = p.t <= peer.t ? peer : p;
+                const mid = (left.t + right.t) * 0.5;
+                const dur = 4400 + Math.random() * 4400;
+                left.state = right.state = "talk";
+                left.phone = right.phone = false;
+                left.partner = right;
+                right.partner = left;
+                left.talkSide = "r";
+                right.talkSide = "l";
+                left.t = Math.max(road.tMin + 0.04, mid - 0.032);
+                right.t = Math.min(road.tMax - 0.04, mid + 0.032);
+                left.until = right.until = now + dur;
+                syncHeroPose(left);
+                syncHeroPose(right);
+                switched = true;
+              }
+            }
+            if (!switched && roll >= 0.26 && roll < 0.5) {
+              p.state = "toDoor";
+              p.doorT = road.doors[Math.floor(Math.random() * road.doors.length)];
+              p.phone = false;
+              p.dir = p.doorT >= p.t ? 1 : -1;
+              p.speed = 0.075 + Math.random() * 0.04;
+              p.until = now + 12000;
+              syncHeroPose(p);
+              switched = true;
+            } else if (!switched && roll >= 0.5 && roll < 0.68) {
+              p.state = "sit";
+              p.phone = Math.random() < 0.35;
+              p.until = now + 6200 + Math.random() * 6800;
+              syncHeroPose(p);
+              switched = true;
+            } else if (!switched && roll >= 0.68 && roll < 0.84) {
+              p.state = Math.random() < 0.6 ? "phone" : "wave";
+              p.phone = p.state === "phone";
+              p.until = now + 3200 + Math.random() * 4200;
+              syncHeroPose(p);
+              switched = true;
+            }
+            if (!switched) {
+              if (Math.random() < 0.22) p.dir = -p.dir;
+              p.phone = Math.random() < 0.18;
+              p.speed = pickHeroSpeed(p.phone);
+              p.until = now + 3000 + Math.random() * 4800;
+              syncHeroPose(p);
+            }
+          }
+        }
+
+        if (p.state === "walk") {
+          p.t += p.dir * p.speed * dt;
+          if (p.t >= road.tMax) {
+            p.t = road.tMax;
+            p.dir = -1;
+            syncHeroPose(p);
+          } else if (p.t <= road.tMin) {
+            p.t = road.tMin;
+            p.dir = 1;
+            syncHeroPose(p);
+          }
+        }
+
+        const targetY = p.state === "sit" ? sitY : p.laneY;
+        p.offY += (targetY - p.offY) * Math.min(1, dt * 6.5);
+        placeActor(p);
+      }
+
+      heroRaf = requestAnimationFrame(tickHero);
+    }
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          heroVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (heroVisible && !heroRaf) {
+            heroLast = performance.now();
+            heroRaf = requestAnimationFrame(tickHero);
+          }
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(headerEl);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && heroVisible && !heroRaf) {
+        heroLast = performance.now();
+        heroRaf = requestAnimationFrame(tickHero);
+      }
+    });
+
+    heroRaf = requestAnimationFrame(tickHero);
+  })();
 
   // Ensure initial state renders cleanly even on short viewports
   show2(0);
