@@ -7,6 +7,11 @@
   <title>100 students: who studies in Korea</title>
   <meta name="description"
     content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
+  <meta name="theme-color" content="#f9f6f1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="100 students: who studies in Korea">
+  <meta property="og:description"
+    content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,25 +36,22 @@
     <nav class="chap-nav" id="chapNav" aria-label="Story chapters"></nav>
   </div>
 
-  <div class="lang-toggle" id="langToggle" role="group" aria-label="Language switcher">
-    <button type="button" class="lang-btn" data-lang="en">EN</button>
-    <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+  <div class="top-controls">
+    <button type="button" class="music-toggle" id="musicToggle" aria-pressed="false" aria-label="Play relaxing music"
+      title="Play relaxing ambient music">
+      <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="music-label">Music</span>
+    </button>
+    <div class="lang-toggle" id="langToggle" role="group" aria-label="Language switcher">
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+    </div>
   </div>
 
   <!-- Long scroll-linked pastel architectural margin panoramas (paths, campus buildings, walking & book-reading icons) -->
   <div class="page-scenery" id="pageScenery" aria-hidden="true">
     <svg class="page-side side-l" viewBox="0 0 260 3600" preserveAspectRatio="xMinYMin slice">
       <defs>
-        <filter id="psl-grain" x="-4%" y="-2%" width="108%" height="104%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="31" result="n" />
-          <feColorMatrix type="matrix" in="n" result="g"
-            values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42" />
-          <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
-          <feBlend in="cg" in2="SourceGraphic" mode="soft-light" />
-        </filter>
-        <filter id="psl-mist" x="-18%" y="-18%" width="136%" height="136%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
         <linearGradient id="pgl-aqua" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0%" stop-color="#8be2eb" stop-opacity="0.68" />
           <stop offset="48%" stop-color="#9be0cb" stop-opacity="0.48" />
@@ -312,7 +314,7 @@
       </defs>
 
       <!-- Organic flowing distant ridges (zero vertical/horizontal hard cutoffs) -->
-      <g class="sc-far" filter="url(#psl-grain)">
+      <g class="sc-far">
         <path d="M-20 132C68 92 152 152 216 246C254 304 236 420 170 508C106 592 38 660 -20 712Z" fill="url(#pgl-mtn)" />
         <path d="M-20 1012C76 958 158 1016 214 1134C250 1210 226 1368 154 1482C92 1580 34 1648 -20 1704Z"
           fill="url(#pgl-mtn)" />
@@ -323,7 +325,7 @@
       </g>
 
       <!-- Soft misty foliage pockets scattered down the scroll -->
-      <g class="sc-mid" filter="url(#psl-mist)" opacity="0.74">
+      <g class="sc-mid" opacity="0.74">
         <circle cx="44" cy="186" r="54" fill="url(#pgl-tp)" />
         <circle cx="104" cy="242" r="42" fill="url(#pgl-tm)" />
         <circle cx="38" cy="1004" r="54" fill="url(#pgl-tp)" />
@@ -337,7 +339,7 @@
       <!-- Evolving 4-chapter Korean architecture & campus left margin with soft clouds & bushes -->
       <g class="sc-near">
         <!-- Chapter 1 (0–900): Layered pastel Korean hills, rising sun & wooden palace garden bridge -->
-        <g filter="url(#psl-grain)">
+        <g>
           <circle cx="62" cy="182" r="42" fill="url(#pgl-sun)" opacity="0.92" />
           <path d="M26 162A42 42 0 0 1 102 172Q64 182 26 162Z" fill="#9ca7ea" opacity="0.62" />
           <!-- Organic curved rolling pink, turquoise & mist hills (no straight cliff drops) -->
@@ -362,7 +364,7 @@
         </g>
 
         <!-- Chapter 2 (900–1800): Traditional Korean Hanok house nestled in bushes & soft clouds -->
-        <g filter="url(#psl-grain)">
+        <g>
           <path d="M-20 1054C68 1016 158 1044 212 1126C240 1168 214 1296 146 1384C88 1458 32 1488 -20 1500Z"
             fill="url(#pgl-aqua)" opacity="0.6" />
           <path d="M72 1138Q126 1130 168 1104Q184 1124 214 1132L204 1142Q144 1144 80 1148Z" fill="url(#pgl-roof)"
@@ -399,7 +401,7 @@
         <use href="#sp-read" transform="translate(128 1321.5) scale(0.84)" fill="#e56a82" opacity="0.8" />
 
         <!-- Chapter 3 (1800–2700): Modern Korean Suspension Bridge (Gwangan Bridge style) & coastal skyline -->
-        <g filter="url(#psl-grain)">
+        <g>
           <path d="M-20 1986C72 1954 162 1988 208 2074C234 2124 202 2266 132 2348C78 2410 26 2440 -20 2454Z"
             fill="url(#pgl-pink)" opacity="0.56" />
           <!-- Modern coastal skyline towers behind the suspension bridge -->
@@ -443,7 +445,7 @@
           opacity="0.84" />
 
         <!-- Chapter 4 (2700–3600): Hilltop Korean Pavilion (Jeongja) + Modern Campus Towers -->
-        <g filter="url(#psl-grain)">
+        <g>
           <rect x="4" y="2808" width="52" height="172" rx="8" fill="#dce7f8" opacity="0.72" />
           <rect x="64" y="2846" width="58" height="142" rx="8" fill="#f6dce4" opacity="0.7" />
           <g fill="#fdfbf8" opacity="0.78">
@@ -485,16 +487,6 @@
 
     <svg class="page-side side-r" viewBox="0 0 260 3600" preserveAspectRatio="xMaxYMin slice">
       <defs>
-        <filter id="psr-grain" x="-4%" y="-2%" width="108%" height="104%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="47" result="n" />
-          <feColorMatrix type="matrix" in="n" result="g"
-            values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42" />
-          <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
-          <feBlend in="cg" in2="SourceGraphic" mode="soft-light" />
-        </filter>
-        <filter id="psr-mist" x="-18%" y="-18%" width="136%" height="136%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
         <linearGradient id="pgr-apricot" x1="1" y1="0" x2="0.5" y2="1">
           <stop offset="0%" stop-color="#fce09c" stop-opacity="0.68" />
           <stop offset="48%" stop-color="#f39c52" stop-opacity="0.46" />
@@ -723,7 +715,7 @@
       </defs>
 
       <!-- Organic flowing distant ridges (zero vertical/horizontal hard cutoffs) -->
-      <g class="sc-far" filter="url(#psr-grain)">
+      <g class="sc-far">
         <path d="M280 144C192 104 108 160 44 256C6 314 24 430 90 518C154 602 222 670 280 722Z" fill="url(#pgr-mtn)" />
         <path d="M280 1042C184 988 102 1046 46 1164C10 1240 34 1398 106 1512C168 1610 226 1678 280 1734Z"
           fill="url(#pgr-mtn)" />
@@ -734,7 +726,7 @@
       </g>
 
       <!-- Soft misty trees down the right margin -->
-      <g class="sc-mid" filter="url(#psr-mist)" opacity="0.74">
+      <g class="sc-mid" opacity="0.74">
         <circle cx="216" cy="178" r="54" fill="url(#pgr-tm)" />
         <circle cx="164" cy="232" r="44" fill="url(#pgr-tp)" />
         <circle cx="218" cy="1008" r="56" fill="url(#pgr-tp)" />
@@ -748,7 +740,7 @@
       <!-- Evolving 4-chapter Korean architecture & campus right margin with soft clouds & bushes -->
       <g class="sc-near">
         <!-- Chapter 1 (0–900): Sunlit Hanok house nestled into curved hills, clouds & bushes -->
-        <g filter="url(#psr-grain)">
+        <g>
           <path d="M280 144C194 116 112 148 70 226C44 274 74 374 146 430C198 470 246 490 280 498Z"
             fill="url(#pgr-apricot)" opacity="0.6" />
           <rect x="116" y="214" width="154" height="122" rx="4" fill="#fdf8f1" opacity="0.94" />
@@ -780,7 +772,7 @@
         <use href="#spr-read" transform="translate(152 311.5) scale(-0.84 0.84)" fill="#8c78d6" opacity="0.8" />
 
         <!-- Chapter 2 (900–1800): Pastel hills, rising sun & angled wooden Korean garden bridge -->
-        <g filter="url(#psr-grain)">
+        <g>
           <circle cx="196" cy="1126" r="44" fill="url(#pgr-sun)" opacity="0.92" />
           <path d="M234 1104A44 44 0 0 0 154 1114Q194 1126 234 1104Z" fill="#9ca7ea" opacity="0.62" />
           <path d="M280 1164C208 1132 128 1162 64 1232C38 1262 64 1322 126 1354C186 1384 238 1400 280 1408Z"
@@ -803,7 +795,7 @@
         </g>
 
         <!-- Chapter 3 (1800–2700): Waterside Jeongja Pavilion & lotus-pond reading terrace -->
-        <g filter="url(#psr-grain)">
+        <g>
           <path d="M280 1984C188 1962 104 1994 64 2076C38 2128 74 2266 148 2348C202 2406 244 2436 280 2450Z"
             fill="url(#pgr-sky)" opacity="0.64" />
           <path d="M108 2144L244 2144L244 2168L108 2168Z" fill="#e5dcd0" opacity="0.88" />
@@ -826,7 +818,7 @@
         <use href="#spr-read" transform="translate(196 2125) scale(-0.8 0.8)" fill="#eb8c3f" opacity="0.78" />
 
         <!-- Chapter 4 (2700–3600): Modern Korean Suspension Bridge (Gwangan Bridge style) & coastal skyline -->
-        <g filter="url(#psr-grain)">
+        <g>
           <rect x="200" y="2806" width="52" height="174" rx="8" fill="#f7e5cf" opacity="0.76" />
           <rect x="142" y="2848" width="50" height="142" rx="8" fill="#d9efe6" opacity="0.74" />
           <rect x="92" y="2886" width="42" height="114" rx="7" fill="#e8e2f8" opacity="0.66" />
@@ -879,16 +871,6 @@
   <header>
     <svg class="hero-scene" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <filter id="h-grain" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="17" result="n" />
-          <feColorMatrix type="matrix" in="n" result="g"
-            values="0.62 0.62 0.62 0 -0.38 0.62 0.62 0.62 0 -0.38 0.62 0.62 0.62 0 -0.38 0 0 0 0 0.40" />
-          <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
-          <feBlend in="cg" in2="SourceGraphic" mode="soft-light" />
-        </filter>
-        <filter id="h-mist" x="-15%" y="-15%" width="130%" height="130%">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
         <linearGradient id="hg-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#8ec4f5" />
           <stop offset="62%" stop-color="#9ad8e3" stop-opacity="0.72" />
@@ -1060,7 +1042,7 @@
       </defs>
 
       <!-- Soft layered Korean mountains & rising golden sun with periwinkle crescent cap -->
-      <g filter="url(#h-grain)" opacity="0.9">
+      <g opacity="0.9">
         <circle cx="152" cy="146" r="56" fill="url(#hg-sun)" opacity="0.94" />
         <path d="M104 120A56 56 0 0 1 206 132Q156 146 104 120Z" fill="#9ca7ea" opacity="0.62" />
         <path d="M-30 302C84 188 228 176 378 272C462 326 534 388 624 432L624 720L-30 720Z" fill="url(#hg-mtn-l)" />
@@ -1069,7 +1051,7 @@
       </g>
 
       <!-- Misty distant horizon sakura, peach & sage-mint trees -->
-      <g filter="url(#h-mist)" opacity="0.78">
+      <g opacity="0.78">
         <circle cx="52" cy="242" r="72" fill="url(#hg-tree-pc)" />
         <circle cx="294" cy="246" r="62" fill="url(#hg-tree-mt)" opacity="0.68" />
         <circle cx="1116" cy="242" r="64" fill="url(#hg-tree-mt)" opacity="0.68" />
@@ -1077,7 +1059,7 @@
       </g>
 
       <!-- LEFT KOREAN ARCHITECTURAL WING: Gwangan Suspension Bridge, Hanok, Modern Café & Hongyegyo Stone Arches -->
-      <g filter="url(#h-grain)">
+      <g>
         <!-- Distant Gwangan suspension cables & twin pylon rising on left -->
         <path d="M-20 278Q120 248 242 152" fill="none" stroke="#99b6ea" stroke-width="2.4" opacity="0.82" />
         <path d="M262 152Q338 238 418 292" fill="none" stroke="#99b6ea" stroke-width="2.2" opacity="0.74" />
@@ -1178,7 +1160,7 @@
       <path d="M-20 602C120 560 254 556 412 612" fill="none" stroke="#bfb4a4" stroke-width="2" opacity="0.88" />
 
       <!-- RIGHT KOREAN ARCHITECTURAL WING: N Seoul Tower, Gwanghwamun Gatehouse, Modern Houses & Hongyegyo Bridge -->
-      <g filter="url(#h-grain)">
+      <g>
         <!-- Distant N Seoul Tower perched on right hill + modern Seoul mini-towers -->
         <g transform="translate(1236 74)" fill="#9aa8d8" opacity="0.76">
           <rect x="-2" y="0" width="4" height="30" rx="1.5" />
@@ -1341,16 +1323,11 @@
         <div class="dusk-sky" id="duskSky" aria-hidden="true">
           <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <filter id="dk-grain" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="41" result="n" />
-                <feColorMatrix type="matrix" in="n" result="g"
-                  values="0.6 0.6 0.6 0 -0.38 0.6 0.6 0.6 0 -0.38 0.6 0.6 0.6 0 -0.38 0 0 0 0 0.34" />
-                <feComposite in="g" in2="SourceAlpha" operator="in" result="cg" />
-                <feBlend in="cg" in2="SourceGraphic" mode="soft-light" />
-              </filter>
-              <filter id="dk-glow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="2.8" />
-              </filter>
+              <radialGradient id="dk-halo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.58" />
+                <stop offset="55%" stop-color="#fde0a6" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#fde0a6" stop-opacity="0" />
+              </radialGradient>
               <linearGradient id="dk-pl-gold" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#fffaf0" />
                 <stop offset="58%" stop-color="#fde0a6" />
@@ -1410,14 +1387,14 @@
             <!-- Soft storybook 4-point twinkling stars framing the twilight sky -->
             <g class="sky-stars">
               <g class="sky-star st-a" transform="translate(112 96) scale(1.05)" fill="#fde0a6">
-                <circle r="5" fill="#fde0a6" opacity="0.34" filter="url(#dk-glow)" />
+                <circle r="8" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-b" transform="translate(248 64) scale(0.72)" fill="#fdfbf8">
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-c" transform="translate(418 76) scale(0.84)" fill="#fad0dc">
-                <circle r="4.5" fill="#fad0dc" opacity="0.28" filter="url(#dk-glow)" />
+                <circle r="7.5" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-d" transform="translate(612 52) scale(0.62)" fill="#c3e0fc">
@@ -1427,14 +1404,14 @@
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-b" transform="translate(1018 82) scale(0.96)" fill="#fde0a6">
-                <circle r="5" fill="#fde0a6" opacity="0.32" filter="url(#dk-glow)" />
+                <circle r="8" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-c" transform="translate(1196 58) scale(0.68)" fill="#ddd3f8">
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-d" transform="translate(1338 98) scale(1.1)" fill="#c3e0fc">
-                <circle r="5.5" fill="#c3e0fc" opacity="0.32" filter="url(#dk-glow)" />
+                <circle r="8.5" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
 
@@ -1446,7 +1423,7 @@
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-a" transform="translate(124 596) scale(0.92)" fill="#fad0dc">
-                <circle r="4.5" fill="#fad0dc" opacity="0.28" filter="url(#dk-glow)" />
+                <circle r="7.5" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-c" transform="translate(262 792) scale(0.76)" fill="#fde0a6">
@@ -1459,7 +1436,7 @@
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-b" transform="translate(1368 552) scale(0.94)" fill="#ddd3f8">
-                <circle r="4.5" fill="#ddd3f8" opacity="0.3" filter="url(#dk-glow)" />
+                <circle r="7.5" fill="url(#dk-halo)" />
                 <use href="#dk-star4" />
               </g>
               <g class="sky-star st-d" transform="translate(1152 812) scale(0.8)" fill="#9adcc9">
@@ -1488,7 +1465,7 @@
             </g>
 
             <!-- Illustrated pastel airplanes cruising along curved dotted flight trails -->
-            <g class="sky-flights" filter="url(#dk-grain)">
+            <g class="sky-flights">
               <!-- Upper-left golden-cream flight -->
               <g class="sky-flight fl-1">
                 <path d="M56 268Q178 198 308 172" fill="none" stroke="url(#dk-trail-1)" stroke-width="2"
@@ -1595,6 +1572,7 @@
   <script defer src="./js/globe-data.js"></script>
   <script defer src="./js/ko.js"></script>
   <script defer src="./js/app.js"></script>
+  <script defer src="./js/ambient-music.js"></script>
 </body>
 
 </html>

@@ -14,10 +14,9 @@
       dotsMapTitle: "Two regions host 51 in 100 students",
       dotsMapCap: "April 2026 · each icon is about 3,000 students",
       rankingHead: "Ranking",
-      vs2016: (sign, growth) => `${sign}${growth}% vs 2016`,
       womenLabel: "women",
       menLabel: "men",
-      mapMetaFull: (sign, growth, w, m) => `${sign}${growth}% vs 2016 · ${w}% women · ${m}% men`,
+      mapMetaFull: (w, m) => `${w}% women · ${m}% men`,
       studentsCount: (num, share) => `<strong>${num}</strong> ${num === "1" ? "student" : "students"} (${share}%)`,
       provAria: (name, num) => `${name}: ${num} students`,
       closeRegion: "Reset selection",
@@ -51,14 +50,16 @@
       drillMoreFoot: "Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to close.",
       backBtn: "← Back",
       backAria: "Back to summary",
-      barCountLabel: (yr, num) => (yr ? `${yr} · ${num}` : num),
+      barCountLabel: (yr, num) => (yr ? `${yr} · ${num} Students` : `${num} Students`),
+      barYearLabel: (yr) => `${yr}`,
+      barStudentsLabel: (num) => `${num} Students`,
       chapters: null
     },
     prov: (en) => en,
     uShort: (eng, kor, fb) => fb,
     fmtCount: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)),
     fmtAxisK: (v) => (v === 0 ? "0" : `${v / 1000}k`),
-    switchLang: () => {}
+    switchLang: () => { }
   };
   const UI = I18N.ui;
 
@@ -382,12 +383,11 @@
     const accent = g && C[g] ? C[g] : "var(--o)";
     const isGenderMap = mapEl.dataset.k === "women";
     const metaHtml = isGenderMap
-      ? `<p class="mi-meta">${UI.vs2016(st.sign, st.growth)}</p>` +
-      `<div class="mi-gender">` +
+      ? `<div class="mi-gender">` +
       `<span><strong>${st.womenPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--v) 30%,#ffffff)">${UI.womenLabel}</b></span>` +
       `<span><strong>${st.menPct}%</strong> <b class="k" style="background:color-mix(in srgb,var(--c) 30%,#ffffff)">${UI.menLabel}</b></span>` +
       `</div>`
-      : `<p class="mi-meta">${UI.mapMetaFull(st.sign, st.growth, st.womenPct, st.menPct)}</p>`;
+      : `<p class="mi-meta">${UI.mapMetaFull(st.womenPct, st.menPct)}</p>`;
     mapInfo.innerHTML =
       `<div class="mi-head">` +
       `<span class="mi-title"><i style="background:${accent}"></i>${st.name}</span>` +
@@ -753,6 +753,7 @@
     u: ["#7cd4c0", "#3aa896", "#1f786b"],
     l: ["#fbc676", "#eb8c3f", "#b85d19"],
     o: ["#bfb2f2", "#8c78d6", "#5e4aa8"],
+    m: ["#f39fd8", "#d058a8", "#9e307b"],
     n: ["#a3adc4", "#7884a1", "#525c78"]
   };
 
@@ -763,19 +764,33 @@
       return seed / 4294967296;
     };
     let specks = "";
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 18; i++) {
       const x = (rand() * 24).toFixed(2);
       const y = (rand() * 40).toFixed(2);
-      const r = (0.36 + rand() * 0.34).toFixed(2);
+      const r = (0.38 + rand() * 0.34).toFixed(2);
       const light = i % 2 === 0;
-      const op = (light ? 0.14 + rand() * 0.12 : 0.09 + rand() * 0.1).toFixed(2);
+      const op = (light ? 0.16 + rand() * 0.12 : 0.1 + rand() * 0.1).toFixed(2);
       specks += `<circle cx="${x}" cy="${y}" r="${r}" fill="${light ? "#fdfbf8" : "#252c42"}" opacity="${op}"/>`;
+    }
+    let pieDots = "";
+    for (let i = 0; i < 14; i++) {
+      const x = (rand() * 16).toFixed(2);
+      const y = (rand() * 16).toFixed(2);
+      const r = (0.34 + rand() * 0.28).toFixed(2);
+      const light = i % 2 === 0;
+      const op = (light ? 0.13 + rand() * 0.08 : 0.08 + rand() * 0.06).toFixed(2);
+      pieDots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${light ? "#fffdf8" : "#252c42"}" opacity="${op}"/>`;
     }
     const defsSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     defsSvg.setAttribute("class", "p-defs");
     defsSvg.setAttribute("aria-hidden", "true");
     defsSvg.innerHTML =
       "<defs>" +
+      `<pattern id="pie-stipple" width="16" height="16" patternUnits="userSpaceOnUse">${pieDots}</pattern>` +
+      `<radialGradient id="ps-disc-shad" cx="50%" cy="50%" r="50%">` +
+      `<stop offset="72%" stop-color="#252c42" stop-opacity="0.13"/>` +
+      `<stop offset="100%" stop-color="#252c42" stop-opacity="0"/>` +
+      `</radialGradient>` +
       Object.entries(PERSON_GRADS)
         .map(
           ([k, [c0, c1, c2]]) =>
@@ -791,7 +806,7 @@
         )
         .join("") +
       "</defs>";
-    stage.appendChild(defsSvg);
+    document.body.appendChild(defsSvg);
   })();
 
   // Bake a lightweight 96x96 alpha-only risograph grain tile once (replaces expensive full-screen mix-blend-mode + SVG feTurbulence)
@@ -817,56 +832,457 @@
       }
       gctx.putImageData(img, 0, 0);
       document.documentElement.style.setProperty("--grain-tile", `url("${cv.toDataURL("image/png")}")`);
-    } catch (_) {}
+    } catch (_) { }
   })();
 
-  const PSVG =
-    '<svg viewBox="0 0 24 40" aria-hidden="true">' +
-    '<ellipse class="p-shad" cx="12" cy="39.2" rx="5.5" ry="1.35" fill="#252c42" opacity="0.16"/>' +
-    '<g class="bob">' +
-    '<circle class="hd" cx="12" cy="6" r="5.5"/>' +
-    '<g class="prop-g hat-cap">' +
-    '<path d="M6.3 4.2C6.7 -0.2 17.3 -0.2 17.7 4.2Z" fill="#2c3550"/>' +
-    '<path d="M12.2 3.3L20.6 3.3C21.4 3.3 21.5 4.7 20.3 5.0L11.6 4.8Z" fill="#2c3550"/>' +
-    '<circle cx="12" cy="0.6" r="1.1" fill="#465274"/>' +
-    "</g>" +
-    '<g class="prop-g hat-brim">' +
-    '<ellipse cx="12" cy="3.9" rx="9.4" ry="2.1" fill="#e6b86a"/>' +
-    '<path d="M7.2 3.6C7.5 -0.4 16.5 -0.4 16.8 3.6Z" fill="#f0c87e"/>' +
-    '<rect x="7.3" y="2.2" width="9.4" height="1.5" rx="0.6" fill="#c76b6b"/>' +
-    "</g>" +
+  // Accurately sculpted minimalist monochromatic hairstyles (uniform darker monochromatic shade across the full hair + hairline)
+  const PERSON_HAIRS = [
+    // 0: Neat short crop / buzz with subtle temple taper
+    {
+      back: "",
+      front:
+        '<path class="hair-fill hair-hi" d="M6.5 5.4C6.6 1.6 9.0 0.1 12 0.1C15.0 0.1 17.4 1.6 17.5 5.4C16.5 3.6 14.5 2.7 12 2.7C9.5 2.7 7.5 3.6 6.5 5.4Z"/>'
+    },
+    // 1: Korean side-part / comma hair (swept volume + curved forehead swoop)
+    {
+      back: "",
+      front:
+        '<path class="hair-fill hair-hi" d="M6.2 5.9C5.9 1.9 8.4 -0.4 12.2 -0.3C15.8 -0.2 18.2 1.9 17.8 5.6C16.9 3.6 15.6 2.5 13.8 2.4C11.9 2.3 10.6 3.7 8.4 4.7C7.5 5.1 6.7 5.5 6.2 5.9Z"/>' +
+        '<path class="hair-hi" d="M13.6 1.2C14.6 1.6 15.5 2.4 16.0 3.3" fill="none" stroke="#fdfbf8" stroke-width="0.7" stroke-linecap="round" opacity="0.34"/>'
+    },
+    // 2: Fluffy wavy perm (organic scalloped curls framing crown & temples)
+    {
+      back:
+        '<path class="hair-fill hair-hi" d="M5.4 6.5C4.8 4.4 5.7 1.9 7.8 1.2C8.9 -0.7 11.4 -1.0 12.8 -0.3C14.6 -0.9 16.8 0.2 17.4 1.9C19.0 2.9 19.2 5.1 18.3 6.7Z"/>',
+      front:
+        '<path class="hair-fill hair-hi" d="M5.9 6.0C5.3 4.1 6.1 1.8 8.1 1.2C9.2 -0.5 11.4 -0.8 12.8 -0.1C14.4 -0.7 16.5 0.3 17.1 1.9C18.5 2.8 18.7 4.8 17.9 6.2C16.9 4.5 15.4 3.4 13.8 3.6C12.7 3.7 12.1 2.9 11.0 3.4C9.5 4.0 7.6 3.8 5.9 6.0Z"/>' +
+        '<path class="hair-hi" d="M8.6 1.6C9.6 0.8 11.1 0.8 12.0 1.4M13.6 1.2C14.7 1.0 15.7 1.6 16.3 2.4" fill="none" stroke="#fdfbf8" stroke-width="0.65" stroke-linecap="round" opacity="0.32"/>'
+    },
+    // 3: Sleek chin-length bob (smoothly curved C-curl ends + airy bangs)
+    {
+      back:
+        '<path class="hair-fill" d="M5.7 6.0C5.5 1.5 8.2 -0.4 12 -0.4C15.8 -0.4 18.5 1.5 18.3 6.0C18.8 8.8 18.8 11.2 17.6 12.7C16.8 13.5 15.6 13.2 15.0 12.2L9.0 12.2C8.4 13.2 7.2 13.5 6.4 12.7C5.2 11.2 5.2 8.8 5.7 6.0Z"/>',
+      front:
+        '<path class="hair-fill" d="M6.4 5.4C6.6 1.5 9.0 0.1 12 0.1C15.0 0.1 17.4 1.5 17.6 5.4C16.3 3.9 14.3 3.5 12.5 3.6L12 2.4L11.5 3.6C9.7 3.5 7.7 3.9 6.4 5.4Z"/>' +
+        '<path d="M8.8 1.8Q12 0.9 15.2 1.8" fill="none" stroke="#fdfbf8" stroke-width="0.65" stroke-linecap="round" opacity="0.32"/>'
+    },
+    // 4: Clean short layered cut (neat short fringe + tapered sides)
+    {
+      back: "",
+      front:
+        '<path class="hair-fill hair-hi" d="M6.3 5.8C6.2 1.7 8.8 -0.1 12 -0.1C15.2 -0.1 17.8 1.7 17.7 5.8C17.0 4.6 16.4 3.7 15.2 3.5C13.9 3.3 13.0 4.0 12.1 4.1C11.1 4.2 10.3 3.4 9.0 3.6C7.8 3.8 7.0 4.7 6.3 5.8Z"/>'
+    },
+    // 5: High top bun (rounded chignon + tie band + soft curtain bangs)
+    {
+      back:
+        '<circle class="hair-fill hair-hi" cx="12" cy="-0.8" r="3.0"/>' +
+        '<path class="hair-hi" d="M9.7 1.1Q12 1.9 14.3 1.1" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" opacity="0.52"/>',
+      front:
+        '<path class="hair-fill" d="M6.5 5.6C6.6 1.8 9.0 0.2 12 0.2C15.0 0.2 17.4 1.8 17.5 5.6C16.1 4.1 14.3 3.1 12.4 2.4L12 3.5L11.6 2.4C9.7 3.1 7.9 4.1 6.5 5.6Z"/>'
+    },
+    // 6: Long flowing hair (tapered organic waves behind neck & shoulders + center-part curtain bangs)
+    {
+      back:
+        '<path class="hair-fill" d="M5.5 5.8C5.3 1.4 8.2 -0.4 12 -0.4C15.8 -0.4 18.7 1.4 18.5 5.8C19.6 9.8 20.6 14.8 19.8 19.6C19.4 21.0 17.8 21.4 16.6 20.2L15.4 18.6L8.6 18.6L7.4 20.2C6.2 21.4 4.6 21.0 4.2 19.6C3.4 14.8 4.4 9.8 5.5 5.8Z"/>',
+      front:
+        '<path class="hair-fill" d="M6.3 6.0C6.3 1.7 8.8 0.1 12 0.1C15.2 0.1 17.7 1.7 17.7 6.0C16.2 4.3 14.2 3.1 12.2 2.2L12 3.6L11.8 2.2C9.8 3.1 7.8 4.3 6.3 6.0Z"/>' +
+        '<path d="M8.6 2.0Q10.3 1.1 11.7 1.6M12.3 1.6Q13.7 1.1 15.4 2.0" fill="none" stroke="#fdfbf8" stroke-width="0.65" stroke-linecap="round" opacity="0.32"/>'
+    },
+    // 7: Twin buns (balanced side buns with tie bands + neat straight bangs)
+    {
+      back:
+        '<circle class="hair-fill hair-hi" cx="6.6" cy="1.5" r="2.5"/><circle class="hair-fill hair-hi" cx="17.4" cy="1.5" r="2.5"/>' +
+        '<path class="hair-hi" d="M7.6 3.5L9.0 2.0M16.4 3.5L15.0 2.0" stroke="#fdfbf8" stroke-width="0.9" stroke-linecap="round" opacity="0.5"/>',
+      front:
+        '<path class="hair-fill" d="M6.5 5.0C6.7 1.5 9.1 0.1 12 0.1C14.9 0.1 17.3 1.5 17.5 5.0C15.7 3.8 8.3 3.8 6.5 5.0Z"/>'
+    }
+  ];
+
+  // Minimalist monochromatic campus outfits (single inherited color + crisp tonal seams, lapels, collars, straps & pleats)
+  const PERSON_OUTFITS = [
+    // 0: Classic tee + backpack straps
     '<rect x="4" y="13" width="16" height="15" rx="6"/>' +
-    '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
-    '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
-    '<rect class="lg l" x="6.5" y="24" width="4.5" height="15" rx="2"/>' +
-    '<rect class="lg r" x="13" y="24" width="4.5" height="15" rx="2"/>' +
-    '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/></g>' +
-    '<g class="prop-g case-prop">' +
-    '<path d="M5.2 25.4L-1.4 29.8" stroke="#3c445c" stroke-width="1.35" stroke-linecap="round"/>' +
-    '<rect x="-11.6" y="25.6" width="9.6" height="12.2" rx="2.2" transform="rotate(-11 -6.8 31.7)" fill="#4b587c"/>' +
-    '<rect x="-9.6" y="27.4" width="5.6" height="8.4" rx="1" transform="rotate(-11 -6.8 31.7)" fill="#6a7aa6" opacity="0.55"/>' +
-    '<circle cx="-9.8" cy="38.2" r="1.45" fill="#1e2436"/>' +
-    '<circle cx="-3.6" cy="37.2" r="1.45" fill="#1e2436"/>' +
-    "</g>" +
-    '<g class="prop-g cane-prop">' +
-    '<path d="M17.2 24.4C17.2 22.1 20.5 22.1 20.7 24.4L23.4 38.6" fill="none" stroke="#8b5a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<circle cx="23.5" cy="38.8" r="1.15" fill="#2b2f3d"/>' +
-    "</g>" +
-    '<g class="prop-g dog-prop">' +
-    '<path class="dog-leash" d="M18.6 25.4Q26.5 31.6 35.8 31.0" fill="none" stroke="#47506b" stroke-width="1.05" stroke-linecap="round"/>' +
-    '<g class="dog-body">' +
-    '<path class="dog-tail" d="M27.6 32.8C25.2 31.2 25.6 28.4 27.6 29.0" fill="none" stroke="#d48a4a" stroke-width="2.1" stroke-linecap="round"/>' +
-    '<rect class="dog-leg dl1" x="28.2" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
-    '<rect class="dog-leg dl2" x="34.4" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
-    '<rect x="27.2" y="30.8" width="10.4" height="5.2" rx="2.5" fill="#df9958"/>' +
-    '<circle cx="37.4" cy="29.6" r="3.1" fill="#df9958"/>' +
-    '<ellipse cx="40.0" cy="30.2" rx="1.7" ry="1.25" fill="#f3d6b4"/>' +
-    '<circle cx="41.4" cy="29.8" r="0.7" fill="#232838"/>' +
-    '<polygon points="35.3,27.6 36.8,24.8 38.2,27.4" fill="#c98042"/>' +
-    '<rect x="35.4" y="30.6" width="2.5" height="1.3" rx="0.6" fill="#d95674"/>' +
-    "</g>" +
-    "</g>" +
-    "</g></svg>";
+    '<path d="M9.0 13.3Q12 15.6 15.0 13.3" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" opacity="0.42"/>' +
+    '<path d="M7.5 13.8L7.2 25.4M16.5 13.8L16.8 25.4" fill="none" stroke="#1c2235" stroke-width="1.35" stroke-linecap="round" opacity="0.16"/>' +
+    '<line x1="7.4" y1="19.6" x2="16.6" y2="19.6" stroke="#fdfbf8" stroke-width="0.8" stroke-linecap="round" opacity="0.34"/>',
+    // 1: Pullover hoodie (collar, drawstrings, kangaroo pocket & ribbed hem)
+    '<rect x="3.8" y="13" width="16.4" height="15.8" rx="6"/>' +
+    '<path d="M7.0 13.8C8.4 11.4 15.6 11.4 17.0 13.8C15.2 15.2 8.8 15.2 7.0 13.8Z" fill="#1c2235" opacity="0.14"/>' +
+    '<path d="M10.4 14.5L10.2 19.2M13.6 14.5L13.8 19.2" stroke="#fdfbf8" stroke-width="0.85" stroke-linecap="round" opacity="0.46"/>' +
+    '<path d="M7.8 26.2L8.8 21.8L15.2 21.8L16.2 26.2Z" fill="#1c2235" opacity="0.12"/>' +
+    '<path d="M8.0 26.0L8.9 22.0L15.1 22.0L16.0 26.0" fill="none" stroke="#fdfbf8" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.34"/>' +
+    '<line x1="6.4" y1="27.8" x2="17.6" y2="27.8" stroke="#fdfbf8" stroke-width="0.8" stroke-linecap="round" opacity="0.32"/>',
+    // 2: Collared shirt / polo (crisp collar wings, placket & subtle buttons)
+    '<rect x="4" y="13" width="16" height="15.2" rx="5.4"/>' +
+    '<path d="M8.6 13.2L10.4 16.4L12 14.6L13.6 16.4L15.4 13.2" fill="none" stroke="#fdfbf8" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" opacity="0.48"/>' +
+    '<line x1="12" y1="14.8" x2="12" y2="27.2" stroke="#fdfbf8" stroke-width="0.8" stroke-linecap="round" opacity="0.3"/>' +
+    '<circle cx="12" cy="18.2" r="0.6" fill="#fdfbf8" opacity="0.52"/>' +
+    '<circle cx="12" cy="21.2" r="0.6" fill="#fdfbf8" opacity="0.52"/>' +
+    '<circle cx="12" cy="24.2" r="0.6" fill="#fdfbf8" opacity="0.52"/>',
+    // 3: Long trench coat (lapels, belted waist, buckle & longer hem)
+    '<path d="M4.0 18.6C4.0 14.9 6.7 13 10.2 13L13.8 13C17.3 13 20.0 14.9 20.0 18.6L21.0 30.4C21.1 31.3 20.3 31.8 19.3 31.8L4.7 31.8C3.7 31.8 2.9 31.3 3.0 30.4Z"/>' +
+    '<path d="M8.8 13.2L12 18.6L15.2 13.2" fill="none" stroke="#fdfbf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.44"/>' +
+    '<line x1="12" y1="18.6" x2="12" y2="31.2" stroke="#1c2235" stroke-width="0.9" opacity="0.16"/>' +
+    '<rect x="5.4" y="21.9" width="13.2" height="1.7" rx="0.8" fill="#1c2235" opacity="0.15"/>' +
+    '<rect x="10.8" y="21.7" width="2.4" height="2.1" rx="0.5" fill="none" stroke="#fdfbf8" stroke-width="0.75" opacity="0.54"/>' +
+    '<line x1="6.4" y1="26.4" x2="9.4" y2="26.4" stroke="#fdfbf8" stroke-width="0.75" stroke-linecap="round" opacity="0.34"/>' +
+    '<line x1="14.6" y1="26.4" x2="17.6" y2="26.4" stroke="#fdfbf8" stroke-width="0.75" stroke-linecap="round" opacity="0.34"/>',
+    // 4: A-line dress (sweetheart/scoop neckline, belted waist & graceful flared skirt)
+    '<path d="M5.2 17.8C5.2 14.5 7.7 13 10.6 13L13.4 13C16.3 13 18.8 14.5 18.8 17.8L21.6 30.0C21.8 31.0 21.0 31.6 19.9 31.6L4.1 31.6C3.0 31.6 2.2 31.0 2.4 30.0Z"/>' +
+    '<path d="M9.0 13.3Q12 16.0 15.0 13.3" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" opacity="0.46"/>' +
+    '<path d="M6.8 21.4Q12 22.4 17.2 21.4" fill="none" stroke="#1c2235" stroke-width="1.3" stroke-linecap="round" opacity="0.15"/>' +
+    '<path d="M6.8 21.4Q12 22.4 17.2 21.4" fill="none" stroke="#fdfbf8" stroke-width="0.7" stroke-linecap="round" opacity="0.44"/>' +
+    '<path d="M9.2 23.0L8.0 30.6M14.8 23.0L16.0 30.6" stroke="#fdfbf8" stroke-width="0.75" stroke-linecap="round" opacity="0.28"/>',
+    // 5: Oversized cardigan over tee (layered V-neck, button row & hip pockets)
+    '<rect x="3.4" y="13" width="17.2" height="16.4" rx="6.2"/>' +
+    '<path d="M9.2 13.2L12 18.8L14.8 13.2Z" fill="#fdfbf8" opacity="0.24"/>' +
+    '<path d="M9.2 13.2L12 18.8L14.8 13.2" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" opacity="0.44"/>' +
+    '<line x1="12" y1="18.8" x2="12" y2="28.8" stroke="#1c2235" stroke-width="0.85" opacity="0.16"/>' +
+    '<circle cx="10.7" cy="21.0" r="0.58" fill="#fdfbf8" opacity="0.5"/>' +
+    '<circle cx="10.7" cy="24.0" r="0.58" fill="#fdfbf8" opacity="0.5"/>' +
+    '<circle cx="10.7" cy="27.0" r="0.58" fill="#fdfbf8" opacity="0.5"/>' +
+    '<rect x="5.4" y="23.8" width="3.2" height="2.8" rx="0.8" fill="#1c2235" opacity="0.12"/>' +
+    '<rect x="15.4" y="23.8" width="3.2" height="2.8" rx="0.8" fill="#1c2235" opacity="0.12"/>',
+    // 6: Pleated skirt + cropped knit top
+    '<rect x="4.6" y="13" width="14.8" height="10.6" rx="5.2"/>' +
+    '<path d="M9.2 13.3Q12 15.4 14.8 13.3" fill="none" stroke="#fdfbf8" stroke-width="0.9" stroke-linecap="round" opacity="0.42"/>' +
+    '<path d="M5.4 22.8L18.6 22.8L21.0 30.4C21.2 31.1 20.5 31.6 19.6 31.6L4.4 31.6C3.5 31.6 2.8 31.1 3.0 30.4Z"/>' +
+    '<path d="M5.4 22.8L18.6 22.8L21.0 30.4C21.2 31.1 20.5 31.6 19.6 31.6L4.4 31.6C3.5 31.6 2.8 31.1 3.0 30.4Z" fill="#1c2235" opacity="0.13"/>' +
+    '<line x1="5.6" y1="22.8" x2="18.4" y2="22.8" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" opacity="0.46"/>' +
+    '<path d="M8.4 23.6L7.0 30.8M10.8 23.6L10.3 30.8M13.2 23.6L13.7 30.8M15.6 23.6L17.0 30.8" stroke="#fdfbf8" stroke-width="0.72" stroke-linecap="round" opacity="0.34"/>',
+    // 7: Korean campus varsity jacket (과잠: raglan sleeves, striped collar/hem & snap buttons)
+    '<rect x="3.8" y="13" width="16.4" height="15.4" rx="5.8"/>' +
+    '<path d="M8.4 13.4Q12 15.8 15.6 13.4" fill="none" stroke="#fdfbf8" stroke-width="1.35" stroke-linecap="round" opacity="0.46"/>' +
+    '<path d="M8.0 13.8L5.4 18.8M16.0 13.8L18.6 18.8" stroke="#fdfbf8" stroke-width="0.85" stroke-linecap="round" opacity="0.36"/>' +
+    '<line x1="12" y1="15.4" x2="12" y2="27.4" stroke="#1c2235" stroke-width="0.85" opacity="0.16"/>' +
+    '<circle cx="12" cy="17.8" r="0.6" fill="#fdfbf8" opacity="0.56"/>' +
+    '<circle cx="12" cy="20.6" r="0.6" fill="#fdfbf8" opacity="0.56"/>' +
+    '<circle cx="12" cy="23.4" r="0.6" fill="#fdfbf8" opacity="0.56"/>' +
+    '<circle cx="15.0" cy="18.2" r="1.15" fill="#fdfbf8" opacity="0.38"/>' +
+    '<line x1="6.0" y1="27.4" x2="18.0" y2="27.4" stroke="#fdfbf8" stroke-width="1.2" stroke-linecap="round" opacity="0.44"/>',
+    // 8: Pinafore / overall dress over blouse (straps, bib buttons & flared skirt)
+    '<rect x="4.6" y="13" width="14.8" height="9.2" rx="4.8"/>' +
+    '<path d="M8.6 13.2Q12 15.6 15.4 13.2Z" fill="#fdfbf8" opacity="0.26"/>' +
+    '<path d="M6.4 17.6L17.6 17.6L21.4 30.2C21.6 31.1 20.9 31.7 19.8 31.7L4.2 31.7C3.1 31.7 2.4 31.1 2.6 30.2Z"/>' +
+    '<path d="M6.4 17.6L17.6 17.6L21.4 30.2C21.6 31.1 20.9 31.7 19.8 31.7L4.2 31.7C3.1 31.7 2.4 31.1 2.6 30.2Z" fill="#1c2235" opacity="0.13"/>' +
+    '<path d="M8.4 13.3L8.2 18.2M15.6 13.3L15.8 18.2" stroke="#1c2235" stroke-width="1.45" stroke-linecap="round" opacity="0.18"/>' +
+    '<line x1="6.6" y1="17.8" x2="17.4" y2="17.8" stroke="#fdfbf8" stroke-width="0.85" stroke-linecap="round" opacity="0.42"/>' +
+    '<circle cx="8.2" cy="19.2" r="0.62" fill="#fdfbf8" opacity="0.56"/>' +
+    '<circle cx="15.8" cy="19.2" r="0.62" fill="#fdfbf8" opacity="0.56"/>',
+    // 9: Midi tiered wrap dress (flowing long skirt to mid-calf with tiered ruffle seam)
+    '<path d="M5.2 17.6C5.2 14.5 7.7 13 10.6 13L13.4 13C16.3 13 18.8 14.5 18.8 17.6L21.9 33.0C22.1 34.0 21.3 34.6 20.2 34.6L3.8 34.6C2.7 34.6 1.9 34.0 2.1 33.0Z"/>' +
+    '<path d="M8.8 13.2L12 17.6L15.2 13.2" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>' +
+    '<path d="M6.6 21.0Q12 22.0 17.4 21.0" fill="none" stroke="#fdfbf8" stroke-width="0.9" stroke-linecap="round" opacity="0.42"/>' +
+    '<path d="M4.0 28.4Q12 29.6 20.0 28.4" fill="none" stroke="#fdfbf8" stroke-width="0.85" stroke-linecap="round" opacity="0.38"/>' +
+    '<path d="M4.0 28.4Q12 29.6 20.0 28.4L21.9 33.0C22.1 34.0 21.3 34.6 20.2 34.6L3.8 34.6C2.7 34.6 1.9 34.0 2.1 33.0Z" fill="#1c2235" opacity="0.11"/>',
+    // 10: Cropped blazer + flared mini skirt (structured lapels + bouncy A-line skirt)
+    '<rect x="4.0" y="13" width="16.0" height="10.0" rx="5.0"/>' +
+    '<path d="M9.0 13.2L12 17.4L15.0 13.2Z" fill="#fdfbf8" opacity="0.25"/>' +
+    '<path d="M9.0 13.2L12 17.4L15.0 13.2" fill="none" stroke="#fdfbf8" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>' +
+    '<line x1="5.0" y1="22.4" x2="19.0" y2="22.4" stroke="#fdfbf8" stroke-width="0.9" stroke-linecap="round" opacity="0.44"/>' +
+    '<path d="M5.2 22.6L18.8 22.6L21.8 30.2C22.0 31.1 21.2 31.6 20.1 31.6L3.9 31.6C2.8 31.6 2.0 31.1 2.2 30.2Z"/>' +
+    '<path d="M5.2 22.6L18.8 22.6L21.8 30.2C22.0 31.1 21.2 31.6 20.1 31.6L3.9 31.6C2.8 31.6 2.0 31.1 2.2 30.2Z" fill="#1c2235" opacity="0.14"/>' +
+    '<path d="M9.4 23.6L8.2 30.6M14.6 23.6L15.8 30.6" stroke="#fdfbf8" stroke-width="0.75" stroke-linecap="round" opacity="0.3"/>'
+  ];
+
+  // Lazy-mounted walkway props (injected only onto the ~18 icons that actually wear/carry them, cutting ~2,000 unused SVG DOM nodes!)
+  const WALKWAY_PROP_SVGS = {
+    "hat-cap":
+      '<g class="prop-g hat-cap">' +
+      '<path d="M6.3 4.2C6.7 -0.2 17.3 -0.2 17.7 4.2Z" fill="#2c3550"/>' +
+      '<path d="M12.2 3.3L20.6 3.3C21.4 3.3 21.5 4.7 20.3 5.0L11.6 4.8Z" fill="#2c3550"/>' +
+      '<circle cx="12" cy="0.6" r="1.1" fill="#465274"/>' +
+      "</g>",
+    "hat-brim":
+      '<g class="prop-g hat-brim">' +
+      '<ellipse cx="12" cy="3.9" rx="9.4" ry="2.1" fill="#e6b86a"/>' +
+      '<path d="M7.2 3.6C7.5 -0.4 16.5 -0.4 16.8 3.6Z" fill="#f0c87e"/>' +
+      '<rect x="7.3" y="2.2" width="9.4" height="1.5" rx="0.6" fill="#c76b6b"/>' +
+      "</g>",
+    "case-prop":
+      '<g class="prop-g case-prop">' +
+      '<path d="M5.2 25.4L-1.4 29.8" stroke="#3c445c" stroke-width="1.35" stroke-linecap="round"/>' +
+      '<rect x="-11.6" y="25.6" width="9.6" height="12.2" rx="2.2" transform="rotate(-11 -6.8 31.7)" fill="#4b587c"/>' +
+      '<rect x="-9.6" y="27.4" width="5.6" height="8.4" rx="1" transform="rotate(-11 -6.8 31.7)" fill="#6a7aa6" opacity="0.55"/>' +
+      '<circle cx="-9.8" cy="38.2" r="1.45" fill="#1e2436"/>' +
+      '<circle cx="-3.6" cy="37.2" r="1.45" fill="#1e2436"/>' +
+      "</g>",
+    "cane-prop":
+      '<g class="prop-g cane-prop">' +
+      '<path d="M17.2 24.4C17.2 22.1 20.5 22.1 20.7 24.4L23.4 38.6" fill="none" stroke="#8b5a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="23.5" cy="38.8" r="1.15" fill="#2b2f3d"/>' +
+      "</g>",
+    "dog-prop":
+      '<g class="prop-g dog-prop">' +
+      '<path class="dog-leash" d="M18.6 25.4Q26.5 31.6 35.8 31.0" fill="none" stroke="#47506b" stroke-width="1.05" stroke-linecap="round"/>' +
+      '<g class="dog-body">' +
+      '<path class="dog-tail" d="M27.6 32.8C25.2 31.2 25.6 28.4 27.6 29.0" fill="none" stroke="#d48a4a" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<rect class="dog-leg dl1" x="28.2" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
+      '<rect class="dog-leg dl2" x="34.4" y="34.2" width="2.2" height="4.8" rx="1.1" fill="#c47c3e"/>' +
+      '<rect x="27.2" y="30.8" width="10.4" height="5.2" rx="2.5" fill="#df9958"/>' +
+      '<circle cx="37.4" cy="29.6" r="3.1" fill="#df9958"/>' +
+      '<ellipse cx="40.0" cy="30.2" rx="1.7" ry="1.25" fill="#f3d6b4"/>' +
+      '<circle cx="41.4" cy="29.8" r="0.7" fill="#232838"/>' +
+      '<polygon points="35.3,27.6 36.8,24.8 38.2,27.4" fill="#c98042"/>' +
+      '<rect x="35.4" y="30.6" width="2.5" height="1.3" rx="0.6" fill="#d95674"/>' +
+      "</g>" +
+      "</g>"
+  };
+
+  function ensureWalkwayProp(d, propKey) {
+    const markup = WALKWAY_PROP_SVGS[propKey];
+    if (!markup) return;
+    if (!d._props) d._props = new Set();
+    if (d._props.has(propKey)) return;
+    const bob = d.querySelector(".bob");
+    if (!bob) return;
+    d._props.add(propKey);
+    bob.insertAdjacentHTML("beforeend", markup);
+  }
+
+  // Separate short-hair & longer-hair pools (60/40 across the 100 dots so every gender step up to 60% men can assign 100% short-haired icons to Men)
+  const SHORT_HAIR_POOL = [0, 1, 2, 4];
+  const LONG_HAIR_POOL = [3, 6, 5, 3, 6, 5, 6, 3, 5, 7]; // twin buns (#7) kept rare (4 of 100 icons)
+  const SHORT_OUTFIT_POOL = [0, 1, 2, 3, 5, 7]; // tee+backpack, hoodie, polo, trench coat, cardigan, varsity jacket
+  const LONG_OUTFIT_POOL = [4, 6, 8, 9, 10, 4, 6, 8, 9, 10, 1, 2, 3, 5, 7, 0]; // rich 5-style skirt/dress rotation + campus tops/coats
+
+  function isShortStyleIndex(idx) {
+    const r = idx % 5;
+    return r === 0 || r === 1 || r === 2; // exact 60 of 100 icons evenly interleaved
+  }
+
+  function buildPersonInner(idx, forceShort) {
+    const shortStyle = typeof forceShort === "boolean" ? forceShort : isShortStyleIndex(idx);
+    const hairPool = shortStyle ? SHORT_HAIR_POOL : LONG_HAIR_POOL;
+    const outfitPool = shortStyle ? SHORT_OUTFIT_POOL : LONG_OUTFIT_POOL;
+    const hair = PERSON_HAIRS[hairPool[(idx * 3 + Math.floor(idx / 5)) % hairPool.length]];
+    const outfit = PERSON_OUTFITS[outfitPool[(idx * 5 + Math.floor(idx / 7) + 2) % outfitPool.length]];
+    return (
+      '<g class="bob">' +
+      (hair.back ? `<g class="hd">${hair.back}</g>` : "") +
+      '<rect class="lg l" x="6.5" y="24" width="4.5" height="15" rx="2"/>' +
+      '<rect class="lg r" x="13" y="24" width="4.5" height="15" rx="2"/>' +
+      outfit +
+      '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+      '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
+      '<g class="hd"><circle cx="12" cy="6" r="5.5"/>' + hair.front + "</g>" +
+      '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/></g>' +
+      "</g>"
+    );
+  }
+
+  function buildPersonSvg(idx) {
+    return (
+      '<svg viewBox="0 0 24 40" aria-hidden="true">' +
+      '<ellipse class="p-shad" cx="12" cy="39.2" rx="5.5" ry="1.35" fill="#252c42" opacity="0.16"/>' +
+      buildPersonInner(idx) +
+      "</svg>"
+    );
+  }
+
+  // Lazy-mounted monochromatic role props for the "Everyday difficulties" person-icon step (zero DOM overhead on other steps)
+  const HURDLE_PROPS = {
+    // Admin hurdles (rose): folders & paper sheaves hugged to chest or tucked under arm
+    folderChest:
+      '<g class="hurdle-prop" transform="rotate(-5 12 20.5)">' +
+      '<rect x="7.8" y="14.5" width="8.5" height="9.2" rx="0.7" fill="#fffdf8" opacity="0.95"/>' +
+      '<path d="M9.4 16.4H14.8M9.4 18.1H13.4" stroke="var(--hair-col)" stroke-width="0.65" opacity="0.45" stroke-linecap="round"/>' +
+      '<path d="M6.8 17.6H10.4L11.3 16.4H16.8C17.2 16.4 17.5 16.7 17.5 17.1V24.6C17.5 25 17.2 25.3 16.8 25.3H7.2C6.8 25.3 6.5 25 6.5 24.6V17.9C6.5 17.7 6.6 17.6 6.8 17.6Z" fill="var(--hair-col)" opacity="0.9"/>' +
+      '<circle cx="7" cy="21.4" r="1.45" fill="currentColor"/><circle cx="17" cy="21.2" r="1.45" fill="currentColor"/>' +
+      "</g>",
+    folderSideR:
+      '<g class="hurdle-prop">' +
+      '<rect x="18.1" y="17.8" width="4.6" height="8.2" rx="0.6" fill="#fffdf8" opacity="0.95" transform="rotate(-7 20.4 21.8)"/>' +
+      '<rect x="17.7" y="19.6" width="5.3" height="7.6" rx="0.8" fill="var(--hair-col)" opacity="0.92"/>' +
+      '<line x1="19" y1="20.5" x2="19" y2="26.4" stroke="#fffdf8" stroke-width="0.6" opacity="0.5"/>' +
+      "</g>",
+    folderSideL:
+      '<g class="hurdle-prop" transform="translate(24 0) scale(-1 1)">' +
+      '<rect x="18.1" y="17.8" width="4.6" height="8.2" rx="0.6" fill="#fffdf8" opacity="0.95" transform="rotate(-7 20.4 21.8)"/>' +
+      '<rect x="17.7" y="19.6" width="5.3" height="7.6" rx="0.8" fill="var(--hair-col)" opacity="0.92"/>' +
+      '<line x1="19" y1="20.5" x2="19" y2="26.4" stroke="#fffdf8" stroke-width="0.6" opacity="0.5"/>' +
+      "</g>",
+
+    // Job hurdles (orange): briefcase (maletin), safety helmet, cafe/shop apron, chef toque
+    briefcase:
+      '<g class="hurdle-prop">' +
+      '<path d="M18.6 26.7V25.5C18.6 24.9 19.1 24.5 19.6 24.5H20.8C21.3 24.5 21.8 24.9 21.8 25.5V26.7" fill="none" stroke="var(--hair-col)" stroke-width="1.15" stroke-linecap="round"/>' +
+      '<rect x="16.6" y="26.4" width="7.2" height="5.6" rx="1.1" fill="var(--hair-col)"/>' +
+      '<path d="M16.8 28.4H23.6" stroke="#fffdf8" stroke-width="0.6" opacity="0.45"/>' +
+      '<rect x="19.6" y="28" width="1.2" height="1.3" rx="0.3" fill="#fffdf8" opacity="0.92"/>' +
+      "</g>",
+    briefcaseTie:
+      '<g class="hurdle-prop">' +
+      '<polygon points="11.2,13.4 12.8,13.4 12.6,21.2 12,22.5 11.4,21.2" fill="var(--hair-col)" opacity="0.9"/>' +
+      '<path d="M18.6 26.7V25.5C18.6 24.9 19.1 24.5 19.6 24.5H20.8C21.3 24.5 21.8 24.9 21.8 25.5V26.7" fill="none" stroke="var(--hair-col)" stroke-width="1.15" stroke-linecap="round"/>' +
+      '<rect x="16.6" y="26.4" width="7.2" height="5.6" rx="1.1" fill="var(--hair-col)"/>' +
+      '<rect x="19.6" y="28" width="1.2" height="1.3" rx="0.3" fill="#fffdf8" opacity="0.92"/>' +
+      "</g>",
+    helmet:
+      '<g class="hurdle-prop">' +
+      '<path d="M6.2 4.6C6.4 0.8 8.9 -0.7 12 -0.7C15.1 -0.7 17.6 0.8 17.8 4.6Z" fill="var(--hair-col)"/>' +
+      '<path d="M10.8 -0.6H13.2L13.5 3.6H10.5Z" fill="#fffdf8" opacity="0.3"/>' +
+      '<rect x="5.3" y="4.1" width="13.4" height="1.65" rx="0.8" fill="var(--hair-col)"/>' +
+      '<path d="M7.9 14.4V25.5M16.1 14.4V25.5M6.9 22.8H17.1" stroke="#fffdf8" stroke-width="1.05" opacity="0.58" stroke-linecap="round"/>' +
+      "</g>",
+    apron:
+      '<g class="hurdle-prop">' +
+      '<path d="M9.6 15.2C9.6 12.6 14.4 12.6 14.4 15.2" fill="none" stroke="#fffdf8" stroke-width="1" opacity="0.88"/>' +
+      '<path d="M8.8 15.2H15.2L16.3 20.6H17.1V28.4C17.1 29.1 16.5 29.6 15.8 29.6H8.2C7.5 29.6 6.9 29.1 6.9 28.4V20.6H7.7Z" fill="#fffdf8" opacity="0.88"/>' +
+      '<path d="M7 20.8H17" stroke="var(--hair-col)" stroke-width="0.9" opacity="0.55"/>' +
+      '<rect x="9.6" y="23.4" width="4.8" height="3.2" rx="0.7" fill="none" stroke="var(--hair-col)" stroke-width="0.8" opacity="0.5"/>' +
+      "</g>",
+    chef:
+      '<g class="hurdle-prop">' +
+      '<path d="M7.6 3.8C6.6 2.8 7 0.7 8.8 0.4C9.5 -0.8 11.1 -1.2 12 -0.6C12.9 -1.2 14.5 -0.8 15.2 0.4C17 0.7 17.4 2.8 16.4 3.8Z" fill="#fffdf8" opacity="0.96"/>' +
+      '<rect x="7.8" y="3.3" width="8.4" height="1.4" rx="0.5" fill="var(--hair-col)" opacity="0.55"/>' +
+      '<path d="M8.8 15.2H15.2L16.3 20.6H17.1V28.4C17.1 29.1 16.5 29.6 15.8 29.6H8.2C7.5 29.6 6.9 29.1 6.9 28.4V20.6H7.7Z" fill="#fffdf8" opacity="0.86"/>' +
+      '<path d="M7 20.8H17" stroke="var(--hair-col)" stroke-width="0.85" opacity="0.5"/>' +
+      "</g>",
+
+    // Childcare & education (magenta): swaddled baby in arms, dressed child holding hand, graduation cap & gown
+    baby:
+      '<g class="hurdle-prop">' +
+      '<g transform="rotate(-14 12 20.8)">' +
+      '<rect x="6.8" y="18.2" width="10.4" height="5.4" rx="2.7" fill="#fffdf8" opacity="0.96"/>' +
+      '<path d="M10.4 18.4L12.6 23.4M13.2 18.3L14.8 22.8" stroke="var(--hair-col)" stroke-width="0.65" opacity="0.35" stroke-linecap="round"/>' +
+      "</g>" +
+      '<circle cx="8.3" cy="18.9" r="2.5" fill="currentColor"/>' +
+      '<path d="M6.4 18.1C6.8 16.6 8.4 16.2 9.8 17.1" fill="none" stroke="var(--hair-col)" stroke-width="1.05" stroke-linecap="round"/>' +
+      '<path d="M6.5 21.8C8.8 24.4 15.2 24.2 17.4 21.4" fill="none" stroke="var(--hair-col)" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>' +
+      "</g>",
+    grad:
+      '<g class="hurdle-prop">' +
+      '<path d="M7.8 3.2C8.2 1.2 9.8 0.8 12 0.8C14.2 0.8 15.8 1.2 16.2 3.2Z" fill="var(--hair-col)"/>' +
+      '<polygon points="12,-2.2 19.6,0.9 12,3.4 4.4,0.9" fill="var(--hair-col)"/>' +
+      '<path d="M12 0.8L17.8 1.6L18.4 5.8" fill="none" stroke="#fffdf8" stroke-width="0.95" stroke-linecap="round"/>' +
+      '<circle cx="18.4" cy="6.2" r="0.95" fill="#fffdf8"/>' +
+      '<path d="M9.4 13.4L10.7 25.6H8.5L7.6 14.4ZM14.6 13.4L13.3 25.6H15.5L16.4 14.4Z" fill="#fffdf8" opacity="0.88"/>' +
+      "</g>"
+  };
+
+  function buildChildProp(variant, mirrorLeft) {
+    const tf = mirrorLeft ? ' transform="translate(24 0) scale(-1 1)"' : "";
+    let outfitSvg = "";
+    let hairSvg = "";
+    if (variant === 0) {
+      // Miniature pleated dress with crisp collar & ribbon
+      outfitSvg =
+        '<path d="M20.5 27.6C20.7 26.5 21.8 26 23.5 26C25.2 26 26.3 26.5 26.5 27.6L27.5 33.7H19.5Z" fill="currentColor"/>' +
+        '<path d="M22.1 26.4L23.5 27.8L24.9 26.4" fill="none" stroke="#fffdf8" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"/>' +
+        '<line x1="20.3" y1="30.6" x2="26.7" y2="30.6" stroke="#fffdf8" stroke-width="0.7" opacity="0.85"/>' +
+        '<path d="M22.2 30.8L21.9 33.5M23.5 30.8V33.5M24.8 30.8L25.1 33.5" stroke="var(--hair-col)" stroke-width="0.55" opacity="0.45"/>';
+      hairSvg =
+        '<path d="M20.6 24.4C20.6 21.2 22 20.4 23.5 20.4C25 20.4 26.4 21.2 26.4 24.4C26.4 25.2 25.9 25.6 25.4 25.4V23C24.5 22.1 22.5 22.1 21.6 23V25.4C21.1 25.6 20.6 25.2 20.6 24.4Z" fill="var(--hair-col)"/>';
+    } else if (variant === 1) {
+      // Miniature overalls over light-collared tee
+      outfitSvg =
+        '<rect x="20.4" y="26.3" width="6.2" height="7.2" rx="2.4" fill="currentColor"/>' +
+        '<path d="M21.9 26.5Q23.5 27.6 25.1 26.5" fill="none" stroke="#fffdf8" stroke-width="0.8" opacity="0.9"/>' +
+        '<path d="M21.4 26.6V32.4H25.6V26.6H24.6V28.7H22.4V26.6Z" fill="var(--hair-col)" opacity="0.62"/>' +
+        '<circle cx="21.9" cy="29.2" r="0.45" fill="#fffdf8"/><circle cx="25.1" cy="29.2" r="0.45" fill="#fffdf8"/>' +
+        '<rect x="22.4" y="29.8" width="2.2" height="1.5" rx="0.3" fill="none" stroke="#fffdf8" stroke-width="0.55" opacity="0.72"/>';
+      hairSvg =
+        '<path d="M20.9 23.1C21.1 20.8 22.6 20.4 23.5 20.4C24.4 20.4 25.9 20.8 26.1 23.1C24.9 22.2 22.1 22.2 20.9 23.1Z" fill="var(--hair-col)"/>';
+    } else {
+      // Miniature striped cozy sweater + pants
+      outfitSvg =
+        '<rect x="20.4" y="26.3" width="6.2" height="7.2" rx="2.4" fill="currentColor"/>' +
+        '<path d="M21.8 26.5Q23.5 27.7 25.2 26.5" fill="none" stroke="#fffdf8" stroke-width="0.85" opacity="0.92"/>' +
+        '<line x1="20.7" y1="29.2" x2="26.3" y2="29.2" stroke="#fffdf8" stroke-width="0.8" opacity="0.8"/>' +
+        '<line x1="20.7" y1="31.1" x2="26.3" y2="31.1" stroke="#fffdf8" stroke-width="0.75" opacity="0.65"/>' +
+        '<line x1="20.7" y1="32.7" x2="26.3" y2="32.7" stroke="var(--hair-col)" stroke-width="0.65" opacity="0.45"/>';
+      hairSvg =
+        '<circle cx="21.4" cy="21.2" r="1.15" fill="var(--hair-col)"/><circle cx="25.6" cy="21.2" r="1.15" fill="var(--hair-col)"/>' +
+        '<path d="M21 23C21.2 20.8 22.6 20.5 23.5 20.5C24.4 20.5 25.8 20.8 26 23C24.8 22.2 22.2 22.2 21 23Z" fill="var(--hair-col)"/>';
+    }
+    return (
+      `<g class="hurdle-prop"${tf}>` +
+      '<path d="M17.5 25.8L20.8 27.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<ellipse cx="23.4" cy="39.2" rx="3.1" ry="0.9" fill="#252c42" opacity="0.14"/>' +
+      '<rect x="21.4" y="32.2" width="1.9" height="6.8" rx="0.95" fill="currentColor"/>' +
+      '<rect x="23.8" y="32.2" width="1.9" height="6.8" rx="0.95" fill="currentColor"/>' +
+      outfitSvg +
+      '<rect x="26.2" y="27.4" width="1.4" height="4.8" rx="0.7" fill="currentColor" transform="rotate(-14 26.8 27.6)"/>' +
+      '<circle cx="23.5" cy="23.4" r="2.7" fill="currentColor"/>' +
+      hairSvg +
+      "</g>"
+    );
+  }
+
+  let hurdlePropsMounted = false;
+
+  function clearHurdleProps() {
+    if (!hurdlePropsMounted) return;
+    hurdlePropsMounted = false;
+    dots.forEach((d) => {
+      d.classList.remove("has-head-prop", "arms-locked-both", "arm-locked-r", "arm-locked-l", "arm-child-r", "arm-child-l");
+      const old = d.querySelector(".hurdle-prop");
+      if (old) old.remove();
+    });
+  }
+
+  function applyHurdleProps(enable) {
+    if (!enable) {
+      clearHurdleProps();
+      return;
+    }
+    clearHurdleProps();
+    hurdlePropsMounted = true;
+    const ADMIN_CYCLE = ["folderChest", "folderSideR", "folderChest", "folderSideL"];
+    const JOB_CYCLE = ["briefcase", "helmet", "apron", "briefcaseTie", "apron", "helmet", "chef"];
+    const EDU_INNER = ["baby", "grad", "baby", "grad", "grad"];
+    const cols = 7;
+
+    dots.forEach((d, idx) => {
+      const k = d.dataset.k;
+      if (d.classList.contains("off")) return;
+      const bob = d.querySelector(".bob");
+      if (!bob) return;
+      let propKey = null;
+      let propHtml = "";
+      if (k === "v") {
+        propKey = ADMIN_CYCLE[idx % ADMIN_CYCLE.length];
+        propHtml = HURDLE_PROPS[propKey];
+      } else if (k === "l") {
+        propKey = JOB_CYCLE[idx % JOB_CYCLE.length];
+        propHtml = HURDLE_PROPS[propKey];
+      } else if (k === "m") {
+        // Place dressed little children holding hands along both outer edges of the 7-column Childcare & education block
+        const localIdx = idx - 62;
+        const rFromBot = Math.floor(localIdx / cols);
+        const c = localIdx % cols;
+        const rowCount = rFromBot < 4 ? cols : 31 - cols * 4;
+        if (c === 0) {
+          propKey = "childL";
+          propHtml = buildChildProp(rFromBot % 3, true);
+        } else if (c === rowCount - 1) {
+          propKey = "childR";
+          propHtml = buildChildProp((rFromBot + 1) % 3, false);
+        } else {
+          propKey = EDU_INNER[localIdx % EDU_INNER.length];
+          propHtml = HURDLE_PROPS[propKey];
+        }
+      }
+      if (!propKey || !propHtml) return;
+      bob.insertAdjacentHTML("beforeend", propHtml);
+      if (propKey === "helmet" || propKey === "chef" || propKey === "grad") {
+        d.classList.add("has-head-prop");
+      }
+      // Lock busy arm(s) so figures carrying folders, briefcases, babies, or holding a child's hand never awkwardly raise that arm
+      if (propKey === "folderChest" || propKey === "baby") {
+        d.classList.add("arms-locked-both");
+      } else if (propKey === "folderSideR" || propKey === "briefcase" || propKey === "briefcaseTie") {
+        d.classList.add("arm-locked-r");
+      } else if (propKey === "folderSideL") {
+        d.classList.add("arm-locked-l");
+      } else if (propKey === "childR") {
+        d.classList.add("arm-locked-r", "arm-child-r");
+      } else if (propKey === "childL") {
+        d.classList.add("arm-locked-l", "arm-child-l");
+      }
+    });
+  }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -909,7 +1325,19 @@
       return;
     }
     clearIdle(d);
-    const mode = pickWeighted(HOVER_MODES);
+    let pool = HOVER_MODES;
+    if (d.classList.contains("arms-locked-both")) {
+      pool = [{ cls: "idle-sway", dur: 2200, weight: 100 }];
+    } else if (d.classList.contains("arm-locked-r")) {
+      pool = d.classList.contains("arm-child-r")
+        ? [{ cls: "idle-wave-l", dur: 2100, weight: 70 }, { cls: "idle-sway", dur: 2200, weight: 30 }]
+        : [{ cls: "idle-wave-l", dur: 2100, weight: 65 }, { cls: "idle-jump", dur: 850, weight: 35 }];
+    } else if (d.classList.contains("arm-locked-l")) {
+      pool = d.classList.contains("arm-child-l")
+        ? [{ cls: "idle-wave", dur: 2100, weight: 70 }, { cls: "idle-sway", dur: 2200, weight: 30 }]
+        : [{ cls: "idle-wave", dur: 2100, weight: 65 }, { cls: "idle-jump", dur: 850, weight: 35 }];
+    }
+    const mode = pickWeighted(pool);
     d._idle = mode.cls;
     d.classList.add(mode.cls);
     d._it = setTimeout(() => clearIdle(d), mode.dur);
@@ -990,7 +1418,8 @@
     const d = document.createElement("div");
     d.className = "dot";
     d.dataset.k = "n";
-    d.innerHTML = PSVG;
+    d._shortHair = isShortStyleIndex(i);
+    d.innerHTML = buildPersonSvg(i);
     // Speed in % of stage per second: ~70% walk briskly, ~30% walk slower (~1s later arrival)
     d._speed = Math.random() < 0.3 ? 17 + Math.random() * 8 : 34 + Math.random() * 14;
     d._x = 50;
@@ -1148,7 +1577,7 @@
 
   // Trigger occasional natural standing/waiting animations on settled figures
   setInterval(() => {
-    if (reducedMotion.matches || stage.classList.contains("hide") || stage.classList.contains("fade-out") || walkwayLifeActive) return;
+    if (document.hidden || reducedMotion.matches || stage.classList.contains("hide") || stage.classList.contains("fade-out") || walkwayLifeActive) return;
     const rect = stage.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > window.innerHeight) return;
 
@@ -1168,7 +1597,8 @@
     for (let p = 0; p < picks; p++) {
       const idx = Math.floor(Math.random() * candidates.length);
       const d = candidates.splice(idx, 1)[0];
-      const mode = pickWeighted(IDLE_MODES);
+      const noRightArm = d.classList.contains("arms-locked-both") || d.classList.contains("arm-locked-r");
+      const mode = pickWeighted(noRightArm ? IDLE_MODES.filter((m) => m.cls !== "idle-scratch") : IDLE_MODES);
       d._idle = mode.cls;
       d.classList.add(mode.cls);
       d._it = setTimeout(() => clearIdle(d), mode.dur);
@@ -1316,13 +1746,6 @@
   const WALKWAYS_SVG =
     '<svg viewBox="-560 0 1440 600" preserveAspectRatio="none">' +
     "<defs>" +
-    '<filter id="sc-grain" x="-2%" y="-4%" width="104%" height="108%" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="23" result="n"/>' +
-    '<feColorMatrix type="matrix" in="n" result="g" values="0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0.62 0.62 0.62 0 -0.40 0 0 0 0 0.42"/>' +
-    '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
-    '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
-    "</filter>" +
-    '<filter id="sc-mist" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="4"/></filter>' +
     '<linearGradient id="sg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8ec4f5"/><stop offset="62%" stop-color="#9ad8e3" stop-opacity="0.72"/><stop offset="100%" stop-color="#d8ecf8" stop-opacity="0.34"/></linearGradient>' +
     '<linearGradient id="sg-apr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde09c"/><stop offset="56%" stop-color="#f4a264"/><stop offset="100%" stop-color="#f2b298" stop-opacity="0.62"/></linearGradient>' +
     '<linearGradient id="sg-sak" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" stop-color="#f7a8c6"/><stop offset="54%" stop-color="#fad0dc"/><stop offset="100%" stop-color="#fce4d6" stop-opacity="0.78"/></linearGradient>' +
@@ -1391,7 +1814,7 @@
     "</g>" +
     "</defs>" +
     // Distant rising golden sun with periwinkle crescent cap (asymmetric left-of-center)
-    '<g filter="url(#sc-grain)">' +
+    '<g>' +
     '<circle cx="-158" cy="84" r="44" fill="url(#sg-sun)" opacity="0.92"/>' +
     '<path d="M-196 64A44 44 0 0 1 -116 74Q-156 84 -196 64Z" fill="#9ca7ea" opacity="0.62"/>' +
     // Asymmetric rolling pastel Korean mountain ridges across the wide horizon
@@ -1399,7 +1822,7 @@
     '<path d="M-560 162C-424 114 -290 100 -142 138C-4 106 132 114 282 132C424 94 590 108 732 138C794 128 842 138 880 154L880 270L-560 270Z" fill="url(#sg-aqa)" opacity="0.52"/>' +
     "</g>" +
     // Asymmetric modern Korean hillside neighborhoods, mini buildings & distant N Seoul Tower behind Deck 1
-    '<g filter="url(#sc-grain)" opacity="0.82">' +
+    '<g opacity="0.82">' +
     // Upper-left modern Korean hillside houses & mini buildings (Seongsu / Hannam style)
     '<g transform="translate(-468 62)">' +
     '<rect x="0" y="28" width="44" height="66" rx="4" fill="#dce7f8"/>' +
@@ -1470,7 +1893,7 @@
     "</g>" +
     "</g>" +
     // Organic asymmetric misty horizon sakura & sage-mint tree clusters
-    '<g filter="url(#sc-mist)" opacity="0.74">' +
+    '<g opacity="0.74">' +
     '<circle cx="-486" cy="118" r="48" fill="url(#sg-tp)"/>' +
     '<circle cx="-286" cy="108" r="44" fill="url(#sg-tm)"/>' +
     '<circle cx="-42" cy="104" r="42" fill="url(#sg-tp)"/>' +
@@ -1479,7 +1902,7 @@
     '<circle cx="788" cy="116" r="52" fill="url(#sg-tm)"/>' +
     "</g>" +
     // UPPER TIER: Asymmetric Modern Gwangan-style Suspension Bridge cables & twin pylons
-    '<g filter="url(#sc-grain)">' +
+    '<g>' +
     // Sweeping catenary suspension cables & delicate vertical suspender wires along Deck 1 (shifted organically left-of-center)
     '<path d="M-560 144Q-396 112 -240 34" fill="none" stroke="#99b6ea" stroke-width="2.2" opacity="0.82"/>' +
     '<path d="M-224 34Q76 178 376 34" fill="none" stroke="#99b6ea" stroke-width="2.4" opacity="0.82"/>' +
@@ -1699,12 +2122,6 @@
     '<div class="hero-plane-wrap" aria-hidden="true">' +
     '<svg class="hero-plane-svg" viewBox="0 0 360 96">' +
     "<defs>" +
-    '<filter id="hp-grain" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="19" result="n"/>' +
-    '<feColorMatrix type="matrix" in="n" result="g" values="0.58 0.58 0.58 0 -0.35 0.58 0.58 0.58 0 -0.35 0.58 0.58 0.58 0 -0.35 0 0 0 0 0.36"/>' +
-    '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
-    '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
-    "</filter>" +
     '<linearGradient id="hp-pl-g" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0%" stop-color="#f9b5b0"/>' +
     '<stop offset="52%" stop-color="#f28c68"/>' +
@@ -1720,7 +2137,7 @@
     "</mask>" +
     "</defs>" +
     '<path class="hp-trail" id="heroPlaneTrail" d="M56 72Q204 68 352 12" fill="none" stroke="url(#hp-tr-g)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 7" mask="url(#hp-trail-mask)"/>' +
-    '<g class="hp-craft" id="heroPlaneCraft" transform="translate(162.6 63.3) rotate(-8.7)" filter="url(#hp-grain)">' +
+    '<g class="hp-craft" id="heroPlaneCraft" transform="translate(162.6 63.3) rotate(-8.7)">' +
     '<g class="hp-idle" fill="url(#hp-pl-g)">' +
     '<path d="M-2 -2L-10 -15C-10.6 -16 -9.4 -17 -8.2 -16.6L6 -3.6Z" opacity="0.76"/>' +
     '<path d="M-19 -1.2C-19 -2.8 -14 -4.2 -4 -4.2L11 -3.6C16.5 -3.4 21 -1.5 21 0C21 1.5 16.5 3.4 11 3.6L-4 4.2C-14 4.2 -19 2.8 -19 1.2Z"/>' +
@@ -1731,12 +2148,17 @@
     "</svg>" +
     "</div>";
 
+  const satHeroIdx = S.findIndex((s) => s.satHero);
+
   S.forEach((s, i) => {
     const el = document.createElement("section");
     el.className =
       "step" +
       (s.wide ? " wide" : "") +
       (s.hero ? " hero-step" : "") +
+      (s.satHero ? " sat-hero-step" : "") +
+      (satHeroIdx >= 0 && i > satHeroIdx ? " post-sat-step" : "") +
+      (s.scene === "walkways" ? " walkways-step" : "") +
       (s.side === "left" ? " side-l" : s.side === "right" ? " side-r" : "") +
       (s.univ ? " univ-step" : "") +
       (s.globe ? " globe-step" : "");
@@ -2073,6 +2495,11 @@
         for (let n = 0; n < count && pCursor < propPool.length; n++, pCursor++) {
           const d = propPool[pCursor];
           fn(d, d._wl);
+          if (d._wl.hat === "cap") ensureWalkwayProp(d, "hat-cap");
+          if (d._wl.hat === "brim") ensureWalkwayProp(d, "hat-brim");
+          if (d._wl.case) ensureWalkwayProp(d, "case-prop");
+          if (d._wl.cane) ensureWalkwayProp(d, "cane-prop");
+          if (d._wl.dog) ensureWalkwayProp(d, "dog-prop");
           d._wl.speed = pickWalkPace(d._wl.phone, d._wl);
           d._wl.delayUntil = now + Math.random() * 350;
           syncWalkwayPose(d, d._wl);
@@ -2194,7 +2621,7 @@
   }
 
   function tickWalkwayLife(now) {
-    if (!walkwayLifeActive || !walkwayVisible) {
+    if (!walkwayLifeActive || !walkwayVisible || document.hidden) {
       walkwayLifeRaf = 0;
       return;
     }
@@ -2569,12 +2996,15 @@
     if (!s.flag && !s.illust) {
       const isTwo = sorted.length === 2;
       const isFour = sorted.length === 4;
-      const maxRows = isTwo ? 5 : isFour ? 6 : 8;
-      const stepX = 15.6;
-      const stepY = 27.5;
-      const gap = isTwo ? 28 : isFour ? 20 : sorted.length >= 4 ? 15 : 42;
+      const isTallSide = Boolean(s.sidePie);
+      const isHurdles = Boolean(s.hurdleProps);
+      const maxRows = isTallSide ? 9 : isHurdles ? 5 : isTwo ? 5 : isFour ? 6 : 8;
+      const stepX = isHurdles ? 17.6 : 15.6;
+      const stepY = isHurdles ? 32.0 : 27.5;
+      const iconScale = isHurdles ? 1.18 : 1;
+      const gap = isHurdles ? 34 : s.subDescs ? 54 : isTwo ? 28 : isFour ? 20 : sorted.length >= 4 ? 15 : 42;
       const minW = isTwo ? 66 : isFour ? 58 : sorted.length >= 4 ? 62 : 76;
-      const baseY = isTwo ? 248 : isFour ? 256 : 266;
+      const baseY = isTallSide ? 304 : isHurdles ? 262 : s.subDescs ? 280 : isTwo ? 248 : isFour ? 256 : 266;
 
       const meta = sorted.map(([[key, n], gi]) => {
         const cols =
@@ -2584,7 +3014,7 @@
               ? Math.ceil(n / 2)
               : Math.max(1, Math.ceil(n / maxRows));
         const rows = Math.ceil(n / cols);
-        const w = Math.max(minW, (cols - 1) * stepX + 15);
+        const w = Math.max(minW, (cols - 1) * stepX + 15 * iconScale);
         return { key, n, gi, cols, rows, w };
       });
 
@@ -2601,11 +3031,11 @@
           P[st[m.gi] + j] = [
             cx + (c - (rowCount - 1) / 2) * stepX,
             baseY - rFromBot * stepY,
-            1
+            iconScale
           ];
         }
         const nm = (s.lg.find((l) => l[0] === m.key) || [])[1];
-        if (nm) Lb.push([cx, baseY + 24, nm, m.n]);
+        if (nm) Lb.push([cx, baseY + (isHurdles ? 29 : 24), nm, m.n, m.key]);
         cursorX += m.w + gap;
       });
 
@@ -2613,6 +3043,27 @@
     }
 
     const pr = PRESET[Math.min(g.length, 5)];
+    if (s.illust && sorted.length === 2) {
+      // Place left and right groups at the exact same symmetric edge gap from the center map sticker
+      const midX = s.illust === "seoul" ? 171 : 164.4;
+      const edgeGap = s.illust === "seoul" ? 64 : 60;
+      sorted.forEach(([[key, n], gi], k) => {
+        const cols = n <= 7 ? n : Math.min(n, 10, Math.max(5, Math.ceil(SQ(n * 2.5))));
+        const rows = Math.ceil(n / cols);
+        const halfW = ((cols - 1) / 2) * 16 + 7.5;
+        const cx = k === 0 ? midX - edgeGap - halfW : midX + edgeGap + halfW;
+        const cy = 190;
+        for (let j = 0; j < n; j++) {
+          const r = Math.floor(j / cols);
+          const c = j % cols;
+          const w = r < rows - 1 ? cols : n - cols * (rows - 1);
+          P[st[gi] + j] = [cx + (c - (w - 1) / 2) * 16, cy + (r - (rows - 1) / 2) * 28, 1];
+        }
+        const nm = (s.lg.find((l) => l[0] === key) || [])[1];
+        if (nm) Lb.push([cx, cy + rows * 14 + 16, nm, n]);
+      });
+      return { P, Lb };
+    }
     sorted.forEach(([[key, n], gi], k) => {
       const [cx, cy] = pr[k];
       const cols = n <= 7 ? n : Math.min(n, 10, Math.max(5, Math.ceil(SQ(n * 2.5))));
@@ -3699,77 +4150,84 @@
 
   const KOREA_VEC = latLonToVec(37.57, 126.98);
   const GLOBE_CONTINENTS = GLOBE_DATA.CONTINENTS;
-
-  // Subdivide world landmass polygons to <= 4 deg segments for smooth 3D orthographic horizon clipping
-  const GLOBE_LAND_VECS = GLOBE_DATA.WORLD_LAND.map((ring) => {
-    const pts = [];
-    for (let i = 0; i < ring.length; i++) {
-      const [lon1, lat1] = ring[i];
-      const [lon2, lat2] = ring[(i + 1) % ring.length];
-      const steps = Math.max(1, Math.ceil(Math.hypot(lon2 - lon1, lat2 - lat1) / 4));
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps;
-        pts.push(latLonToVec(lat1 + (lat2 - lat1) * t, lon1 + (lon2 - lon1) * t));
-      }
-    }
-    return pts;
-  });
-
-  // Precompute 3D surface polylines for internal country borders
-  const GLOBE_BORDER_VECS = (GLOBE_DATA.WORLD_BORDERS || []).map((line) =>
-    line.map(([lon, lat]) => latLonToVec(lat, lon))
-  );
-
-  // Area-proportional bubble radii (sqrt scale) so major senders like Vietnam & China stand out clearly
   const GLOBE_MAX = Math.max(1, ...GLOBE_DATA.COUNTRIES.map((c) => c[5]));
+  const GLOBE_TOTAL = GLOBE_DATA.COUNTRIES.reduce((a, c) => a + c[5], 0) || UNIV_TOTAL;
 
-  // Precompute all 191 countries with 3D surface vectors & elevated great-circle arcs to Seoul
-  const gCountries = GLOBE_DATA.COUNTRIES.map((c, idx) => {
-    const vec = latLonToVec(c[3], c[4]);
-    const dot = Math.max(-1, Math.min(1, vec[0] * KOREA_VEC[0] + vec[1] * KOREA_VEC[1] + vec[2] * KOREA_VEC[2]));
-    const omega = Math.acos(dot);
-    let arc = null;
-    if (omega > 0.015) {
-      const sinO = Math.sin(omega);
-      const arch = 0.07 + 0.24 * (omega / Math.PI);
-      const N = 34;
-      arc = [];
-      for (let s = 0; s <= N; s++) {
-        const t = s / N;
-        const a = Math.sin((1 - t) * omega) / sinO;
-        const b = Math.sin(t * omega) / sinO;
-        const lift = 1 + arch * Math.sin(Math.PI * t);
-        arc.push([
-          (a * vec[0] + b * KOREA_VEC[0]) * lift,
-          (a * vec[1] + b * KOREA_VEC[1]) * lift,
-          (a * vec[2] + b * KOREA_VEC[2]) * lift
-        ]);
+  // Lazy-build 3D globe vectors & great-circle arcs so initial page load & hero render stay instant
+  let GLOBE_LAND_VECS = [];
+  let GLOBE_BORDER_VECS = [];
+  let gCountries = [];
+  let GLOBE_GRAT = [];
+  let globeDataReady = false;
+
+  function ensureGlobeData() {
+    if (globeDataReady) return;
+    globeDataReady = true;
+
+    GLOBE_LAND_VECS = GLOBE_DATA.WORLD_LAND.map((ring) => {
+      const pts = [];
+      for (let i = 0; i < ring.length; i++) {
+        const [lon1, lat1] = ring[i];
+        const [lon2, lat2] = ring[(i + 1) % ring.length];
+        const steps = Math.max(1, Math.ceil(Math.hypot(lon2 - lon1, lat2 - lat1) / 4));
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          pts.push(latLonToVec(lat1 + (lat2 - lat1) * t, lon1 + (lon2 - lon1) * t));
+        }
       }
-    }
-    return {
-      rank: idx + 1,
-      eng: c[0],
-      kor: c[1],
-      cont: c[2],
-      lat: c[3],
-      lon: c[4],
-      tot: c[5],
-      ug: c[6],
-      grad: c[7],
-      lang: c[8],
-      oth: c[9],
-      vec,
-      arc,
-      r: 2.0 + Math.sqrt(Math.max(0, c[5]) / GLOBE_MAX) * 13.5,
-      sx: 0,
-      sy: 0,
-      sz: -1,
-      vis: false
-    };
-  });
+      return pts;
+    });
 
-  const GLOBE_TOTAL = gCountries.reduce((a, c) => a + c.tot, 0) || UNIV_TOTAL;
-  const GLOBE_GRAT = (() => {
+    GLOBE_BORDER_VECS = (GLOBE_DATA.WORLD_BORDERS || []).map((line) =>
+      line.map(([lon, lat]) => latLonToVec(lat, lon))
+    );
+
+    gCountries = GLOBE_DATA.COUNTRIES.map((c, idx) => {
+      const vec = latLonToVec(c[3], c[4]);
+      const dot = Math.max(-1, Math.min(1, vec[0] * KOREA_VEC[0] + vec[1] * KOREA_VEC[1] + vec[2] * KOREA_VEC[2]));
+      const omega = Math.acos(dot);
+      let arc = null;
+      if (omega > 0.015) {
+        const sinO = Math.sin(omega);
+        const arch = 0.07 + 0.24 * (omega / Math.PI);
+        const N = 34;
+        arc = new Float32Array((N + 1) * 3);
+        for (let s = 0; s <= N; s++) {
+          const t = s / N;
+          const a = Math.sin((1 - t) * omega) / sinO;
+          const b = Math.sin(t * omega) / sinO;
+          const lift = 1 + arch * Math.sin(Math.PI * t);
+          const o = s * 3;
+          arc[o] = (a * vec[0] + b * KOREA_VEC[0]) * lift;
+          arc[o + 1] = (a * vec[1] + b * KOREA_VEC[1]) * lift;
+          arc[o + 2] = (a * vec[2] + b * KOREA_VEC[2]) * lift;
+        }
+      }
+      const weight = Math.min(1, Math.log10(Math.max(1, c[5])) / 5);
+      return {
+        rank: idx + 1,
+        eng: c[0],
+        kor: c[1],
+        cont: c[2],
+        lat: c[3],
+        lon: c[4],
+        tot: c[5],
+        ug: c[6],
+        grad: c[7],
+        lang: c[8],
+        oth: c[9],
+        vec,
+        arc,
+        weight,
+        arcTier: weight >= 0.45 ? 1 : 0,
+        r: 2.0 + Math.sqrt(Math.max(0, c[5]) / GLOBE_MAX) * 13.5,
+        sx: 0,
+        sy: 0,
+        sz: -1,
+        vis: false
+      };
+    });
+
     const lines = [];
     for (let lat = -60; lat <= 60; lat += 30) {
       const seg = [];
@@ -3781,8 +4239,15 @@
       for (let lat = -84; lat <= 84; lat += 6) seg.push(latLonToVec(lat, lon));
       lines.push(seg);
     }
-    return lines;
-  })();
+    GLOBE_GRAT = lines;
+  }
+
+  // Warm 3D globe geometry quietly during idle time after first paint
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(ensureGlobeData, { timeout: 2500 });
+  } else {
+    setTimeout(ensureGlobeData, 1600);
+  }
 
   let gW = 0;
   let gH = 0;
@@ -3816,6 +4281,10 @@
     return [x1, y2, z2];
   }
 
+  let gHaloGrad = null;
+  let gOceanGrad = null;
+  let gShadeGrad = null;
+
   function layoutGlobe() {
     if (!globeCanvas || !globeWrap || !globeWrap.classList.contains("show")) return;
     const w = globeWrap.clientWidth;
@@ -3829,6 +4298,40 @@
     gCx = gW * 0.5;
     gCy = gH * 0.505;
     gR = Math.max(82, Math.min(gW, gH) * 0.355);
+
+    // Pre-cache static radial gradients so drawGlobeFrame avoids recreating them every frame
+    const ctx = globeCanvas.getContext("2d");
+    if (ctx) {
+      gHaloGrad = ctx.createRadialGradient(gCx, gCy, gR * 0.88, gCx, gCy, gR * 1.24);
+      gHaloGrad.addColorStop(0, "rgba(156, 206, 248, 0.36)");
+      gHaloGrad.addColorStop(0.5, "rgba(185, 169, 234, 0.16)");
+      gHaloGrad.addColorStop(1, "rgba(78, 144, 224, 0)");
+
+      gOceanGrad = ctx.createRadialGradient(
+        gCx - gR * 0.32,
+        gCy - gR * 0.32,
+        gR * 0.08,
+        gCx,
+        gCy,
+        gR * 1.04
+      );
+      gOceanGrad.addColorStop(0, "#eef6ff");
+      gOceanGrad.addColorStop(0.42, "#bddbf9");
+      gOceanGrad.addColorStop(0.82, "#7eb0ea");
+      gOceanGrad.addColorStop(1, "#557ec4");
+
+      gShadeGrad = ctx.createRadialGradient(
+        gCx - gR * 0.34,
+        gCy - gR * 0.34,
+        gR * 0.25,
+        gCx,
+        gCy,
+        gR
+      );
+      gShadeGrad.addColorStop(0, "rgba(255, 255, 255, 0.1)");
+      gShadeGrad.addColorStop(0.65, "rgba(37, 44, 66, 0)");
+      gShadeGrad.addColorStop(1, "rgba(29, 36, 56, 0.34)");
+    }
   }
 
   function renderGlobeInfo(c) {
@@ -3870,6 +4373,7 @@
   function drawGlobeFrame() {
     gRaf = 0;
     if (!globeWrap || !globeWrap.classList.contains("show")) return;
+    ensureGlobeData();
     if (gW < 40 || gH < 40) {
       layoutGlobe();
       if (gW < 40 || gH < 40) {
@@ -3902,14 +4406,10 @@
     const sinLat = Math.sin(gRotLat);
     const pat = buildUnivGrainPattern(ctx);
 
-    // 1. Soft luminous pastel atmospheric halo behind the 3D Earth
-    const haloGrad = ctx.createRadialGradient(gCx, gCy, gR * 0.88, gCx, gCy, gR * 1.24);
-    haloGrad.addColorStop(0, "rgba(156, 206, 248, 0.36)");
-    haloGrad.addColorStop(0.5, "rgba(185, 169, 234, 0.16)");
-    haloGrad.addColorStop(1, "rgba(78, 144, 224, 0)");
+    // 1. Soft luminous pastel atmospheric halo behind the 3D Earth (cached gradient)
     ctx.beginPath();
     ctx.arc(gCx, gCy, gR * 1.24, 0, Math.PI * 2);
-    ctx.fillStyle = haloGrad;
+    ctx.fillStyle = gHaloGrad || "rgba(156, 206, 248, 0.22)";
     ctx.fill();
 
     // 2. Clipped 3D ocean sphere + graticule + world landmasses + risograph granulation
@@ -3918,29 +4418,21 @@
     ctx.arc(gCx, gCy, gR, 0, Math.PI * 2);
     ctx.clip();
 
-    // Pastel sky-ocean 3D radial shading
-    const oceanGrad = ctx.createRadialGradient(
-      gCx - gR * 0.32,
-      gCy - gR * 0.32,
-      gR * 0.08,
-      gCx,
-      gCy,
-      gR * 1.04
-    );
-    oceanGrad.addColorStop(0, "#eef6ff");
-    oceanGrad.addColorStop(0.42, "#bddbf9");
-    oceanGrad.addColorStop(0.82, "#7eb0ea");
-    oceanGrad.addColorStop(1, "#557ec4");
-    ctx.fillStyle = oceanGrad;
+    // Pastel sky-ocean 3D radial shading (cached gradient)
+    ctx.fillStyle = gOceanGrad || "#bddbf9";
     ctx.fillRect(gCx - gR - 2, gCy - gR - 2, gR * 2 + 4, gR * 2 + 4);
 
-    // Delicate spherical graticule lines
+    // Delicate spherical graticule lines (zero-allocation scalar rotation)
     ctx.beginPath();
     for (let i = 0; i < GLOBE_GRAT.length; i++) {
       const seg = GLOBE_GRAT[i];
       let pen = false;
       for (let j = 0; j < seg.length; j++) {
-        const [rx, ry, rz] = rotateGlobeVec(seg[j], cosLon, sinLon, cosLat, sinLat);
+        const v = seg[j];
+        const rx = v[0] * cosLon - v[2] * sinLon;
+        const z1 = v[0] * sinLon + v[2] * cosLon;
+        const ry = v[1] * cosLat - z1 * sinLat;
+        const rz = v[1] * sinLat + z1 * cosLat;
         if (rz >= 0) {
           const px = gCx + rx * gR;
           const py = gCy - ry * gR;
@@ -4073,34 +4565,44 @@
     }
     ctx.fill();
 
-    // Clip internal country borders strictly inside the filled landmasses so no border line pokes into the ocean
+    // Clip internal country borders strictly inside the filled landmasses (zero-allocation scalar rotation)
     if (GLOBE_BORDER_VECS.length) {
       ctx.clip();
       ctx.beginPath();
       for (let b = 0; b < GLOBE_BORDER_VECS.length; b++) {
         const line = GLOBE_BORDER_VECS[b];
-        let prev = null;
+        let hasPrev = false;
+        let px0 = 0;
+        let py0 = 0;
+        let pz0 = 0;
         for (let k = 0; k < line.length; k++) {
-          const cur = rotateGlobeVec(line[k], cosLon, sinLon, cosLat, sinLat);
-          if (prev) {
-            if (prev[2] >= 0 && cur[2] >= 0) {
-              ctx.moveTo(gCx + prev[0] * gR, gCy - prev[1] * gR);
-              ctx.lineTo(gCx + cur[0] * gR, gCy - cur[1] * gR);
-            } else if (prev[2] < 0 && cur[2] >= 0) {
-              const t = -prev[2] / (cur[2] - prev[2]);
-              const ex = prev[0] + (cur[0] - prev[0]) * t;
-              const ey = prev[1] + (cur[1] - prev[1]) * t;
+          const v = line[k];
+          const cx1 = v[0] * cosLon - v[2] * sinLon;
+          const cz1 = v[0] * sinLon + v[2] * cosLon;
+          const cy2 = v[1] * cosLat - cz1 * sinLat;
+          const cz2 = v[1] * sinLat + cz1 * cosLat;
+          if (hasPrev) {
+            if (pz0 >= 0 && cz2 >= 0) {
+              ctx.moveTo(gCx + px0 * gR, gCy - py0 * gR);
+              ctx.lineTo(gCx + cx1 * gR, gCy - cy2 * gR);
+            } else if (pz0 < 0 && cz2 >= 0) {
+              const t = -pz0 / (cz2 - pz0);
+              const ex = px0 + (cx1 - px0) * t;
+              const ey = py0 + (cy2 - py0) * t;
               ctx.moveTo(gCx + ex * gR, gCy - ey * gR);
-              ctx.lineTo(gCx + cur[0] * gR, gCy - cur[1] * gR);
-            } else if (prev[2] >= 0 && cur[2] < 0) {
-              const t = prev[2] / (prev[2] - cur[2]);
-              const ex = prev[0] + (cur[0] - prev[0]) * t;
-              const ey = prev[1] + (cur[1] - prev[1]) * t;
-              ctx.moveTo(gCx + prev[0] * gR, gCy - prev[1] * gR);
+              ctx.lineTo(gCx + cx1 * gR, gCy - cy2 * gR);
+            } else if (pz0 >= 0 && cz2 < 0) {
+              const t = pz0 / (pz0 - cz2);
+              const ex = px0 + (cx1 - px0) * t;
+              const ey = py0 + (cy2 - py0) * t;
+              ctx.moveTo(gCx + px0 * gR, gCy - py0 * gR);
               ctx.lineTo(gCx + ex * gR, gCy - ey * gR);
             }
           }
-          prev = cur;
+          px0 = cx1;
+          py0 = cy2;
+          pz0 = cz2;
+          hasPrev = true;
         }
       }
       ctx.strokeStyle = "rgba(44, 62, 102, 0.36)";
@@ -4133,19 +4635,8 @@
       ctx.restore();
     }
 
-    // Subtle 3D spherical terminator shading & inner luminous rim
-    const shadeGrad = ctx.createRadialGradient(
-      gCx - gR * 0.34,
-      gCy - gR * 0.34,
-      gR * 0.25,
-      gCx,
-      gCy,
-      gR
-    );
-    shadeGrad.addColorStop(0, "rgba(255, 255, 255, 0.1)");
-    shadeGrad.addColorStop(0.65, "rgba(37, 44, 66, 0)");
-    shadeGrad.addColorStop(1, "rgba(29, 36, 56, 0.34)");
-    ctx.fillStyle = shadeGrad;
+    // Subtle 3D spherical terminator shading & inner luminous rim (cached gradient)
+    ctx.fillStyle = gShadeGrad || "rgba(29, 36, 56, 0.2)";
     ctx.fillRect(gCx - gR - 2, gCy - gR - 2, gR * 2 + 4, gR * 2 + 4);
     ctx.restore();
 
@@ -4156,18 +4647,18 @@
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // 3. Draw thin 3D great-circle lines from every sending country to South Korea
-    const drawArc = (c, emph) => {
-      if (!c.arc) return;
-      const ct = GLOBE_CONTINENTS[c.cont] || { col: "#f59eb0", soft: "#fdfbf8" };
-      const dim = gContFilter !== null && c.cont !== gContFilter && !emph;
-      ctx.save();
-      ctx.beginPath();
+    // 3. Draw thin 3D great-circle lines batched by continent & weight tier (zero-allocation scalar rotation)
+    const traceArc = (arc) => {
       let pen = false;
-      for (let j = 0; j < c.arc.length; j++) {
-        const [rx, ry, rz] = rotateGlobeVec(c.arc[j], cosLon, sinLon, cosLat, sinLat);
-        const visible = rz >= -0.02 || rx * rx + ry * ry > 1.002;
-        if (visible) {
+      for (let j = 0; j < arc.length; j += 3) {
+        const vx = arc[j];
+        const vy = arc[j + 1];
+        const vz = arc[j + 2];
+        const rx = vx * cosLon - vz * sinLon;
+        const z1 = vx * sinLon + vz * cosLon;
+        const ry = vy * cosLat - z1 * sinLat;
+        const rz = vy * sinLat + z1 * cosLat;
+        if (rz >= -0.02 || rx * rx + ry * ry > 1.002) {
           const px = gCx + rx * gR;
           const py = gCy - ry * gR;
           if (!pen) {
@@ -4180,6 +4671,14 @@
           pen = false;
         }
       }
+    };
+
+    const drawArc = (c, emph) => {
+      if (!c.arc) return;
+      const ct = GLOBE_CONTINENTS[c.cont] || { col: "#f59eb0", soft: "#fdfbf8" };
+      ctx.save();
+      ctx.beginPath();
+      traceArc(c.arc);
       if (emph) {
         ctx.strokeStyle = ct.soft;
         ctx.lineWidth = 4.2;
@@ -4190,27 +4689,42 @@
         ctx.lineWidth = 1.9;
         ctx.globalAlpha = 0.98;
         ctx.stroke();
-      } else {
-        const weight = Math.min(1, Math.log10(Math.max(1, c.tot)) / 5);
-        ctx.strokeStyle = ct.soft;
-        ctx.lineWidth = 0.5 + weight * 0.65;
-        ctx.globalAlpha = dim ? 0.06 : 0.24 + weight * 0.34;
-        ctx.stroke();
       }
       ctx.restore();
     };
 
-    for (let i = 0; i < gCountries.length; i++) {
-      const c = gCountries[i];
-      if (c === gHover || c === gSelected) continue;
-      drawArc(c, false);
+    ctx.save();
+    for (let ci = 0; ci < GLOBE_CONTINENTS.length; ci++) {
+      const ct = GLOBE_CONTINENTS[ci];
+      const dim = gContFilter !== null && ci !== gContFilter;
+      ctx.strokeStyle = ct.soft;
+      for (let tier = 0; tier < 2; tier++) {
+        ctx.beginPath();
+        let hasAny = false;
+        for (let i = 0; i < gCountries.length; i++) {
+          const c = gCountries[i];
+          if (c.cont !== ci || c.arcTier !== tier || !c.arc || c === gHover || c === gSelected) continue;
+          traceArc(c.arc);
+          hasAny = true;
+        }
+        if (hasAny) {
+          ctx.lineWidth = tier === 1 ? 0.96 : 0.62;
+          ctx.globalAlpha = dim ? 0.06 : tier === 1 ? 0.46 : 0.28;
+          ctx.stroke();
+        }
+      }
     }
+    ctx.restore();
 
-    // 4. Project & draw all visible country dots on the front hemisphere
+    // 4. Project & draw all visible country dots on the front hemisphere (zero-allocation scalar rotation)
     const visibleDots = [];
     for (let i = 0; i < gCountries.length; i++) {
       const c = gCountries[i];
-      const [rx, ry, rz] = rotateGlobeVec(c.vec, cosLon, sinLon, cosLat, sinLat);
+      const v = c.vec;
+      const rx = v[0] * cosLon - v[2] * sinLon;
+      const z1 = v[0] * sinLon + v[2] * cosLon;
+      const ry = v[1] * cosLat - z1 * sinLat;
+      const rz = v[1] * sinLat + z1 * cosLat;
       c.sx = gCx + rx * gR;
       c.sy = gCy - ry * gR;
       c.sz = rz;
@@ -4401,6 +4915,7 @@
 
   function startGlobe() {
     if (!globeWrap) return;
+    ensureGlobeData();
     globeWrap.classList.add("show");
     if (viz1) viz1.classList.add("on-globe");
     if (document.body) document.body.classList.add("nav-dark");
@@ -4620,17 +5135,6 @@
     return `M${cx} ${cy}L${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
   }
 
-  function pieGrainFilter(id, seed = 11) {
-    return (
-      `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">` +
-      `<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="${seed}" result="n"/>` +
-      `<feColorMatrix type="matrix" in="n" result="g" values="0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0 0 0 0 0.34"/>` +
-      `<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>` +
-      `<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>` +
-      `</filter>`
-    );
-  }
-
   function pieArrowHead(qx, qy, tx, ty) {
     const ang = Math.atan2(ty - qy, tx - qx);
     const len = 7.4;
@@ -4656,82 +5160,151 @@
   };
 
   let sidePieRaf = 0;
+  let sidePieClearTimer = 0;
+  let sideWalkers = [];
 
-  function renderSidePie(cfg) {
+  function tickSideWalkers(now) {
+    let anyActive = false;
+    for (let j = 0; j < sideWalkers.length; j++) {
+      const w = sideWalkers[j];
+      if (!w.moving) continue;
+      if (now < w.startAt) {
+        anyActive = true;
+        continue;
+      }
+      const t = (now - w.startAt) / w.dur;
+      if (t >= 1) {
+        w.el.setAttribute("transform", `translate(${w.tx.toFixed(2)} ${w.ty.toFixed(2)}) scale(${w.scaleStr})`);
+        w.el.classList.add("in");
+        w.el.classList.remove("walk");
+        w.moving = false;
+        continue;
+      }
+      const p = easeWalk(t);
+      const x = w.sx + (w.tx - w.sx) * p;
+      const y = w.sy + (w.ty - w.sy) * p;
+      w.el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${w.scaleStr})`);
+      if (!w.started) {
+        w.started = true;
+        w.el.classList.add("in", "walk");
+      }
+      anyActive = true;
+    }
+    sidePieRaf = anyActive ? requestAnimationFrame(tickSideWalkers) : 0;
+  }
+
+  function renderSidePie(cfg, immediate = false) {
     if (sidePieRaf) {
       cancelAnimationFrame(sidePieRaf);
       sidePieRaf = 0;
     }
+    if (sidePieClearTimer) {
+      clearTimeout(sidePieClearTimer);
+      sidePieClearTimer = 0;
+    }
+    sideWalkers = [];
     if (!stageSidePie) return;
     if (!cfg || !cfg.item) {
       stageSidePie.classList.remove("show");
-      stageSidePie.innerHTML = "";
-      stage.classList.remove("has-side-pie");
+      if (immediate || !stageSidePie.innerHTML) {
+        stageSidePie.innerHTML = "";
+        stage.classList.remove("has-side-pie");
+      } else {
+        sidePieClearTimer = window.setTimeout(() => {
+          sidePieClearTimer = 0;
+          if (!stageSidePie.classList.contains("show")) {
+            stageSidePie.innerHTML = "";
+            stage.classList.remove("has-side-pie");
+          }
+        }, 480);
+      }
       return;
     }
-    const [label, value, colorKey, countText, pctText, desc] = cfg.item;
+    const [label, value, colorKey, countText, pctText] = cfg.item;
     const maxVal = cfg.max || 100;
     const frac = Math.max(0, Math.min(1, value / maxVal));
-    const mid = -Math.PI / 2 + frac * Math.PI;
-    const lr = frac < 0.4 ? 25 : 20;
-    const lx = +(50 + lr * Math.cos(mid)).toFixed(1);
-    const ly = +(50 + lr * Math.sin(mid)).toFixed(1);
-    const grad = PIE_GRADS[colorKey] || PIE_GRADS.n;
-    const col = C[colorKey] || "var(--n-dot)";
-    const txColor = C[colorKey] ? `var(--${colorKey}-tx)` : "var(--ink)";
+    const activeCount = Math.round(frac * 100);
+    const activeFill = `url(#pg-${PERSON_GRADS[colorKey] ? colorKey : "c"})`;
+    const activeHair = `var(--${PERSON_GRADS[colorKey] ? colorKey : "c"}-dk)`;
     const instant = reducedMotion.matches;
-    const d = instant ? pieWedgePath(50, 50, 47, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2) : "";
     const ariaVal = countText ? `${countText} (${pctText})` : pctText;
 
+    // Mirror the exact 9-row vertical bottom-up geometry & 14.96x24.93 icon scale of Plan to stay / Uncertain or leaving
+    const maxRows = 9;
+    const stepX = 15.6;
+    const stepY = 27.5;
+    const cols = Math.max(1, Math.ceil(activeCount / maxRows));
+    const rows = Math.ceil(activeCount / cols);
+    const vbW = (cols - 1) * stepX + 15;
+    const iconScale = 14.96 / 24;
+    const scaleStr = iconScale.toFixed(4);
+    const baseY = 304;
+    const topPad = baseY - (maxRows - 1) * stepY - 12.5;
+    const vbH = baseY + 12.5 - topPad;
+
+    const specs = [];
+    let iconsHtml = "";
+    for (let j = 0; j < activeCount; j++) {
+      const rFromBot = Math.floor(j / cols);
+      const cIdx = j % cols;
+      const rowCount = rFromBot < rows - 1 ? cols : activeCount - cols * (rows - 1);
+      const cx = vbW / 2 + (cIdx - (rowCount - 1) / 2) * stepX;
+      const cy = baseY - rFromBot * stepY - topPad;
+      const tx = cx - 12 * iconScale;
+      const ty = cy - 20 * iconScale;
+
+      // Walk in organically from the right/lower-right edge into exact formation
+      const sx = instant ? tx : tx + 62 + Math.random() * 88;
+      const sy = instant ? ty : ty + (Math.random() - 0.35) * 46;
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const dist = Math.hypot(dx, dy);
+      const speed = 74 + Math.random() * 44;
+      const dur = Math.round(Math.max(580, Math.min(1850, (dist / speed) * 1000)));
+      const delay = Math.round(Math.random() * 240);
+      const strideSec = Math.max(0.32, Math.min(0.56, 0.58 - speed * 0.0022)).toFixed(2);
+      const leanDeg = Math.max(-7, Math.min(7, dx * 0.08)).toFixed(1);
+      const phase = (-Math.random() * 0.5).toFixed(2);
+
+      specs.push({ sx, sy, tx, ty, dur, delay, scaleStr });
+      iconsHtml +=
+        `<g class="sp-ic${instant ? " in" : ""}" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${scaleStr})" style="--step:${strideSec}s;--lean:${leanDeg}deg;--ph:${phase}s">` +
+        `<g class="sp-lean">` +
+        `<ellipse class="p-shad" cx="12" cy="39.2" rx="5.5" ry="1.35" fill="#252c42" opacity="0.16"/>` +
+        buildPersonInner(j + 17) +
+        `</g>` +
+        `</g>`;
+    }
+
+    const valLine = countText ? `${countText}${pctText ? ` (${pctText})` : ""}` : pctText;
+    const valCol = PERSON_GRADS[colorKey] ? `var(--${colorKey}-tx)` : "var(--c-tx)";
+
     stageSidePie.innerHTML =
-      `<figure class="pie-card side-pie-card" role="group" aria-label="${label}: ${ariaVal}">` +
-      `<div class="pie-vis">` +
-      `<svg class="pie-svg" viewBox="0 0 100 100" aria-hidden="true">` +
-      `<defs>` +
-      pieGrainFilter("side-pie-gr", 29) +
-      `<linearGradient id="side-pie-g" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="92" y2="94">` +
-      `<stop offset="0%" stop-color="${grad[0]}"/>` +
-      `<stop offset="50%" stop-color="${grad[1]}"/>` +
-      `<stop offset="100%" stop-color="${grad[2]}"/>` +
-      `</linearGradient>` +
-      `</defs>` +
-      `<g filter="url(#side-pie-gr)">` +
-      `<circle class="pie-bg" cx="50" cy="50" r="47"/>` +
-      `<path class="pie-wedge" d="${d}" fill="url(#side-pie-g)"/>` +
-      `</g>` +
-      `<text class="pie-in-pct${instant ? " in" : ""}" x="${lx}" y="${ly}">${pctText}</text>` +
-      `</svg>` +
-      `</div>` +
-      `<figcaption class="pie-meta">` +
-      `<span class="pie-pill" style="background:${col}">${label}</span>` +
-      (countText ? `<span class="pie-val" style="color:${txColor}"><b>${countText}</b> <small>${UI.of2500}</small></span>` : "") +
-      (desc ? `<span class="pie-desc">${desc}</span>` : "") +
-      `</figcaption>` +
-      `</figure>`;
+      `<div class="side-grp" role="group" aria-label="${label}: ${ariaVal}" style="--sp-fill:${activeFill};--sp-hair:${activeHair}">` +
+      `<svg class="side-ppl-svg" viewBox="0 0 ${vbW.toFixed(1)} ${vbH.toFixed(1)}" aria-hidden="true">${iconsHtml}</svg>` +
+      `<div class="gl side-gl">${label}<b style="color:${valCol}">${valLine}</b></div>` +
+      `</div>`;
 
     stage.classList.add("has-side-pie");
     stageSidePie.classList.add("show");
+    syncStageSize();
 
     if (!instant) {
-      const wedgePath = stageSidePie.querySelector(".pie-wedge");
-      const inPct = stageSidePie.querySelector(".pie-in-pct");
-      let startAt = 0;
-      const dur = 760;
-      const tickSidePie = (now) => {
-        if (!startAt) startAt = now;
-        const t = Math.max(0, Math.min(1, (now - startAt) / dur));
-        const ease = 1 - Math.pow(1 - t, 3);
-        const a0 = -Math.PI / 2;
-        const a1 = a0 + frac * ease * Math.PI * 2;
-        if (wedgePath) wedgePath.setAttribute("d", pieWedgePath(50, 50, 47, a0, a1));
-        if (t >= 0.68 && inPct) inPct.classList.add("in");
-        if (t < 1) {
-          sidePieRaf = requestAnimationFrame(tickSidePie);
-        } else {
-          sidePieRaf = 0;
-        }
-      };
-      sidePieRaf = requestAnimationFrame(tickSidePie);
+      const els = stageSidePie.querySelectorAll(".sp-ic");
+      const now = performance.now() + 30;
+      sideWalkers = specs.map((sp, idx) => ({
+        el: els[idx],
+        sx: sp.sx,
+        sy: sp.sy,
+        tx: sp.tx,
+        ty: sp.ty,
+        scaleStr: sp.scaleStr,
+        startAt: now + sp.delay,
+        dur: sp.dur,
+        started: false,
+        moving: Boolean(els[idx])
+      }));
+      sidePieRaf = requestAnimationFrame(tickSideWalkers);
     }
   }
 
@@ -4739,7 +5312,9 @@
     sel = null;
     stopPieAnim();
     const s = S[i];
-    if (!s.sidePie) renderSidePie(null);
+    const nextShowsStage = !s.globe && !s.univ && !s.hero && !s.pie && !s.bars;
+    if (!s.sidePie) renderSidePie(null, nextShowsStage);
+    if (!s.hurdleProps) clearHurdleProps();
     if (s.map !== "dots") renderMapRank(false);
     legend.classList.remove("has-title", "fade-out");
     stage.classList.remove("has-map-title");
@@ -4753,12 +5328,13 @@
       renderMapInfo(null);
       stage.classList.remove("hide");
       stage.classList.add("fade-out");
-      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+      bars.classList.remove("show", "cmp", "scale-track", "pie-single", "shift-l", "shift-r");
       startGlobe();
       return;
     }
 
     stopGlobe();
+    const wasStageHidden = stage.classList.contains("hide") || stage.classList.contains("fade-out");
     stage.classList.remove("fade-out");
 
     if (s.univ) {
@@ -4769,7 +5345,7 @@
       renderMapInfo(null);
       stage.classList.remove("hide");
       stage.classList.add("fade-out");
-      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+      bars.classList.remove("show", "cmp", "scale-track", "pie-single", "shift-l", "shift-r");
       uZoneFilter = null;
       renderUnivLegend();
       startUniv(true);
@@ -4783,7 +5359,7 @@
       renderMapInfo(null);
       stage.classList.remove("hide");
       stage.classList.add("fade-out");
-      bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+      bars.classList.remove("show", "cmp", "scale-track", "pie-single", "shift-l", "shift-r");
       legend.classList.add("fade-out");
       return;
     }
@@ -4794,8 +5370,9 @@
       renderIllust(null);
       renderScene(null);
       renderMapInfo(null);
-      stage.classList.add("hide");
-      bars.classList.remove("cmp", "pies", "shift-l", "shift-r");
+      stage.classList.remove("hide");
+      stage.classList.add("fade-out");
+      bars.classList.remove("cmp", "scale-track", "shift-l", "shift-r");
       bars.classList.add("show", "pie-single");
       const p = s.pie;
       const total = p.slices.reduce((sum, sl) => sum + sl[1], 0) || 100;
@@ -4849,7 +5426,6 @@
 
       const pieDefs =
         "<defs>" +
-        pieGrainFilter("ps-grain", 11) +
         `<clipPath id="ps-disc-clip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>` +
         sliceMeta
           .map((m) => {
@@ -4900,6 +5476,7 @@
             `<g class="ps-callout${instant ? " in" : ""}" data-idx="${m.idx}" aria-label="${m.label}: ${m.val.toFixed(1)}%">` +
             `<path class="ps-arrow" d="M${sx} ${sy}Q${qx} ${qy} ${tx} ${ty}" stroke="${col}"/>` +
             `<polygon class="ps-head" points="${headPts}" fill="${col}"/>` +
+            `<rect class="ps-pill-sh" x="${px}" y="${py + 2.5}" width="${pw}" height="${ph}" rx="12" fill="#252c42" opacity="0.14"/>` +
             `<rect class="ps-pill" x="${px}" y="${py}" width="${pw}" height="${ph}" rx="12" fill="${col}"/>` +
             `<text class="ps-pill-tx" x="${pcx}" y="${py + ph / 2 + 0.5}">${m.label}</text>` +
             capHtml +
@@ -4913,9 +5490,11 @@
         `<svg class="ps-svg" viewBox="0 0 460 286" role="img" aria-label="${p.title || "Pie chart"}">` +
         pieDefs +
         `<g class="ps-disc">` +
-        `<g clip-path="url(#ps-disc-clip)" filter="url(#ps-grain)">` +
+        `<circle cx="${cx}" cy="${cy + 7}" r="${R + 14}" fill="url(#ps-disc-shad)" pointer-events="none"/>` +
+        `<g clip-path="url(#ps-disc-clip)">` +
         `<circle class="pie-bg" cx="${cx}" cy="${cy}" r="${R}"/>` +
         wedgesHtml +
+        `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#pie-stipple)" pointer-events="none"/>` +
         `</g>` +
         pctLabelsHtml +
         `</g>` +
@@ -5000,165 +5579,46 @@
       return;
     }
 
-    if (s.pies) {
-      stopAllWalkers();
-      renderFlag(null);
-      renderIllust(null);
-      renderScene(null);
-      renderMapInfo(null);
-      stage.classList.add("hide");
-      bars.classList.remove("cmp", "pie-single");
-      bars.classList.add("show", "pies");
-      const boxOnRight = !s.wide && (s.side ? s.side === "right" : i % 2 === 1);
-      bars.classList.toggle("shift-l", boxOnRight);
-      bars.classList.toggle("shift-r", !s.wide && !boxOnRight);
-      const p = s.pies;
-      const instant = reducedMotion.matches;
-      const rawRows = p.rows || [{ label: "", items: p.items || [] }];
-      const itemMeta = [];
-      const rowsMeta = rawRows.map((row) => {
-        const rowMax = row.max || p.max || 100;
-        const rowUnit = row.unit || p.unit || UI.of2500;
-        return {
-          label: row.label || "",
-          items: row.items.map(([label, value, colorKey, countText, pctText, desc]) => {
-            const idx = itemMeta.length;
-            const frac = Math.max(0, Math.min(1, value / rowMax));
-            const mid = -Math.PI / 2 + frac * Math.PI;
-            const lr = frac < 0.4 ? 25 : 20;
-            const meta = {
-              idx,
-              label,
-              value,
-              colorKey,
-              countText,
-              pctText,
-              desc,
-              unit: rowUnit,
-              frac,
-              lx: +(50 + lr * Math.cos(mid)).toFixed(1),
-              ly: +(50 + lr * Math.sin(mid)).toFixed(1)
-            };
-            itemMeta.push(meta);
-            return meta;
-          })
-        };
-      });
-
-      const renderPieCard = (m) => {
-        const grad = PIE_GRADS[m.colorKey] || PIE_GRADS.n;
-        const col = C[m.colorKey] || "var(--n-dot)";
-        const txColor = C[m.colorKey] ? `var(--${m.colorKey}-tx)` : "var(--ink)";
-        const d = instant ? pieWedgePath(50, 50, 47, -Math.PI / 2, -Math.PI / 2 + m.frac * Math.PI * 2) : "";
-        const ariaVal = m.countText ? `${m.countText} ${m.unit}` : m.pctText;
-        return (
-          `<figure class="pie-card" role="group" aria-label="${m.label}: ${ariaVal}">` +
-          `<div class="pie-vis">` +
-          `<svg class="pie-svg" viewBox="0 0 100 100" aria-hidden="true">` +
-          `<defs>` +
-          pieGrainFilter(`pie-gr-${m.idx}`, 13 + m.idx * 7) +
-          `<linearGradient id="pie-g-${m.idx}" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="92" y2="94">` +
-          `<stop offset="0%" stop-color="${grad[0]}"/>` +
-          `<stop offset="50%" stop-color="${grad[1]}"/>` +
-          `<stop offset="100%" stop-color="${grad[2]}"/>` +
-          `</linearGradient>` +
-          `</defs>` +
-          `<g filter="url(#pie-gr-${m.idx})">` +
-          `<circle class="pie-bg" cx="50" cy="50" r="47"/>` +
-          `<path class="pie-wedge" d="${d}" fill="url(#pie-g-${m.idx})"/>` +
-          `</g>` +
-          `<text class="pie-in-pct${instant ? " in" : ""}" x="${m.lx}" y="${m.ly}">${m.pctText}</text>` +
-          `</svg>` +
-          `</div>` +
-          `<figcaption class="pie-meta">` +
-          `<span class="pie-pill" style="background:${col}">${m.label}</span>` +
-          (m.countText ? `<span class="pie-val" style="color:${txColor}"><b>${m.countText}</b> <small>${m.unit}</small></span>` : "") +
-          (m.desc ? `<span class="pie-desc">${m.desc}</span>` : "") +
-          `</figcaption>` +
-          `</figure>`
-        );
-      };
-
-      const hasRowLabels = rowsMeta.some((r) => r.label);
-      const isDense = rowsMeta.length >= 3;
-      bars.innerHTML =
-        `<div class="pies-rows${isDense ? " is-dense" : ""}">` +
-        rowsMeta
-          .map(
-            (row) =>
-              `<div class="pies-row${row.label ? " has-label" : ""}">` +
-              (hasRowLabels
-                ? `<div class="pies-row-lab${row.label ? "" : " is-empty"}"${row.label ? "" : ' aria-hidden="true"'}>${row.label}</div>`
-                : "") +
-              `<div class="pies-grid${row.items.length >= 4 ? " cols-4" : ""}">` +
-              row.items.map(renderPieCard).join("") +
-              `</div>` +
-              `</div>`
-          )
-          .join("") +
-        "</div>";
-
-      const hasPieTitle = Boolean(p.title);
-      legend.classList.toggle("has-title", hasPieTitle);
-      legend.innerHTML = hasPieTitle
-        ? `<span class="lg-title">${p.title}</span><span class="cap2">${p.cap}</span>`
-        : `<span class="cap">${p.cap}</span>`;
-
-      if (!instant) {
-        const wedgePaths = [...bars.querySelectorAll(".pie-wedge")];
-        const inPcts = [...bars.querySelectorAll(".pie-in-pct")];
-        let startAt = 0;
-        const dur = 760;
-        const stagger = 65;
-        const tickMultiPies = (now) => {
-          if (!startAt) startAt = now;
-          let anyRunning = false;
-          itemMeta.forEach((m, idx) => {
-            const elapsed = now - startAt - idx * stagger;
-            const t = Math.max(0, Math.min(1, elapsed / dur));
-            const ease = 1 - Math.pow(1 - t, 3);
-            const a0 = -Math.PI / 2;
-            const a1 = a0 + m.frac * ease * Math.PI * 2;
-            if (wedgePaths[idx]) wedgePaths[idx].setAttribute("d", pieWedgePath(50, 50, 47, a0, a1));
-            if (t >= 0.68 && inPcts[idx]) inPcts[idx].classList.add("in");
-            if (t < 1) anyRunning = true;
-          });
-          if (anyRunning) {
-            pieRaf = requestAnimationFrame(tickMultiPies);
-          } else {
-            pieRaf = 0;
-          }
-        };
-        pieRaf = requestAnimationFrame(tickMultiPies);
-      }
-      return;
-    }
-
     if (s.bars) {
       stopAllWalkers();
       renderFlag(null);
       renderIllust(null);
       renderScene(null);
       renderMapInfo(null);
-      stage.classList.add("hide");
-      bars.classList.remove("pies", "pie-single");
+      stage.classList.remove("hide");
+      stage.classList.add("fade-out");
+      bars.classList.remove("pie-single");
       bars.classList.add("show");
       const boxOnRight = !s.wide && (s.side ? s.side === "right" : i % 2 === 1);
       bars.classList.toggle("shift-l", boxOnRight);
       bars.classList.toggle("shift-r", !s.wide && !boxOnRight);
       const b = s.bars;
       const isCmp = Boolean(b.base);
+      const isScaleTrack = Boolean(b.scaleTrack);
       const scalePct = isCmp ? 80 : 70;
       const basePct = isCmp ? (b.base / b.max) * scalePct : 0;
 
       bars.classList.toggle("cmp", isCmp);
+      bars.classList.toggle("scale-track", isScaleTrack);
       bars.innerHTML =
         b.rows
           .map(([label, value, colorKey, text, desc], idx) => {
             const widthPct = (Math.abs(value) / b.max) * scalePct;
             const fill = C[colorKey] ? `var(--${colorKey}-g)` : colorKey;
             const prevFill = C[colorKey] ? `var(--${colorKey}-dk-g)` : "var(--g)";
+            const txColor = C[colorKey] ? `var(--${colorKey}-tx)` : "var(--mute)";
+            const SCALE_ICONS = [
+              // Overall: clean 4-point sparkle
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4L9.7 6.3L14.6 8L9.7 9.7L8 14.6L6.3 9.7L1.4 8L6.3 6.3Z" fill="currentColor"/></svg>',
+              // Education: minimal open book
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.8C4 3.2 6.2 3.5 7.5 4.4V12.6C6.2 11.8 4 11.5 2 12.1ZM14 3.8C12 3.2 9.8 3.5 8.5 4.4V12.6C9.8 11.8 12 11.5 14 12.1Z" fill="currentColor"/></svg>',
+              // Welfare: minimal heart
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7L6.9 12.7C3.4 9.6 1.5 7.9 1.5 5.6C1.5 3.8 2.9 2.5 4.7 2.5C5.8 2.5 6.9 3 7.6 3.8L8 4.3L8.4 3.8C9.1 3 10.2 2.5 11.3 2.5C13.1 2.5 14.5 3.8 14.5 5.6C14.5 7.9 12.6 9.6 9.1 12.7Z" fill="currentColor"/></svg>',
+              // Safety: minimal shield
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.4 3.7V7.6C13.4 10.9 11.1 13.5 8 14.6C4.9 13.5 2.6 10.9 2.6 7.6V3.7Z" fill="currentColor"/></svg>'
+            ];
             let trackHtml;
+            let labHtml = `<span class="lab">${label}</span>`;
             if (isCmp) {
               const slotPct = Math.max(widthPct, basePct);
               const curInSlot = (widthPct / slotPct) * 100;
@@ -5169,32 +5629,63 @@
                   ? `<span class="cmp-yr" style="left:${(prevInSlot / 2).toFixed(2)}%">2025</span>` +
                   `<span class="cmp-yr" style="left:${((prevInSlot + curInSlot) / 2).toFixed(2)}%">2026</span>`
                   : "";
+              const cmpSitKey = PERSON_GRADS[colorKey] ? colorKey : "o";
+              const cmpSitterHtml =
+                idx === 0
+                  ? `<span class="bar-sitter" style="left:${(prevInSlot * 0.78).toFixed(1)}%;--sit-fill:url(#pf-${cmpSitKey});--sit-hair:var(--${cmpSitKey}-dk)" aria-hidden="true">` +
+                  `<svg viewBox="0 0 24 40">` +
+                  `<ellipse cx="12" cy="28.6" rx="7.2" ry="1.6" fill="#252c42" opacity="0.16"/>` +
+                  buildPersonInner(23) +
+                  `</svg></span>`
+                  : "";
               trackHtml =
                 `<div class="track track-cmp">` +
                 `<div class="bar-slot${isShrink ? " shrink" : ""}" style="width:${slotPct}%">` +
                 yrLabels +
+                cmpSitterHtml +
                 `<div class="bar" data-w="${curInSlot}" style="background:${fill}"></div>` +
                 `<div class="bar bar-prev" data-w="${prevInSlot}" style="background:${prevFill}"></div>` +
                 `</div>` +
-                `<b class="val">${text || value.toLocaleString("en-US")}</b>` +
+                `<b class="val">${text || value.toLocaleString(UI.locale)}</b>` +
+                `</div>`;
+            } else if (isScaleTrack) {
+              const pct100 = Math.max(0, Math.min(100, (Math.abs(value) / b.max) * 100));
+              const sitKey = PERSON_GRADS[colorKey] ? colorKey : "u";
+              const sitFill = `url(#pf-${sitKey})`;
+              const sitHair = `var(--${sitKey}-dk)`;
+              const pillCol = C[colorKey] || "var(--u)";
+              const iconSvg = SCALE_ICONS[idx % SCALE_ICONS.length];
+              labHtml = `<span class="lab lab-badge-col"><span class="bar-pill" style="--bp-col:${pillCol}">${iconSvg}<span>${label}</span></span></span>`;
+              const sitterHtml =
+                idx === 0
+                  ? `<span class="bar-sitter" style="left:${Math.max(14, pct100 - 11).toFixed(1)}%;--sit-fill:${sitFill};--sit-hair:${sitHair}" aria-hidden="true">` +
+                  `<svg viewBox="0 0 24 40">` +
+                  `<ellipse cx="12" cy="28.6" rx="7.2" ry="1.6" fill="#252c42" opacity="0.16"/>` +
+                  buildPersonInner(11) +
+                  `</svg></span>`
+                  : "";
+              const railBg = `color-mix(in srgb, ${pillCol} 13%, rgba(255, 255, 255, 0.7))`;
+              trackHtml =
+                `<div class="track track-rail">` +
+                `<div class="bar-rail-wrap">${sitterHtml}<div class="bar-rail" style="background:${railBg}"><div class="bar" data-w="${pct100.toFixed(2)}" style="background:${prevFill}"></div></div></div>` +
+                `<b class="val" style="color:${txColor}">${text || value.toLocaleString(UI.locale)}</b>` +
                 `</div>`;
             } else {
               trackHtml =
                 `<div class="track">` +
                 `<div class="bar" data-w="${widthPct}" style="background:${fill}"></div>` +
-                `<b class="val">${text || value.toLocaleString("en-US")}</b>` +
+                `<b class="val">${text || value.toLocaleString(UI.locale)}</b>` +
                 `</div>`;
             }
             if (desc) {
-              const txColor = C[colorKey] ? `var(--${colorKey}-tx)` : "var(--mute)";
               return (
                 `<div class="row has-desc">` +
-                `<span class="lab">${label}</span>` +
+                labHtml +
                 `<div class="track-col">${trackHtml}<span class="bd-out" style="color:${txColor}">${desc}</span></div>` +
                 `</div>`
               );
             }
-            return `<div class="row"><span class="lab">${label}</span>${trackHtml}</div>`;
+            return `<div class="row">${labHtml}${trackHtml}</div>`;
           })
           .join("");
       const hasBarTitle = Boolean(b.title);
@@ -5221,7 +5712,7 @@
       stage.classList.remove("hide");
       void stage.offsetWidth;
     }
-    bars.classList.remove("show", "cmp", "pies", "pie-single", "shift-l", "shift-r");
+    bars.classList.remove("show", "cmp", "scale-track", "pies", "pie-single", "shift-l", "shift-r");
     const stageCanShift = !s.wide && !s.map && s.scene !== "walkways";
     const stageBoxRight = stageCanShift && (s.side ? s.side === "right" : i % 2 === 1);
     stage.classList.toggle("shift-l", stageBoxRight && !s.sidePie);
@@ -5232,6 +5723,7 @@
     renderScene(s.scene);
     renderSidePie(s.sidePie);
     renderMapRank(s.map === "dots");
+    syncStageSize();
 
     const wasAliveWalkways = walkwayLifeActive && s.scene === "walkways" && Boolean(s.alive) && !reducedMotion.matches;
     const wasOnWalkways = dots.every((d) => typeof d._wDeck === "number") && !stage.classList.contains("on-map");
@@ -5283,56 +5775,82 @@
     const snapForAliveWalkways = Boolean(s.alive && s.scene === "walkways" && !keepInPlaceAlive && !reducedMotion.matches);
 
     // Preserve each person's color/country identity so icons physically walk to their new group position
+    // On gender steps (Men/Women split & gender map), ensure all blue Men slots strictly receive short-haired icons
+    const isGenderStep =
+      s.map === "women" || (Array.isArray(s.a) && s.a.length === 2 && s.a[0][0] === "v" && s.a[1][0] === "c");
     const assigned = new Map();
     if (!fade && !keepInPlaceAlive && slots.length === dots.length) {
-      const dotBuckets = {};
-      const slotBuckets = {};
-      dots.forEach((d) => {
-        const k = d.dataset.k || "n";
-        (dotBuckets[k] || (dotBuckets[k] = [])).push(d);
-      });
-      slots.forEach((sl) => {
-        (slotBuckets[sl.key] || (slotBuckets[sl.key] = [])).push(sl);
-      });
-
-      const freeDots = [];
-      const freeSlots = [];
-      const allKeys = new Set([...Object.keys(dotBuckets), ...Object.keys(slotBuckets)]);
-
-      allKeys.forEach((k) => {
-        const ds = dotBuckets[k] || [];
-        const ss = slotBuckets[k] || [];
-        const m = Math.min(ds.length, ss.length);
-        if (m > 0) {
-          if (ds.length > m) {
-            const cx = ss.reduce((a, p) => a + p.x, 0) / ss.length;
-            const cy = ss.reduce((a, p) => a + p.y, 0) / ss.length;
-            ds.sort((a, b) => Math.hypot(a._x - cx, a._y - cy) - Math.hypot(b._x - cx, b._y - cy));
-          }
-          const keepDots = ds.slice(0, m).sort((a, b) => a._y - b._y || a._x - b._x);
-          const keepSlots = ss.slice(0, m).sort((a, b) => a.y - b.y || a.x - b.x);
-          for (let t = 0; t < m; t++) {
-            assigned.set(keepDots[t], keepSlots[t]);
-          }
+      if (isGenderStep) {
+        const menSlots = slots.filter((sl) => sl.key === "c").sort((a, b) => a.y - b.y || a.x - b.x);
+        const womenSlots = slots.filter((sl) => sl.key !== "c").sort((a, b) => a.y - b.y || a.x - b.x);
+        const shortDots = dots.filter((d) => d._shortHair);
+        const longDots = dots.filter((d) => !d._shortHair);
+        // Prefer short-haired dots already nearest to the Men group so walking paths stay crisp
+        const mCx = menSlots.length ? menSlots.reduce((a, p) => a + p.x, 0) / menSlots.length : 50;
+        const mCy = menSlots.length ? menSlots.reduce((a, p) => a + p.y, 0) / menSlots.length : 50;
+        shortDots.sort(
+          (a, b) =>
+            (a.dataset.k === "c" ? 0 : 1) - (b.dataset.k === "c" ? 0 : 1) ||
+            Math.hypot(a._x - mCx, a._y - mCy) - Math.hypot(b._x - mCx, b._y - mCy)
+        );
+        const pickedMen = shortDots.slice(0, menSlots.length).sort((a, b) => a._y - b._y || a._x - b._x);
+        for (let t = 0; t < pickedMen.length; t++) {
+          assigned.set(pickedMen[t], menSlots[t]);
         }
-        for (let t = m; t < ds.length; t++) freeDots.push(ds[t]);
-        for (let t = m; t < ss.length; t++) freeSlots.push(ss[t]);
-      });
-
-      freeSlots.forEach((sl) => {
-        let bestIdx = 0;
-        let bestDist = Infinity;
-        for (let idx = 0; idx < freeDots.length; idx++) {
-          const d = freeDots[idx];
-          const dist = Math.hypot(d._x - sl.x, d._y - sl.y);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestIdx = idx;
-          }
+        const remWomen = [...longDots, ...shortDots.slice(menSlots.length)].sort((a, b) => a._y - b._y || a._x - b._x);
+        for (let t = 0; t < womenSlots.length && t < remWomen.length; t++) {
+          assigned.set(remWomen[t], womenSlots[t]);
         }
-        const picked = freeDots.splice(bestIdx, 1)[0];
-        if (picked) assigned.set(picked, sl);
-      });
+      } else {
+        const dotBuckets = {};
+        const slotBuckets = {};
+        dots.forEach((d) => {
+          const k = d.dataset.k || "n";
+          (dotBuckets[k] || (dotBuckets[k] = [])).push(d);
+        });
+        slots.forEach((sl) => {
+          (slotBuckets[sl.key] || (slotBuckets[sl.key] = [])).push(sl);
+        });
+
+        const freeDots = [];
+        const freeSlots = [];
+        const allKeys = new Set([...Object.keys(dotBuckets), ...Object.keys(slotBuckets)]);
+
+        allKeys.forEach((k) => {
+          const ds = dotBuckets[k] || [];
+          const ss = slotBuckets[k] || [];
+          const m = Math.min(ds.length, ss.length);
+          if (m > 0) {
+            if (ds.length > m) {
+              const cx = ss.reduce((a, p) => a + p.x, 0) / ss.length;
+              const cy = ss.reduce((a, p) => a + p.y, 0) / ss.length;
+              ds.sort((a, b) => Math.hypot(a._x - cx, a._y - cy) - Math.hypot(b._x - cx, b._y - cy));
+            }
+            const keepDots = ds.slice(0, m).sort((a, b) => a._y - b._y || a._x - b._x);
+            const keepSlots = ss.slice(0, m).sort((a, b) => a.y - b.y || a.x - b.x);
+            for (let t = 0; t < m; t++) {
+              assigned.set(keepDots[t], keepSlots[t]);
+            }
+          }
+          for (let t = m; t < ds.length; t++) freeDots.push(ds[t]);
+          for (let t = m; t < ss.length; t++) freeSlots.push(ss[t]);
+        });
+
+        freeSlots.forEach((sl) => {
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let idx = 0; idx < freeDots.length; idx++) {
+            const d = freeDots[idx];
+            const dist = Math.hypot(d._x - sl.x, d._y - sl.y);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = idx;
+            }
+          }
+          const picked = freeDots.splice(bestIdx, 1)[0];
+          if (picked) assigned.set(picked, sl);
+        });
+      }
     }
 
     const now = performance.now();
@@ -5346,7 +5864,14 @@
           d.classList.remove("off", "dim");
           return;
         }
-        const sl = assigned.get(d) || slots[j] || { x: 50, y: 50, s: 1, key: "n", prov: "" };
+        const sl = assigned.get(d) || (j < slots.length ? slots[j] : null);
+        if (!sl) {
+          d._moving = false;
+          d.classList.remove("walk");
+          clearIdle(d);
+          d.classList.add("off");
+          return;
+        }
         const { x, y } = sl;
         d.style.setProperty("--s", sl.s);
         d.style.color = C[sl.key];
@@ -5362,6 +5887,13 @@
           d._tx = x;
           d._ty = y;
           return;
+        }
+
+        // When entering a Seoul Survey person-icon step from a hidden stage, walk icons smoothly into formation
+        if ((s.sidePie || s.walkIn) && wasStageHidden && !instant) {
+          d._x = s.sidePie ? x - (18 + Math.random() * 26) : x + (Math.random() - 0.5) * 30;
+          d._y = s.sidePie ? y + (Math.random() - 0.35) * 24 : y + 18 + Math.random() * 24;
+          placeDot(d);
         }
 
         const dx = x - d._x;
@@ -5422,18 +5954,27 @@
       startWalkwayLife();
     }
 
+    if (s.hurdleProps) {
+      applyHurdleProps(true);
+    }
+
     labs.forEach((el, j) => {
       const t = L.Lb[j];
       if (t) {
         const [x, y] = pct(t[0], t[1]);
         el.style.left = `${x}%`;
         el.style.top = `${y}%`;
-        const valText = s.flag
-          ? UI.per100(t[3])
-          : s.scale
-            ? UI.surveyCount((t[3] * s.scale).toLocaleString(UI.locale), t[3])
-            : t[3];
-        el.innerHTML = t.length > 3 ? `${t[2]}<b>${valText}</b>` : t[2];
+        const valText =
+          s.customVals && s.customVals[j]
+            ? s.customVals[j]
+            : s.flag
+              ? UI.per100(t[3])
+              : s.scale
+                ? UI.surveyCount((t[3] * s.scale).toLocaleString(UI.locale), t[3])
+                : t[3];
+        const numStyle = (s.sidePie || s.colorVals) && t[4] ? ` style="color:var(--${t[4]}-tx)"` : "";
+        const descHtml = s.subDescs && s.subDescs[j] ? `<small class="gl-sub">${s.subDescs[j]}</small>` : "";
+        el.innerHTML = t.length > 3 ? `${t[2]}<b${numStyle}>${valText}</b>${descHtml}` : t[2];
         el.style.opacity = 1;
       } else {
         el.style.opacity = 0;
@@ -5495,12 +6036,6 @@
 
   let barSvg =
     "<defs>" +
-    '<filter id="bar-grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="11" result="n"/>' +
-    '<feColorMatrix type="matrix" in="n" result="g" values="0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0.56 0.56 0.56 0 -0.33 0 0 0 0 0.32"/>' +
-    '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
-    '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
-    "</filter>" +
     '<linearGradient id="bg-c" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#3c7ad4"/><stop offset="56%" stop-color="#68aef0"/><stop offset="100%" stop-color="#9cd4f8"/></linearGradient>' +
     '<linearGradient id="bg-l" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#e36f38"/><stop offset="56%" stop-color="#f49c4e"/><stop offset="100%" stop-color="#fcd07e"/></linearGradient>' +
     '<linearGradient id="bg-u" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#2b8e84"/><stop offset="56%" stop-color="#52bfaa"/><stop offset="100%" stop-color="#a6e0ba"/></linearGradient>' +
@@ -5512,7 +6047,7 @@
     const x = CL + i * SP + (SP - BW) / 2;
     const h = v * SC;
     const top = CH - CB - h;
-    barSvg += `<rect class="seg" data-y="${y}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${BW}" height="${h.toFixed(1)}" rx="3" fill="url(#bg-o)" filter="url(#bar-grain)" opacity="0"/>`;
+    barSvg += `<rect class="seg" data-y="${y}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${BW}" height="${h.toFixed(1)}" rx="3" fill="url(#bg-o)" opacity="0"/>`;
   });
 
   TOT.forEach((_, i) => {
@@ -5604,14 +6139,7 @@
   }
 
   (function buildLineChart() {
-    let defs =
-      "<defs>" +
-      '<filter id="line-grain" x="-8%" y="-35%" width="116%" height="170%" color-interpolation-filters="sRGB">' +
-      '<feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" seed="19" result="n"/>' +
-      '<feColorMatrix type="matrix" in="n" result="g" values="0.68 0.68 0.68 0 -0.48 0.68 0.68 0.68 0 -0.48 0.68 0.68 0.68 0 -0.48 0 0 0 0 0.44"/>' +
-      '<feComposite in="g" in2="SourceAlpha" operator="in" result="cg"/>' +
-      '<feBlend in="cg" in2="SourceGraphic" mode="soft-light"/>' +
-      "</filter>";
+    let defs = "<defs>";
 
     KO.forEach((k) => {
       defs +=
@@ -5646,8 +6174,8 @@
       const d4 = `${(idx * 0.35 + 1.6).toFixed(2)}s`;
       h +=
         `<g class="lg" data-k="${k}">` +
-        `<path class="ln-glow" d="${fullPath}" stroke="url(#sg-${k})" fill="none" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#line-grain)" opacity="0.28"/>` +
-        `<path class="ln" d="${fullPath}" stroke="url(#sg-${k})" fill="none" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#line-grain)"/>` +
+        `<path class="ln-glow" d="${fullPath}" stroke="url(#sg-${k})" fill="none" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>` +
+        `<path class="ln" d="${fullPath}" stroke="url(#sg-${k})" fill="none" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<circle class="sp sp1" style="animation-delay:${d1}" cx="${X(MAX_I)}" cy="${Y(last)}" r="2" fill="${LC[k]}" opacity="0"/>` +
         `<circle class="sp sp2" style="animation-delay:${d2}" cx="${X(MAX_I)}" cy="${Y(last)}" r="1.5" fill="${LC_SOFT[k]}" opacity="0"/>` +
         `<circle class="sp sp3" style="animation-delay:${d3}" cx="${X(MAX_I)}" cy="${Y(last)}" r="1.3" fill="${LC[k]}" opacity="0"/>` +
@@ -5766,8 +6294,9 @@
   }
 
   const periodSteps = TS.filter((s) => s.mode === "t");
+  const periodStepFor = (y) => periodSteps.find((s) => y >= s.from && y <= s.lim);
   const periodColor = (y) => {
-    const p = periodSteps.find((s) => y >= s.from && y <= s.lim);
+    const p = periodStepFor(y);
     return p ? `url(#bg-${p.col})` : "url(#bg-o)";
   };
 
@@ -5775,8 +6304,20 @@
     if (!cur2) return;
     const targetYear = y || cur2.lim;
     const li = targetYear - 1999;
-    const x = Math.max(60, Math.min(CW - 60, CL + li * SP + SP / 2));
-    tv.textContent = UI.barCountLabel(y, TOT[li].toLocaleString(UI.locale));
+    const x = Math.max(96, Math.min(CW - 96, CL + li * SP + SP / 2));
+    const numStr = TOT[li].toLocaleString(UI.locale);
+    const studentsStr = UI.barStudentsLabel ? UI.barStudentsLabel(numStr) : `${numStr} Students`;
+    if (y) {
+      const p = periodStepFor(y);
+      const yrCol = p ? `var(--${p.col}-tx)` : "var(--o-tx)";
+      const yrStr = UI.barYearLabel ? UI.barYearLabel(y) : String(y);
+      tv.innerHTML =
+        `<tspan class="tv-yr" style="fill:${yrCol}">${yrStr}</tspan>` +
+        `<tspan class="tv-sep"> · </tspan>` +
+        `<tspan class="tv-num">${studentsStr}</tspan>`;
+    } else {
+      tv.innerHTML = `<tspan class="tv-num">${studentsStr}</tspan>`;
+    }
     tv.setAttribute("x", x.toFixed(1));
     tv.setAttribute("y", (CH - CB - TOT[li] * SC - 8).toFixed(1));
     segEls.forEach((r) => {
@@ -6068,6 +6609,10 @@
     });
   }
 
+  const satHeroEl = satIdx >= 0 ? steps.children[satIdx] : null;
+  const satHeroBox = satHeroEl ? satHeroEl.firstElementChild : null;
+  const footEl = document.querySelector("footer");
+
   const chapBtns = [];
   let activeChapId = "";
 
@@ -6183,8 +6728,10 @@
     if (pageScenery) {
       const scFactor = Math.max(0, Math.min(1, (window.scrollY - vh * 0.12) / (vh * 0.62)));
       const maxOp = window.innerWidth <= 760 ? 0.28 : 0.58;
+      const scHiddenCls = pageScenery.classList.contains("scenery-hide");
       pageScenery.style.opacity = (scFactor * maxOp).toFixed(3);
-      if (scFactor > 0.001 && !pageScenery.classList.contains("scenery-hide")) {
+      pageScenery.style.visibility = scFactor <= 0.001 ? "hidden" : "";
+      if (scFactor > 0.001 && !scHiddenCls) {
         // GPU-composited glide down the 400vh side-margin storybook illustration
         for (let idx = 0; idx < pageSides.length; idx++) {
           const travel = cachedPageSideTravels[idx] || 0;
@@ -6194,9 +6741,12 @@
     }
   }
 
+  let lastPlaneU = -1;
   function updateWorldHeroPlane(u) {
     if (!heroPlaneCraft) return;
     const t = Math.max(0, Math.min(1, u));
+    if (Math.abs(t - lastPlaneU) < 0.001) return;
+    lastPlaneU = t;
     const ease = Math.pow(t, 1.55);
     const s = 0.36 + ease * 0.72;
     const m = 1 - s;
@@ -6223,10 +6773,14 @@
     rafId = 0;
 
     const vh = window.innerHeight || 1;
-    const line = vh * (window.innerWidth <= 760 ? 0.85 : 0.55);
+    const isNarrow = window.innerWidth <= 760;
+    const line = vh * (isNarrow ? 0.85 : 0.55);
+    const satLine = vh * (isNarrow ? 0.88 : 0.74);
 
     // Batch layout reads before DOM writes to prevent forced synchronous reflows
     updateActiveChapter();
+    let satCoversNav = false;
+    const footCoversNav = Boolean(footEl && footEl.getBoundingClientRect().top <= 48);
 
     groups.forEach((g) => {
       const r = g.w.getBoundingClientRect();
@@ -6240,7 +6794,8 @@
 
       let active = 0;
       centers.forEach((c, idx) => {
-        if (c <= line) active = idx;
+        const thresh = g.el === steps && satIdx >= 0 && idx > satIdx ? satLine : line;
+        if (c <= thresh) active = idx;
       });
 
       if (g.el === steps && worldIdx >= 0 && globeIdx > worldIdx) {
@@ -6251,6 +6806,26 @@
         const span = Math.max(1, launchEnd - launchStart);
         const u = reducedMotion.matches ? 0 : Math.max(0, Math.min(1, (line - launchStart) / span));
         updateWorldHeroPlane(u);
+      }
+
+      if (g.el === steps && satHeroEl) {
+        const sr = satHeroEl.getBoundingClientRect();
+        satCoversNav = sr.top <= 48 && sr.bottom >= 24;
+        // Reveal the Seoul Survey person-icon scene smoothly underneath the lifting dark-blue curtain
+        if (active === satIdx && sr.bottom < vh * 0.76 && satIdx + 1 < S.length) {
+          active = satIdx + 1;
+        }
+        if (satHeroBox) {
+          if (reducedMotion.matches) {
+            satHeroBox.style.opacity = "";
+            satHeroBox.style.transform = "";
+          } else if (sr.top < vh + 80 && sr.bottom > -80) {
+            const p = Math.max(0, Math.min(1, (vh * 0.96 - sr.top) / Math.max(1, vh * 0.86)));
+            const e = 1 - Math.pow(1 - p, 2.4);
+            satHeroBox.style.opacity = (0.2 + 0.8 * e).toFixed(3);
+            satHeroBox.style.transform = `translate3d(0, ${((1 - e) * 44).toFixed(1)}px, 0)`;
+          }
+        }
       }
 
       stepEls.forEach((el, idx) => el.classList.toggle("on", idx === active));
@@ -6269,6 +6844,13 @@
       }
     });
 
+    if (document.body) {
+      document.body.classList.toggle(
+        "nav-dark",
+        Boolean(viz1 && viz1.classList.contains("on-globe")) || satCoversNav || footCoversNav
+      );
+    }
+
     updateProgress();
   }
 
@@ -6285,6 +6867,13 @@
     );
     walkwayIo.observe(groups[0].w);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && walkwayVisible && walkwayLifeActive && !walkwayLifeRaf) {
+      walkwayLastTs = performance.now();
+      walkwayLifeRaf = requestAnimationFrame(tickWalkwayLife);
+    }
+  });
 
   const requestSync = () => {
     if (!rafId) rafId = requestAnimationFrame(sync);
@@ -6325,6 +6914,7 @@
 
     const SVG_NS = "http://www.w3.org/2000/svg";
     const HERO_COLORS = ["#e56a82", "#4e90e0", "#3aa896", "#eb8c3f", "#8c78d6"];
+    const HERO_HAIR_COLORS = ["#b5405c", "#2c65b5", "#1f786b", "#b85d19", "#5e4aa8"];
     const HERO_ROADS = [
       {
         scale: 0.92,
@@ -6364,16 +6954,8 @@
       }
     ];
 
-    const HP_INNER =
-      '<g class="hp-lean"><g transform="translate(-12 -39)"><g class="bob">' +
-      '<circle class="hd" cx="12" cy="6" r="5.5"/>' +
-      '<rect x="4" y="13" width="16" height="15" rx="6"/>' +
-      '<rect class="am a1" x="5.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
-      '<rect class="am a2" x="15.2" y="16" width="3.6" height="12.5" rx="1.8"/>' +
-      '<rect class="lg l" x="6.5" y="24" width="4.5" height="15" rx="2"/>' +
-      '<rect class="lg r" x="13" y="24" width="4.5" height="15" rx="2"/>' +
-      '<g class="ph-prop"><rect class="ph-case" x="16.4" y="14.5" width="4.8" height="7.4" rx="1.1"/></g>' +
-      "</g></g></g>";
+    const buildHeroInner = (idx) =>
+      `<g class="hp-lean"><g transform="translate(-12 -39)">${buildPersonInner(idx)}</g></g>`;
 
     function pickHeroSpeed(onPhone) {
       if (onPhone) return 0.032 + Math.random() * 0.022;
@@ -6431,13 +7013,14 @@
     ];
 
     const now0 = performance.now();
-    const actors = seeds.map((sd) => {
+    const actors = seeds.map((sd, idx) => {
       const road = HERO_ROADS[sd.road];
       const g = document.createElementNS(SVG_NS, "g");
       g.setAttribute("class", "hero-p");
       g.setAttribute("fill", HERO_COLORS[sd.col]);
+      g.style.setProperty("--hair-col", HERO_HAIR_COLORS[sd.col]);
       g.style.setProperty("--ph", (-Math.random() * 0.6).toFixed(2) + "s");
-      g.innerHTML = HP_INNER;
+      g.innerHTML = buildHeroInner(idx);
       layer.appendChild(g);
 
       const laneY = 7 + Math.random() * (road.roadH - 13);

@@ -67,10 +67,9 @@
     dotsMapTitle: "두 지역에 100명 중 51명이 집중",
     dotsMapCap: "2026년 4월 · 아이콘 1명 ≈ 유학생 약 3,000명",
     rankingHead: "순위",
-    vs2016: (sign, growth) => `2016년 대비 ${sign}${growth}%`,
     womenLabel: "여성",
     menLabel: "남성",
-    mapMetaFull: (sign, growth, w, m) => `2016년 대비 ${sign}${growth}% · 여성 ${w}% · 남성 ${m}%`,
+    mapMetaFull: (w, m) => `여성 ${w}% · 남성 ${m}%`,
     studentsCount: (num, share) => `<strong>${num}</strong>명 (${share}%)`,
     provAria: (name, num) => `${name}: 유학생 ${num}명`,
     closeRegion: "지역 정보 닫기",
@@ -111,6 +110,8 @@
     backBtn: "← 돌아가기",
     backAria: "요약으로 돌아가기",
     barCountLabel: (yr, num) => (yr ? `${yr}년 · ${num}명` : `${num}명`),
+    barYearLabel: (yr) => `${yr}년`,
+    barStudentsLabel: (num) => `${num}명`,
     chapters: {
       intro: "도입",
       history: "추이",
@@ -133,10 +134,9 @@
     dotsMapTitle: "Two regions host 51 in 100 students",
     dotsMapCap: "April 2026 · each icon is about 3,000 students",
     rankingHead: "Ranking",
-    vs2016: (sign, growth) => `${sign}${growth}% vs 2016`,
     womenLabel: "women",
     menLabel: "men",
-    mapMetaFull: (sign, growth, w, m) => `${sign}${growth}% vs 2016 · ${w}% women · ${m}% men`,
+    mapMetaFull: (w, m) => `${w}% women · ${m}% men`,
     studentsCount: (num, share) => `<strong>${num}</strong> ${num === "1" ? "student" : "students"} (${share}%)`,
     provAria: (name, num) => `${name}: ${num} students`,
     closeRegion: "Close region details",
@@ -170,7 +170,9 @@
     drillMoreFoot: "Source: KEDI 2026 international student statistics (191 countries total). Press Esc or tap × to close.",
     backBtn: "← Back",
     backAria: "Back to summary",
-    barCountLabel: (yr, num) => (yr ? `${yr} · ${num}` : num),
+    barCountLabel: (yr, num) => (yr ? `${yr} · ${num} Students` : `${num} Students`),
+    barYearLabel: (yr) => `${yr}`,
+    barStudentsLabel: (num) => `${num} Students`,
     chapters: null
   };
 
@@ -232,13 +234,16 @@
      1. Translate Static DOM Copy in index.html
      ======================================================================== */
   document.title = "유학생 100명으로 본 한국: 누가 한국에서 공부할까";
+  const koDesc =
+    "2026년 4월 기준 한국 고등교육기관에 재학 중인 외국인 유학생 307,464명의 국적, 학위, 지역, 캠퍼스, 서울 생활 만족도를 살펴보는 인터랙티브 스토리텔링.";
   const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute(
-      "content",
-      "2026년 4월 기준 한국 고등교육기관에 재학 중인 외국인 유학생 307,464명의 국적, 학위, 지역, 캠퍼스, 서울 생활 만족도를 살펴보는 인터랙티브 스토리텔링."
-    );
-  }
+  if (metaDesc) metaDesc.setAttribute("content", koDesc);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute("content", document.title);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc) ogDesc.setAttribute("content", koDesc);
+  const langToggleEl = document.getElementById("langToggle");
+  if (langToggleEl) langToggleEl.setAttribute("aria-label", "언어 전환");
 
   const chapHandle = document.getElementById("chapHandle");
   if (chapHandle) chapHandle.setAttribute("aria-label", "챕터 내비게이션 열기");
@@ -381,7 +386,7 @@
     },
     {
       h: "2024~2025: 좁혀진 격차",
-      t: `베트남은 2023년 ${P("43,361명", "o")}에서 2025년 ${P("75,144명", "v")}으로 뛰어오르며 중국(${P("76,541명", "c")})을 턱밑까지 추격했습니다.`
+      t: `베트남은 2023년 ${P("43,361명", "v")}에서 2025년 ${P("75,144명", "v")}으로 뛰어오르며 중국(${P("76,541명", "c")})을 턱밑까지 추격했습니다.`
     },
     {
       h: "2026: 베트남, 1위에 올라서다",
@@ -389,7 +394,7 @@
     },
     {
       h: "다른 국가들도 함께 늘고 있다",
-      t: `2010년 이후 우즈베키스탄은 ${P("427명", "u")}에서 ${P("20,876명", "c")}으로 늘었고, 네팔(${P("20,118명", "l")})·몽골(${P("17,189명", "o")})·미얀마(${P("11,372명", "v")})가 이끄는 기타 국가 전체도 ${P("22,006명", "u")}에서 ${P("110,864명", "o")}으로 급증했습니다. ‘기타 국가’를 클릭해 2026년 세부 현황을 확인해 보세요.`
+      t: `2010년 이후 우즈베키스탄은 ${P("427명", "u")}에서 ${P("20,876명", "u")}으로 늘었고, 네팔(${P("20,118명", "l")})·몽골(${P("17,189명", "o")})·미얀마(${P("11,372명", "v")})가 이끄는 기타 국가 전체도 ${P("22,006명", "o")}에서 ${P("110,864명", "o")}으로 급증했습니다. ‘기타 국가’를 클릭해 2026년 세부 현황을 확인해 보세요.`
     }
   ];
 
@@ -503,7 +508,7 @@
     },
     {
       h: "서울은 100명 중 69명이 여성",
-      t: `서울에는 총 96,078명의 외국인 유학생이 공부하고 있으며, 이 중 100명당 ${K("v", "69명")}(66,100명)이 여성입니다.`,
+      t: `서울에는 총 96,078명의 외국인 유학생이 공부하고 있으며, 이 중 100명 중 ${K("v", "69명")}(66,100명)이 여성입니다.`,
       lg: GEN_KO
     },
     {
@@ -529,11 +534,11 @@
     },
     {
       h: "2,500명 중 1,875명이 서울 정주 희망",
-      t: `서울 거주 외국인 2,500명을 대상으로 한 2025 서울서베이에서 ${K("u", "1,875명")}(75.0%)이 앞으로도 서울에 계속 살고 싶다고 답했습니다. 전년(56%)보다 19%포인트 상승한 수치입니다.`,
+      t: `서울 거주 외국인 2,500명을 대상으로 한 2025 서울서베이에서 ${K("u", "1,875명")}(75.0%)이 계속 거주할 의향을 밝혔고(전년 56%), ${K("c", "2,045명")}(81.8%)은 한국 거주를 추천한다고 답했습니다.`,
       title: "서울에 사는 외국인들은 어떻게 느낄까?",
       cap: "2025 서울서베이 · 외국인 2,500명 조사 · 아이콘 1명 = 25명",
       sidePie: {
-        item: ["추천 의향", 2045, "c", "2,045명", "81.8%", "지인에게 서울 거주를 추천할 의향"]
+        item: ["한국 거주 추천", 2045, "c", "2,045명", "81.8%", "지인에게 한국 거주를 추천할 의향"]
       },
       lg: [
         ["u", "계속 거주 희망"],
@@ -543,34 +548,36 @@
     {
       h: "서울 생활에 대한 높은 만족도",
       t: `2025 서울서베이(외국인 2,500명)에서 전반적인 삶의 질 만족도는 10점 만점에 ${K("u", "7.62점")}으로 높아졌으며, 교육환경(${K("c", "7.86점")}), 복지·서비스(${K("o", "7.69점")}), 도시 안전(${K("l", "7.60점")}) 순으로 높았습니다.`,
-      pies: {
-        unit: "10점 만점",
+      bars: {
         title: "삶의 질 만족도",
         cap: "2025 서울서베이 · 10점 척도",
-        items: [
-          ["전반적 만족", 7.62, "u", "7.62", "7.62", "전반적인 서울 삶의 질"],
-          ["교육 환경", 7.86, "c", "7.86", "7.86", "교육 및 학습 환경"],
-          ["복지 서비스", 7.69, "o", "7.69", "7.69", "사회복지 및 공공 서비스"],
-          ["도시 안전", 7.60, "l", "7.60", "7.60", "일상적인 도시 안전"]
+        rows: [
+          ["전반적", 7.62, "u", "7.62 / 10", "전반적인 서울 삶의 질"],
+          ["교육", 7.86, "c", "7.86 / 10", "교육 및 학습 환경"],
+          ["복지", 7.69, "o", "7.69 / 10", "사회복지 및 공공 서비스"],
+          ["안전", 7.60, "l", "7.60 / 10", "일상적인 도시 안전"]
         ]
       }
     },
     {
       h: "여전히 남아 있는 일상의 장벽",
       t: `하지만 조사 대상 2,500명 중 ${K("v", "31.3%")}는 공공·행정기관 이용의 어려움을, ${K("l", "31.1%")}는 경제활동·취업 기회의 장벽을, ${K("m", "31.0%")}는 보육·교육의 어려움을 호소합니다.`,
-      pies: {
-        unit: "2,500명 중",
-        title: "일상 속 어려움",
-        cap: "2025 서울서베이 · 응답 외국인 2,500명 기준 비율",
-        items: [
-          ["행정 장벽", 31.3, "v", "약 783명", "31.3%", "공공·행정기관 이용 어려움"],
-          ["취업·경제", 31.1, "l", "약 778명", "31.1%", "취업 및 경제활동 기회의 어려움"],
-          ["보육·교육", 31.0, "m", "775명", "31.0%", "자녀 보육 및 교육 어려움"]
-        ]
-      }
+      title: "일상 속 어려움",
+      cap: "2025 서울서베이 · 응답 외국인 2,500명 기준 · 아이콘 1명 ≈ 25명",
+      customVals: ["약 783명 (31.3%)", "약 778명 (31.1%)", "775명 (31.0%)"],
+      subDescs: [
+        "공공·행정기관 이용 어려움",
+        "취업 및 경제활동 기회의 어려움",
+        "자녀 보육 및 교육 어려움"
+      ],
+      lg: [
+        ["v", "행정 장벽"],
+        ["l", "취업·경제"],
+        ["m", "보육·교육"]
+      ]
     },
     {
-      h: "연결되어 있지만, 지역사회엔 덜 뿌리내린",
+      h: "연결되어 있지만, 지역사회와는 거리가 있다",
       t: `이웃과의 유대감은 모든 지표에서 하락했습니다. 이웃 돕기 의향은 41.1%(전년 45.4%), 이웃 인지 40.5%, 지역 문제 관심 39.0%, 동네 행사 참여는 38.1%로 내려갔습니다. 정기 모임에 참여하는 ${K("o", "77.8%")} 가운데서도 가장 많은 ${K("v", "31.6%")}가 출신국 친구들과의 모임에 머물러 있습니다.`,
       pie: {
         title: "외국인 주민의 모임 유형",
@@ -586,7 +593,7 @@
     },
     {
       h: `아이콘 <svg class="inline-person" viewBox="0 0 24 40" role="img" aria-label="사람 아이콘">${MINI_PERSON_SHAPES}</svg> 하나하나는 실제 사람입니다`,
-      t: "각 아이콘 뒤에는 새로운 언어를 배우고, 방을 구하고, 아르바이트를 하며 타국에서 삶을 일구는 한 사람이 있습니다. 이제 우리의 과제는 이들을 어떻게 뒷받침할 것인가입니다."
+      t: "각 아이콘 뒤에는 새로운 언어를 배우고, 방을 구하고, 아르바이트를 하며 타국에서 삶을 일구는 한 사람이 있습니다."
     }
   ];
 
@@ -598,6 +605,8 @@
     if (tr.title) step.title = tr.title;
     if (tr.cap) step.cap = tr.cap;
     if (tr.lg) step.lg = tr.lg;
+    if (tr.customVals) step.customVals = tr.customVals;
+    if (tr.subDescs) step.subDescs = tr.subDescs;
     if (tr.bars && step.bars) {
       step.bars.title = tr.bars.title;
       step.bars.cap = tr.bars.cap;
@@ -605,12 +614,6 @@
     }
     if (tr.sidePie && step.sidePie) {
       step.sidePie.item = tr.sidePie.item;
-    }
-    if (tr.pies && step.pies) {
-      step.pies.unit = tr.pies.unit;
-      step.pies.title = tr.pies.title;
-      step.pies.cap = tr.pies.cap;
-      step.pies.items = tr.pies.items;
     }
     if (tr.pie && step.pie) {
       step.pie.title = tr.pie.title;

@@ -234,7 +234,7 @@
     },
     {
       h: "2024–2025: the gap closes",
-      t: `Vietnam leaps from ${P("43,361", "o")} in 2023 to ${P("75,144", "v")} in 2025, almost level with China’s ${P("76,541", "c")}.`,
+      t: `Vietnam leaps from ${P("43,361", "v")} in 2023 to ${P("75,144", "v")} in 2025, almost level with China’s ${P("76,541", "c")}.`,
       lim: 2026,
       mode: "l",
       yr: 15,
@@ -252,7 +252,7 @@
     },
     {
       h: "Everyone else is rising too",
-      t: `Since 2010, Uzbekistan grew from ${P("427", "u")} to ${P("20,876", "c")}, and all other countries combined — led in 2026 by Nepal (${P("20,118", "l")}), Mongolia (${P("17,189", "o")}) and Myanmar (${P("11,372", "v")}) — rose from ${P("22,006", "u")} to ${P("110,864", "o")}. Click “Others” to see the full 2026 breakdown.`,
+      t: `Since 2010, Uzbekistan grew from ${P("427", "u")} to ${P("20,876", "u")}, and all other countries combined — led in 2026 by Nepal (${P("20,118", "l")}), Mongolia (${P("17,189", "o")}) and Myanmar (${P("11,372", "v")}) — rose from ${P("22,006", "o")} to ${P("110,864", "o")}. Click “Others” to see the full 2026 breakdown.`,
       lim: 2026,
       mode: "l",
       yr: 16,
@@ -411,14 +411,14 @@
     },
     {
       h: "1,875 of 2,500 want to stay in Seoul",
-      t: `In the 2025 Seoul Survey of 2,500 foreign residents, ${K("u", "1,875")} (75.0%) said they plan to keep living in Seoul — up 19 percentage points from 56% a year earlier.`,
+      t: `In the 2025 Seoul Survey of 2,500 foreign residents, ${K("u", "1,875")} (75.0%) plan to keep living in Seoul — up 19 percentage points from 56% a year earlier — and ${K("c", "2,045")} (81.8%) would recommend living in Korea.`,
       title: "How do foreign residents feel in Seoul?",
       cap: "2025 Seoul Survey · 2,500 foreign residents · each icon is 25 residents",
       scale: 25,
       side: "left",
       sidePie: {
         max: 2500,
-        item: ["Recommend", 2045, "c", "2,045", "81.8%", "Would recommend living in Seoul"]
+        item: ["Recommend living in Korea", 2045, "c", "2,045", "81.8%", "Would recommend living in Korea"]
       },
       a: [["u", 75], ["n", 25]],
       lg: [
@@ -430,16 +430,16 @@
       h: "High satisfaction with Seoul life",
       t: `In the 2025 Seoul Survey of 2,500 foreign residents, overall quality of life rose to ${K("u", "7.62")} out of 10 — led by education (${K("c", "7.86")}), welfare (${K("o", "7.69")}) and safety (${K("l", "7.60")}).`,
       side: "right",
-      pies: {
+      bars: {
         max: 10,
-        unit: "out of 10",
+        scaleTrack: true,
         title: "Quality of life satisfaction",
         cap: "2025 Seoul Survey · 10-point scale",
-        items: [
-          ["Overall", 7.62, "u", "7.62", "7.62", "Overall quality of life"],
-          ["Education", 7.86, "c", "7.86", "7.86", "Educational environment"],
-          ["Welfare", 7.69, "o", "7.69", "7.69", "Social welfare & services"],
-          ["Safety", 7.60, "l", "7.60", "7.60", "Everyday urban safety"]
+        rows: [
+          ["Overall", 7.62, "u", "7.62 / 10", "Overall quality of life"],
+          ["Education", 7.86, "c", "7.86 / 10", "Educational environment"],
+          ["Welfare", 7.69, "o", "7.69 / 10", "Social welfare & services"],
+          ["Safety", 7.60, "l", "7.60 / 10", "Everyday urban safety"]
         ]
       },
       lg: []
@@ -447,19 +447,24 @@
     {
       h: "Everyday hurdles remain",
       t: `Yet out of the 2,500 residents surveyed, ${K("v", "31.3%")} still cite difficulties with public administration, ${K("l", "31.1%")} with economic opportunities, and ${K("m", "31.0%")} with childcare and education.`,
+      title: "Everyday difficulties",
+      cap: "2025 Seoul Survey · share of 2,500 foreign residents · each icon is ~25 residents",
       side: "left",
-      pies: {
-        max: 100,
-        unit: "of 2,500",
-        title: "Everyday difficulties",
-        cap: "2025 Seoul Survey · share of 2,500 foreign residents",
-        items: [
-          ["Admin hurdles", 31.3, "v", "~783", "31.3%", "Difficulty with public admin offices"],
-          ["Job hurdles", 31.1, "l", "~778", "31.1%", "Difficulty with economic opportunities"],
-          ["Childcare & edu", 31.0, "m", "775", "31.0%", "Difficulty with childcare and education"]
-        ]
-      },
-      lg: []
+      walkIn: true,
+      hurdleProps: true,
+      colorVals: true,
+      customVals: ["~783 (31.3%)", "~778 (31.1%)", "775 (31.0%)"],
+      subDescs: [
+        "Difficulty with public admin offices",
+        "Difficulty with economic opportunities",
+        "Difficulty with childcare and education"
+      ],
+      a: [["v", 31], ["l", 31], ["m", 31]],
+      lg: [
+        ["v", "Admin hurdles"],
+        ["l", "Job hurdles"],
+        ["m", "Childcare&nbsp;&amp;<br>education"]
+      ]
     },
     {
       h: "Connected, yet less rooted locally",
@@ -480,7 +485,7 @@
     },
     {
       h: `Every <svg class="inline-person" viewBox="0 0 24 40" role="img" aria-label="person icon">${MINI_PERSON_SHAPES}</svg> is a real person`,
-      t: "Behind each icon is someone learning a language, finding a room, working part-time and building a life far from home. The question now is how to support them.",
+      t: "Behind each icon is someone learning a language, finding a room, working part-time and building a life far from home.",
       scene: "walkways",
       alive: true,
       wide: true,
