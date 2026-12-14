@@ -1,4 +1,4 @@
-# 100 Students: Who Studies in Korea
+# International Students in Korea
 
 An interactive scrollytelling data visualization exploring the 307,464 international students enrolled in South Korean higher education in April 2026 — who they are, where they come from, what they study, and where they live.
 
