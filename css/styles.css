@@ -1,4 +1,6 @@
 /* ==========================================================================
+   International Students in Korea — Stylesheet
+   Copyright © 2026 Camila Saldivia. All rights reserved.
    Theme Tokens & Base Reset (Luminous Architectural Pastel + Granulated Palette)
    ========================================================================== */
 :root {
@@ -158,11 +160,29 @@ body::after {
   pointer-events: auto;
 }
 
-.chap-nav-zone:hover,
 .chap-nav-zone:focus-within,
 .chap-nav-zone.is-open {
   height: auto;
   padding-bottom: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chap-nav-zone:hover {
+    height: auto;
+    padding-bottom: 14px;
+  }
+
+  .chap-nav-zone:hover .chap-handle {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+    pointer-events: none;
+  }
+
+  .chap-nav-zone:hover .chap-nav {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .chap-handle {
@@ -199,7 +219,6 @@ body::after {
   opacity: 0.65;
 }
 
-.chap-nav-zone:hover .chap-handle,
 .chap-nav-zone:focus-within .chap-handle,
 .chap-nav-zone.is-open .chap-handle {
   opacity: 0;
@@ -234,6 +253,8 @@ body::after {
   pointer-events: none;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, background 0.35s ease, border-color 0.35s ease;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -241,7 +262,6 @@ body::after {
   display: none;
 }
 
-.chap-nav-zone:hover .chap-nav,
 .chap-nav-zone:focus-within .chap-nav,
 .chap-nav-zone.is-open .chap-nav {
   transform: translateY(0);
@@ -903,6 +923,37 @@ footer .sources {
 
 footer .sources b {
   color: rgba(253, 251, 248, 0.88);
+}
+
+footer .credits {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: clamp(720px, 60vw, 1020px);
+  margin: 20px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(253, 251, 248, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: clamp(11.5px, 0.45vw + 5.5px, 14px);
+  line-height: 1.55;
+  color: rgba(253, 251, 248, 0.56);
+}
+
+footer .credits p {
+  margin: 0;
+}
+
+footer .credits .copyright {
+  font-weight: 600;
+  color: rgba(253, 251, 248, 0.84);
+  letter-spacing: 0.01em;
+}
+
+footer .credits b {
+  color: rgba(253, 251, 248, 0.82);
 }
 
 /* ==========================================================================
@@ -2970,6 +3021,12 @@ path.prov:not(.sprov):hover {
   touch-action: none;
 }
 
+@media (pointer: coarse) {
+  #globeCanvas {
+    touch-action: pan-y;
+  }
+}
+
 #globeCanvas.grabbing {
   cursor: grabbing;
 }
@@ -3099,7 +3156,7 @@ path.prov:not(.sprov):hover {
     opacity 0.5s ease;
   pointer-events: auto;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   z-index: 2;
@@ -5223,6 +5280,53 @@ path.prov:not(.sprov):hover {
 }
 
 @media (max-width: 760px) {
+  body::after {
+    opacity: 0.3;
+  }
+
+  .chap-handle,
+  .chap-nav,
+  .music-toggle,
+  .lang-toggle {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .chap-handle,
+  .music-toggle,
+  .lang-toggle {
+    background: rgba(253, 251, 248, 0.94);
+  }
+
+  .chap-nav {
+    max-width: calc(100vw - 16px);
+    background: rgba(253, 251, 248, 0.96);
+  }
+
+  body.nav-dark .chap-handle,
+  body.nav-dark .music-toggle,
+  body.nav-dark .lang-toggle {
+    background: rgba(15, 21, 44, 0.9);
+  }
+
+  body.nav-dark .chap-nav {
+    background: rgba(15, 21, 44, 0.94);
+  }
+
+  #globeCanvas {
+    touch-action: pan-y;
+  }
+
+  .chap-btn {
+    min-height: 32px;
+  }
+
+  .umode,
+  .lang-btn,
+  .music-toggle {
+    min-height: 30px;
+  }
+
   .viz {
     padding: max(calc(var(--nav-clear) + 48px), 12vh) 0 28vh;
   }
@@ -5328,6 +5432,9 @@ path.prov:not(.sprov):hover {
     top: auto;
     bottom: 27vh;
     width: min(90%, 340px);
+    max-height: 28vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 14px;
     transform: translate(-50%, 8px);
   }
@@ -5380,6 +5487,9 @@ path.prov:not(.sprov):hover {
     top: auto;
     bottom: 27vh;
     width: min(90%, 340px);
+    max-height: 28vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 14px;
     transform: translate(-50%, 8px);
   }
@@ -5400,6 +5510,9 @@ path.prov:not(.sprov):hover {
     top: auto;
     bottom: 24vh;
     width: min(90%, 340px);
+    max-height: 28vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 14px;
     transform: translate(-50%, 8px);
   }
@@ -5632,10 +5745,13 @@ path.prov:not(.sprov):hover {
 
   .chap-handle {
     left: 10px;
+    max-width: calc(100vw - 156px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     transform: none;
   }
 
-  .chap-nav-zone:hover .chap-handle,
   .chap-nav-zone:focus-within .chap-handle,
   .chap-nav-zone.is-open .chap-handle {
     transform: translateY(-10px);
@@ -5650,6 +5766,25 @@ path.prov:not(.sprov):hover {
   .stage.shift-l {
     --sw: min(98%, calc(48vh * 1.161));
     width: var(--sw);
+  }
+
+  .stage.has-side-pie {
+    --sw: min(92%, calc(40vh * 1.161));
+    width: var(--sw);
+    left: calc(-0.2084 * var(--sw));
+  }
+
+  .gl:has(.gl-sub) {
+    max-width: 32.5%;
+    font-size: 9.5px;
+  }
+
+  .gl:has(.gl-sub) b {
+    font-size: 0.96em;
+  }
+
+  .gl-sub {
+    font-size: 8.5px;
   }
 
   .legend button {

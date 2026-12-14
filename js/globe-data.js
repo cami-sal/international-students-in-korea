@@ -1,3 +1,7 @@
+/*!
+ * International Students in Korea — 3D Globe Geographic & Country Dataset
+ * Copyright © 2026 Camila Saldivia. All rights reserved.
+ */
 (() => {
   "use strict";
 

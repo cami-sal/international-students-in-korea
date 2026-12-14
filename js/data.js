@@ -1,3 +1,8 @@
+/*!
+ * International Students in Korea — Datasets & Narrative Steps
+ * Copyright © 2026 Camila Saldivia. All rights reserved.
+ * Data: Ministry of Education / KEDI (1999–2026), KOSTAT (2018), Seoul Survey (2025).
+ */
 (() => {
   "use strict";
 

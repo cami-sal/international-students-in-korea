@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  International Students in Korea — Interactive Data Visualization
+  Copyright © 2026 Camila Saldivia. All rights reserved.
+  Data Sources: Ministry of Education & KEDI/KESS (1999–2026), KOSTAT (2018), Seoul Survey (2025).
+  Typography: Fraunces, DM Sans, Noto Sans KR (Google Fonts).
+-->
 <html lang="en">
 
 <head>
@@ -6,12 +12,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>International Students in Korea</title>
   <meta name="description"
-    content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
+    content="Explore South Korea’s 307,464 international students in 2026 through interactive charts, maps, a 3D globe, all 389 host campuses, and Seoul life satisfaction data.">
+  <meta name="keywords"
+    content="international students in Korea, study in Korea, Korean higher education, KEDI 2026 statistics, Korean universities, data visualization, scrollytelling, Seoul Survey, 한국 외국인 유학생">
+  <meta name="author" content="Camila Saldivia">
+  <meta name="copyright" content="Copyright © 2026 Camila Saldivia. All rights reserved.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#f9f6f1">
+  <meta name="color-scheme" content="light">
+  <link rel="alternate" hreflang="en" href="./index.html">
+  <link rel="alternate" hreflang="ko" href="./index.html?lang=ko">
+  <link rel="alternate" hreflang="x-default" href="./index.html">
+  <meta property="og:site_name" content="International Students in Korea">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
   <meta property="og:title" content="International Students in Korea">
   <meta property="og:description"
-    content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
+    content="Explore South Korea’s 307,464 international students in 2026 through interactive charts, maps, a 3D globe, all 389 host campuses, and Seoul life satisfaction data.">
   <meta property="og:image" content="./thumbnail.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -20,8 +38,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="International Students in Korea">
   <meta name="twitter:description"
-    content="An interactive scrollytelling visualization exploring the 307,464 international students enrolled in Korean higher education in April 2026.">
+    content="Explore South Korea’s 307,464 international students in 2026 through interactive charts, maps, a 3D globe, all 389 host campuses, and Seoul life satisfaction data.">
   <meta name="twitter:image" content="./thumbnail.jpg">
+  <meta name="twitter:image:alt" content="International Students in Korea interactive visualization preview">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +48,58 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "International Students in Korea",
+      "headline": "If Korea’s international students were a class of 100…",
+      "description": "An interactive scrollytelling data visualization exploring the 307,464 international students enrolled in South Korean higher education in April 2026 — growth since 1999, 191 origin countries, degree levels, funding, all 389 host campuses, provincial distribution, and Seoul life satisfaction.",
+      "inLanguage": ["en", "ko"],
+      "image": "./thumbnail.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Camila Saldivia"
+      },
+      "creator": {
+        "@type": "Person",
+        "name": "Camila Saldivia"
+      },
+      "copyrightHolder": {
+        "@type": "Person",
+        "name": "Camila Saldivia"
+      },
+      "copyrightYear": 2026,
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-14",
+      "keywords": [
+        "International Students in Korea",
+        "Korean Higher Education",
+        "KEDI Statistics 2026",
+        "Study in South Korea",
+        "Data Visualization",
+        "Scrollytelling"
+      ],
+      "isBasedOn": [
+        {
+          "@type": "Dataset",
+          "name": "Annual International Student Statistics in Korean Higher Education (1999–2026)",
+          "creator": {
+            "@type": "Organization",
+            "name": "Ministry of Education & Korean Educational Development Institute (KEDI / KESS)"
+          }
+        },
+        {
+          "@type": "Dataset",
+          "name": "2025 Seoul Survey (Foreign Residents)",
+          "creator": {
+            "@type": "Organization",
+            "name": "Seoul Metropolitan Government"
+          }
+        }
+      ]
+    }
+  </script>
 </head>
 
 <body>
@@ -1597,6 +1668,12 @@
       figures come from the 2025 Seoul Survey (Seoul Metropolitan Government, 2,500 foreign residents, reported February
       2026 by Etoday, Chosun Ilbo and The Korea Times). Icons are rounded to 100 using largest-remainder rounding as a
       visual simplification.</p>
+    <div class="credits" id="footerCredits">
+      <p class="copyright">© 2026 Camila Saldivia. All rights reserved.</p>
+      <p class="credit-note"><b>Credits:</b> Concept, design, data visualization &amp; development by Camila Saldivia ·
+        Public data from Ministry of Education / KEDI, KOSTAT &amp; Seoul Metropolitan Government · Typefaces: Fraunces,
+        DM Sans &amp; Noto Sans KR.</p>
+    </div>
   </footer>
 
   <script defer src="./js/data.js"></script>

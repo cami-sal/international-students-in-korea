@@ -1,3 +1,7 @@
+/*!
+ * International Students in Korea — Korean Localization (ko)
+ * Copyright © 2026 Camila Saldivia. All rights reserved.
+ */
 (() => {
   "use strict";
 
@@ -242,6 +246,14 @@
   if (ogTitle) ogTitle.setAttribute("content", document.title);
   const ogDesc = document.querySelector('meta[property="og:description"]');
   if (ogDesc) ogDesc.setAttribute("content", koDesc);
+  const ogSite = document.querySelector('meta[property="og:site_name"]');
+  if (ogSite) ogSite.setAttribute("content", document.title);
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+  if (ogLocale) ogLocale.setAttribute("content", "ko_KR");
+  const twTitle = document.querySelector('meta[name="twitter:title"]');
+  if (twTitle) twTitle.setAttribute("content", document.title);
+  const twDesc = document.querySelector('meta[name="twitter:description"]');
+  if (twDesc) twDesc.setAttribute("content", koDesc);
   const langToggleEl = document.getElementById("langToggle");
   if (langToggleEl) langToggleEl.setAttribute("aria-label", "언어 전환");
 
@@ -337,6 +349,13 @@
       "시도 경계는 통계청(KOSTAT, 2018) 자료를 시각화에 맞게 단순화했습니다. " +
       "서울 거주 외국인의 만족도, 정주 의향, 생활 애로사항 및 지역사회 유대 수치는 2025 서울서베이(서울특별시, 외국인 2,500명 조사, 2026년 2월 이투데이·조선일보·코리아타임스 보도)를 인용했습니다. " +
       "100명 아이콘은 직관적인 비교를 위해 최대잔여법(largest-remainder)으로 반올림했습니다.";
+  }
+  const footerCredits = document.getElementById("footerCredits");
+  if (footerCredits) {
+    footerCredits.innerHTML =
+      '<p class="copyright">© 2026 Camila Saldivia. All rights reserved.</p>' +
+      '<p class="credit-note"><b>크레딧:</b> 기획·디자인·데이터 시각화·개발: Camila Saldivia · ' +
+      "공공데이터 출처: 교육부·한국교육개발원(KEDI), 통계청(KOSTAT), 서울특별시 · 서체: Fraunces, DM Sans, Noto Sans KR.</p>";
   }
 
   /* ========================================================================

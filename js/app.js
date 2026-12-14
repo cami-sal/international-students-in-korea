@@ -1,3 +1,7 @@
+/*!
+ * International Students in Korea — Interactive Visualization Engine
+ * Copyright © 2026 Camila Saldivia. All rights reserved.
+ */
 (() => {
   "use strict";
 
@@ -498,9 +502,21 @@
     syncMapRankState(selectedProv, null);
   }
 
+  const MAP_HTML_CACHE = Object.create(null);
+
   function drawMap(key) {
     selectedProv = null;
     renderMapInfo(null);
+
+    const sameKey = mapEl.dataset.k === key && mapEl.childElementCount > 0;
+    if (sameKey) {
+      mapEl.querySelectorAll(".prov.sel, .prov.muted").forEach((el) => {
+        el.classList.remove("sel", "muted");
+        el.setAttribute("aria-pressed", "false");
+      });
+      setOutline("sprov-hl-sel", null);
+      setOutline("sprov-hl-hov", null);
+    }
 
     const outlinesHtml =
       `<g class="map-outlines" transform="translate(${SMOOTH_OX} 0)" aria-hidden="true">` +
@@ -509,46 +525,50 @@
       `</g>`;
 
     if (key === "dots") {
-      mapEl.setAttribute("viewBox", "-60 0 440 379");
-      const total2026 = Object.values(PR).reduce((a, v) => a + v[1], 0);
-      const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(false);
-      const dotsDefs = `<defs>${clipDef}</defs>`;
-      const bordersHtml = buildPuzzleBorders("dots");
+      if (!sameKey) {
+        if (!MAP_HTML_CACHE.dots) {
+          const total2026 = Object.values(PR).reduce((a, v) => a + v[1], 0);
+          const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(false);
+          const dotsDefs = `<defs>${clipDef}</defs>`;
+          const bordersHtml = buildPuzzleBorders("dots");
 
-      const shapesHtml =
-        `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
-        `<g class="map-provs">` +
-        MAP_ORDER.map(
-          (n) =>
-            `<path class="sprov prov" data-n="${n}" data-g="${dotsRegionKey(n)}" d="${SMOOTH_MP[n]}" fill-rule="evenodd" role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(I18N.prov(n), PR[n][1].toLocaleString(UI.locale))}"/>`
-        ).join("") +
-        `</g>` +
-        decorHtml +
-        bordersHtml +
-        towerHtml +
-        `</g>`;
+          const shapesHtml =
+            `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
+            `<g class="map-provs">` +
+            MAP_ORDER.map(
+              (n) =>
+                `<path class="sprov prov" data-n="${n}" data-g="${dotsRegionKey(n)}" d="${SMOOTH_MP[n]}" fill-rule="evenodd" role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(I18N.prov(n), PR[n][1].toLocaleString(UI.locale))}"/>`
+            ).join("") +
+            `</g>` +
+            decorHtml +
+            bordersHtml +
+            towerHtml +
+            `</g>`;
 
-      const pillsHtml = Object.entries(SMOOTH_PILLS)
-        .map(([n, [px, py, pw, side]]) => {
-          const [cx, cy] = [MC[n][0] + SMOOTH_OX, MC[n][1]];
-          const pct = Math.round((PR[n][1] / total2026) * 100);
-          const pctText = pct > 0 ? ` ${pct}%` : "";
-          const gAttr = ` data-g="${dotsRegionKey(n)}"`;
-          const lx = side === "left" ? px + pw : px;
-          const ly = py + 10.5;
-          const dispName = I18N.prov(n);
-          return (
-            `<g class="spill prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(dispName, PR[n][1].toLocaleString(UI.locale))}">` +
-            `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
-            `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
-            `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
-            `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName}${pctText}</text>` +
-            `</g>`
-          );
-        })
-        .join("");
-
-      mapEl.innerHTML = dotsDefs + shapesHtml + outlinesHtml + pillsHtml;
+          const pillsHtml = Object.entries(SMOOTH_PILLS)
+            .map(([n, [px, py, pw, side]]) => {
+              const [cx, cy] = [MC[n][0] + SMOOTH_OX, MC[n][1]];
+              const pct = Math.round((PR[n][1] / total2026) * 100);
+              const pctText = pct > 0 ? ` ${pct}%` : "";
+              const gAttr = ` data-g="${dotsRegionKey(n)}"`;
+              const lx = side === "left" ? px + pw : px;
+              const ly = py + 10.5;
+              const dispName = I18N.prov(n);
+              return (
+                `<g class="spill prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${UI.provAria(dispName, PR[n][1].toLocaleString(UI.locale))}">` +
+                `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
+                `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
+                `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
+                `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName}${pctText}</text>` +
+                `</g>`
+              );
+            })
+            .join("");
+          MAP_HTML_CACHE.dots = dotsDefs + shapesHtml + outlinesHtml + pillsHtml;
+        }
+        mapEl.setAttribute("viewBox", "-60 0 440 379");
+        mapEl.innerHTML = MAP_HTML_CACHE.dots;
+      }
       defaultMapCap = DOTS_MAP_CAP;
       legend.classList.add("has-title");
       stage.classList.add("has-map-title");
@@ -560,66 +580,71 @@
     }
 
     const M = MET[key];
-    const ns = Object.keys(MP);
-    const vs = ns.map(M.v);
-    const lo = Math.min(...vs);
-    const hi = Math.max(...vs);
+    if (!sameKey) {
+      if (!MAP_HTML_CACHE[key]) {
+        const ns = Object.keys(MP);
+        const vs = ns.map(M.v);
+        const lo = Math.min(...vs);
+        const hi = Math.max(...vs);
 
-    // Clean, airy flat pastel fills matching the illustrated Seoul & Chungbuk stickers
-    const col = (v) => {
-      if (M.div) {
-        if (v < 50) {
-          const t = Math.min(1, (50 - v) / 12);
-          return lerpColor("#f9f6f0", "#4d95ea", 0.14 + 0.28 * t);
-        }
-        const t = Math.min(1, (v - 50) / 20);
-        return lerpColor("#f9f6f0", "#e7637f", 0.14 + 0.28 * t);
+        // Clean, airy flat pastel fills matching the illustrated Seoul & Chungbuk stickers
+        const col = (v) => {
+          if (M.div) {
+            if (v < 50) {
+              const t = Math.min(1, (50 - v) / 12);
+              return lerpColor("#f9f6f0", "#4d95ea", 0.14 + 0.28 * t);
+            }
+            const t = Math.min(1, (v - 50) / 20);
+            return lerpColor("#f9f6f0", "#e7637f", 0.14 + 0.28 * t);
+          }
+          const t = (v - lo) / (hi - lo);
+          return lerpColor(M.rg[0], M.rg[1], t);
+        };
+
+        const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(true);
+        const choroDefs = `<defs>${clipDef}</defs>`;
+        const bordersHtml = buildPuzzleBorders("women");
+
+        const shapesHtml =
+          `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
+          `<g class="map-provs">` +
+          MAP_ORDER.map((n) => {
+            const v = M.v(n);
+            const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
+            const dispName = I18N.prov(n);
+            return `<path class="sprov choro prov" data-n="${n}"${gAttr} d="${SMOOTH_MP[n]}" fill-rule="evenodd" style="fill:${col(v)}" role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${M.f(v)}"/>`;
+          }).join("") +
+          `</g>` +
+          decorHtml +
+          bordersHtml +
+          towerHtml +
+          `</g>`;
+
+        const pillsHtml = Object.entries(SMOOTH_PILLS)
+          .map(([n, [px, py, pw, side]]) => {
+            const [cx, cy] = [MC[n][0] + SMOOTH_OX, MC[n][1]];
+            const v = M.v(n);
+            const valText = M.f(v);
+            const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
+            const lx = side === "left" ? px + pw : px;
+            const ly = py + 10.5;
+            const dispName = I18N.prov(n);
+            return (
+              `<g class="spill choro prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${valText}">` +
+              `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
+              `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
+              `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
+              `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName} ${valText}</text>` +
+              `</g>`
+            );
+          })
+          .join("");
+
+        MAP_HTML_CACHE[key] = choroDefs + shapesHtml + outlinesHtml + pillsHtml;
       }
-      const t = (v - lo) / (hi - lo);
-      return lerpColor(M.rg[0], M.rg[1], t);
-    };
-
-    const { clipDef, decorHtml, towerHtml } = buildKoreaDecor(true);
-    const choroDefs = `<defs>${clipDef}</defs>`;
-    const bordersHtml = buildPuzzleBorders("women");
-
-    const shapesHtml =
-      `<g class="map-shapes-wrap" transform="translate(${SMOOTH_OX} 0)">` +
-      `<g class="map-provs">` +
-      MAP_ORDER.map((n) => {
-        const v = M.v(n);
-        const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
-        const dispName = I18N.prov(n);
-        return `<path class="sprov choro prov" data-n="${n}"${gAttr} d="${SMOOTH_MP[n]}" fill-rule="evenodd" style="fill:${col(v)}" role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${M.f(v)}"/>`;
-      }).join("") +
-      `</g>` +
-      decorHtml +
-      bordersHtml +
-      towerHtml +
-      `</g>`;
-
-    const pillsHtml = Object.entries(SMOOTH_PILLS)
-      .map(([n, [px, py, pw, side]]) => {
-        const [cx, cy] = [MC[n][0] + SMOOTH_OX, MC[n][1]];
-        const v = M.v(n);
-        const valText = M.f(v);
-        const gAttr = M.div ? ` data-g="${v >= 50 ? "v" : "c"}"` : "";
-        const lx = side === "left" ? px + pw : px;
-        const ly = py + 10.5;
-        const dispName = I18N.prov(n);
-        return (
-          `<g class="spill choro prov" data-n="${n}"${gAttr} role="button" tabindex="0" aria-pressed="false" aria-label="${dispName}: ${valText}">` +
-          `<line class="spill-line" x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}"/>` +
-          `<circle class="spill-dot" cx="${cx}" cy="${cy}" r="2.2"/>` +
-          `<rect x="${px}" y="${py}" width="${pw}" height="21" rx="10.5"/>` +
-          `<text class="spill-lab" x="${px + pw / 2}" y="${py + 14}">${dispName} ${valText}</text>` +
-          `</g>`
-        );
-      })
-      .join("");
-
-    mapEl.setAttribute("viewBox", "-60 0 440 379");
-    mapEl.innerHTML = choroDefs + shapesHtml + outlinesHtml + pillsHtml;
+      mapEl.setAttribute("viewBox", "-60 0 440 379");
+      mapEl.innerHTML = MAP_HTML_CACHE[key];
+    }
 
     defaultMapCap = M.cap;
 
@@ -1436,9 +1461,14 @@
     d._idle = null;
     d._it = 0;
     d.style.setProperty("--ph", (-Math.random() * 0.5).toFixed(2) + "s");
-    d.addEventListener("pointerenter", () => waveHi(d));
+    d.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch") waveHi(d);
+    });
+    d.addEventListener("click", () => waveHi(d));
     d.addEventListener("pointerdown", (e) => {
+      // Never hijack vertical touch scrolling on mobile; tapping still triggers waveHi
       if (
+        e.pointerType === "touch" ||
         (e.pointerType === "mouse" && e.button !== 0) ||
         d.classList.contains("off") ||
         stage.classList.contains("on-map")
@@ -1575,11 +1605,20 @@
     walkRaf = anyActive ? requestAnimationFrame(tickWalkers) : 0;
   }
 
-  // Trigger occasional natural standing/waiting animations on settled figures
+  // Trigger occasional natural standing/waiting animations on settled figures (zero layout reads)
+  let isFastScrolling = false;
   setInterval(() => {
-    if (document.hidden || reducedMotion.matches || stage.classList.contains("hide") || stage.classList.contains("fade-out") || walkwayLifeActive) return;
-    const rect = stage.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    if (
+      document.hidden ||
+      reducedMotion.matches ||
+      !walkwayVisible ||
+      isFastScrolling ||
+      stage.classList.contains("hide") ||
+      stage.classList.contains("fade-out") ||
+      walkwayLifeActive
+    ) {
+      return;
+    }
 
     const now = performance.now();
     const candidates = dots.filter(
@@ -3931,25 +3970,48 @@
       if (e.button !== 0 && e.pointerType === "mouse") return;
       uDrag.active = true;
       uDrag.pointerId = e.pointerId;
+      uDrag.pointerType = e.pointerType;
       uDrag.startX = e.clientX;
+      uDrag.startY = e.clientY;
       uDrag.startScroll = uScrollTargetX;
       uDrag.lastX = e.clientX;
       uDrag.lastT = performance.now();
       uDrag.vx = 0;
       uDrag.moved = false;
+      uDrag.captured = false;
       uScrollVel = 0;
-      univCanvas.classList.add("grabbing");
-      try {
-        univCanvas.setPointerCapture(e.pointerId);
-      } catch (_) {
-        // Ignore capture failure
+      if (e.pointerType !== "touch") {
+        univCanvas.classList.add("grabbing");
+        try {
+          univCanvas.setPointerCapture(e.pointerId);
+          uDrag.captured = true;
+        } catch (_) {
+          // Ignore capture failure
+        }
       }
     });
 
     univCanvas.addEventListener("pointermove", (e) => {
       if (uDrag.active && e.pointerId === uDrag.pointerId) {
         const dx = e.clientX - uDrag.startX;
-        if (Math.abs(dx) > 4) uDrag.moved = true;
+        const dy = e.clientY - uDrag.startY;
+        if (!uDrag.moved) {
+          // On touch, yield to native vertical page scrolling if the swipe is vertical
+          if (uDrag.pointerType === "touch" && Math.abs(dy) > Math.abs(dx) + 5 && Math.abs(dy) > 8) {
+            uDrag.active = false;
+            return;
+          }
+          if (Math.abs(dx) > (uDrag.pointerType === "touch" ? 7 : 4)) {
+            uDrag.moved = true;
+            univCanvas.classList.add("grabbing");
+            if (!uDrag.captured) {
+              try {
+                univCanvas.setPointerCapture(e.pointerId);
+                uDrag.captured = true;
+              } catch (_) {}
+            }
+          }
+        }
         if (uDrag.moved) {
           const now = performance.now();
           const dt = Math.max(8, now - uDrag.lastT);
@@ -3963,6 +4025,7 @@
         return;
       }
 
+      if (e.pointerType === "touch") return;
       const hit = hitUniv(e.clientX, e.clientY);
       if (hit !== uHover) {
         uHover = hit;
@@ -4976,28 +5039,52 @@
       if (e.button !== 0 && e.pointerType === "mouse") return;
       gDrag.active = true;
       gDrag.pointerId = e.pointerId;
+      gDrag.pointerType = e.pointerType;
       gDrag.startX = e.clientX;
       gDrag.startY = e.clientY;
       gDrag.lastX = e.clientX;
       gDrag.lastY = e.clientY;
       gDrag.moved = false;
+      gDrag.captured = false;
       gVelLon = 0;
       gVelLat = 0;
-      globeCanvas.classList.add("grabbing");
-      try {
-        globeCanvas.setPointerCapture(e.pointerId);
-      } catch (_) {
-        // Ignore capture failure
+      if (e.pointerType !== "touch") {
+        globeCanvas.classList.add("grabbing");
+        try {
+          globeCanvas.setPointerCapture(e.pointerId);
+          gDrag.captured = true;
+        } catch (_) {
+          // Ignore capture failure
+        }
       }
     });
 
     globeCanvas.addEventListener("pointermove", (e) => {
       if (gDrag.active && e.pointerId === gDrag.pointerId) {
-        const dx = e.clientX - gDrag.lastX;
-        const dy = e.clientY - gDrag.lastY;
-        if (Math.hypot(e.clientX - gDrag.startX, e.clientY - gDrag.startY) > 4) {
+        const totalDx = e.clientX - gDrag.startX;
+        const totalDy = e.clientY - gDrag.startY;
+        if (!gDrag.moved) {
+          // On mobile touch, let vertical swipes scroll past the 3D globe instead of trapping the user
+          if (gDrag.pointerType === "touch") {
+            if (Math.abs(totalDy) > Math.abs(totalDx) + 5 && Math.abs(totalDy) > 8) {
+              gDrag.active = false;
+              return;
+            }
+            if (Math.abs(totalDx) <= 7) return;
+          } else if (Math.hypot(totalDx, totalDy) <= 4) {
+            return;
+          }
           gDrag.moved = true;
+          globeCanvas.classList.add("grabbing");
+          if (!gDrag.captured) {
+            try {
+              globeCanvas.setPointerCapture(e.pointerId);
+              gDrag.captured = true;
+            } catch (_) {}
+          }
         }
+        const dx = e.clientX - gDrag.lastX;
+        const dy = gDrag.pointerType === "touch" ? 0 : e.clientY - gDrag.lastY;
         const sens = 1.45 / Math.max(120, gR);
         gRotLon -= dx * sens;
         gRotLat = Math.max(-62 * DEG, Math.min(62 * DEG, gRotLat + dy * sens));
@@ -5009,6 +5096,7 @@
         return;
       }
 
+      if (e.pointerType === "touch") return;
       const hit = hitGlobe(e.clientX, e.clientY);
       if (hit !== gHover) {
         gHover = hit;
@@ -5710,9 +5798,8 @@
 
     if (stage.classList.contains("hide")) {
       stage.classList.remove("hide");
-      void stage.offsetWidth;
     }
-    bars.classList.remove("show", "cmp", "scale-track", "pies", "pie-single", "shift-l", "shift-r");
+    bars.classList.remove("show", "cmp", "scale-track", "pie-single", "shift-l", "shift-r");
     const stageCanShift = !s.wide && !s.map && s.scene !== "walkways";
     const stageBoxRight = stageCanShift && (s.side ? s.side === "right" : i % 2 === 1);
     stage.classList.toggle("shift-l", stageBoxRight && !s.sidePie);
@@ -5723,7 +5810,7 @@
     renderScene(s.scene);
     renderSidePie(s.sidePie);
     renderMapRank(s.map === "dots");
-    syncStageSize();
+    if (stageW <= 10 || stageH <= 10) syncStageSize();
 
     const wasAliveWalkways = walkwayLifeActive && s.scene === "walkways" && Boolean(s.alive) && !reducedMotion.matches;
     const wasOnWalkways = dots.every((d) => typeof d._wDeck === "number") && !stage.classList.contains("on-map");
@@ -6607,6 +6694,9 @@
 
   function scrollToChapter(ch) {
     setChapOpen(false);
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     const behavior = reducedMotion.matches ? "auto" : "smooth";
     if (ch.kind === "top") {
       window.scrollTo({ top: 0, behavior });
@@ -6668,12 +6758,58 @@
     });
   }
 
-  function updateActiveChapter() {
-    if (!chapBtns.length) return;
+  let rafId = 0;
+  let cachedMaxScroll = 0;
+  let cachedPageSideTravels = [];
+  let cachedSatTop = 0;
+  let cachedSatBottom = 0;
+  let cachedFootTop = Infinity;
+  let metricsReady = false;
+  let lastMeasureW = window.innerWidth || 0;
+  let lastMeasureH = window.innerHeight || 0;
+
+  // Pre-compute document-space positions so fast scrolling runs with ZERO getBoundingClientRect() reflows
+  function measureScrollMetrics() {
+    const sy = window.scrollY || 0;
     const vh = window.innerHeight || 1;
-    const line = vh * (window.innerWidth <= 760 ? 0.85 : 0.55);
-    const w2Rect = groups[1] && groups[1].w ? groups[1].w.getBoundingClientRect() : null;
-    if (w2Rect && w2Rect.top > line) {
+    lastMeasureW = window.innerWidth || 0;
+    lastMeasureH = vh;
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    cachedPageSideTravels = pageSides.map((svg) => Math.max(0, svg.clientHeight - vh));
+    cachedWalkwayBounds = null;
+
+    for (let gi = 0; gi < groups.length; gi++) {
+      const g = groups[gi];
+      if (!g.w || !g.el) continue;
+      const wr = g.w.getBoundingClientRect();
+      g.top = wr.top + sy;
+      g.bottom = wr.bottom + sy;
+      g.stepEls = Array.from(g.el.children);
+      const centers = new Float64Array(g.stepEls.length);
+      for (let idx = 0; idx < g.stepEls.length; idx++) {
+        const box = g.stepEls[idx].firstElementChild || g.stepEls[idx];
+        const br = box.getBoundingClientRect();
+        centers[idx] = br.top + br.height * 0.5 + sy;
+      }
+      g.centers = centers;
+    }
+
+    if (satHeroEl) {
+      const sr = satHeroEl.getBoundingClientRect();
+      cachedSatTop = sr.top + sy;
+      cachedSatBottom = sr.bottom + sy;
+    }
+    if (footEl) {
+      cachedFootTop = footEl.getBoundingClientRect().top + sy;
+    }
+    metricsReady = true;
+  }
+  measureScrollMetrics();
+
+  function updateActiveChapter(sy, line) {
+    if (!chapBtns.length || !metricsReady) return;
+    const w2 = groups[1];
+    if (w2 && w2.top - sy > line) {
       setActiveChapter("intro");
       return;
     }
@@ -6681,39 +6817,37 @@
     for (let i = 1; i < CHAPTERS.length; i++) {
       const ch = CHAPTERS[i];
       const grp = groups[ch.group];
-      const stepEl = grp && grp.el && grp.el.children[ch.step];
-      if (!stepEl) continue;
-      const box = stepEl.firstElementChild || stepEl;
-      const r = box.getBoundingClientRect();
-      if (r.top + r.height / 2 <= line) current = ch.id;
+      if (!grp || !grp.centers || ch.step >= grp.centers.length) continue;
+      if (grp.centers[ch.step] - sy <= line) current = ch.id;
     }
     setActiveChapter(current);
   }
 
-  let rafId = 0;
-  let cachedMaxScroll = 0;
-  let cachedPageSideTravels = [];
-
-  function measureScrollMetrics() {
-    const vh = window.innerHeight || 1;
-    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-    cachedPageSideTravels = pageSides.map((svg) => Math.max(0, svg.clientHeight - vh));
-    cachedWalkwayBounds = null;
-  }
-  measureScrollMetrics();
-
-  function updateProgress() {
-    const vh = window.innerHeight || 1;
+  let lastProgRatio = -1;
+  let lastScOp = "";
+  let lastScVis = "";
+  function updateProgress(sy, vh, isNarrow) {
     const maxScroll = cachedMaxScroll || Math.max(0, document.documentElement.scrollHeight - vh);
-    const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
-    prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, sy / maxScroll)) : 0;
+    if (Math.abs(ratio - lastProgRatio) > 0.0002) {
+      lastProgRatio = ratio;
+      prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
 
     if (pageScenery) {
-      const scFactor = Math.max(0, Math.min(1, (window.scrollY - vh * 0.12) / (vh * 0.62)));
-      const maxOp = window.innerWidth <= 760 ? 0.28 : 0.58;
+      const scFactor = Math.max(0, Math.min(1, (sy - vh * 0.12) / (vh * 0.62)));
+      const maxOp = isNarrow ? 0.28 : 0.58;
       const scHiddenCls = pageScenery.classList.contains("scenery-hide");
-      pageScenery.style.opacity = (scFactor * maxOp).toFixed(3);
-      pageScenery.style.visibility = scFactor <= 0.001 ? "hidden" : "";
+      const nextOp = (scFactor * maxOp).toFixed(3);
+      const nextVis = scFactor <= 0.001 ? "hidden" : "";
+      if (nextOp !== lastScOp) {
+        lastScOp = nextOp;
+        pageScenery.style.opacity = nextOp;
+      }
+      if (nextVis !== lastScVis) {
+        lastScVis = nextVis;
+        pageScenery.style.visibility = nextVis;
+      }
       if (scFactor > 0.001 && !scHiddenCls) {
         // GPU-composited glide down the 400vh side-margin storybook illustration
         for (let idx = 0; idx < pageSides.length; idx++) {
@@ -6752,38 +6886,67 @@
   }
   updateWorldHeroPlane(0);
 
+  // Fast-scroll coalescing: never stall rebuilding heavy intermediate canvases/maps when flinging rapidly
+  let lastSyncY = window.scrollY || 0;
+  let lastSyncTs = performance.now();
+  let fastScrollTimer = 0;
+  let pendingStep0 = -1;
+  let lastNavDark = false;
+
+  const isHeavyStep = (idx) => {
+    const st = S[idx];
+    return Boolean(st && (st.globe || st.univ || st.pie || st.map || st.sidePie));
+  };
+
+  function flushPendingStep() {
+    fastScrollTimer = 0;
+    isFastScrolling = false;
+    if (pendingStep0 >= 0) {
+      const target = pendingStep0;
+      pendingStep0 = -1;
+      groups[0].i = target;
+      show(target);
+    }
+  }
+
   function sync() {
     rafId = 0;
+    if (!metricsReady) measureScrollMetrics();
+
+    const now = performance.now();
+    const sy = window.scrollY || 0;
+    const dt = Math.max(8, now - lastSyncTs);
+    const speedPxMs = Math.abs(sy - lastSyncY) / dt;
+    lastSyncY = sy;
+    lastSyncTs = now;
+    isFastScrolling = speedPxMs > 2.6;
 
     const vh = window.innerHeight || 1;
     const isNarrow = window.innerWidth <= 760;
     const line = vh * (isNarrow ? 0.85 : 0.55);
     const satLine = vh * (isNarrow ? 0.88 : 0.74);
 
-    // Batch layout reads before DOM writes to prevent forced synchronous reflows
-    updateActiveChapter();
+    updateActiveChapter(sy, line);
     let satCoversNav = false;
-    const footCoversNav = Boolean(footEl && footEl.getBoundingClientRect().top <= 48);
+    const footCoversNav = cachedFootTop - sy <= 48;
 
-    groups.forEach((g) => {
-      const r = g.w.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
+    for (let gi = 0; gi < groups.length; gi++) {
+      const g = groups[gi];
+      if (!g.centers || g.bottom - sy < 0 || g.top - sy > vh) continue;
 
-      const stepEls = [...g.el.children];
-      const centers = stepEls.map((el) => {
-        const box = el.firstElementChild.getBoundingClientRect();
-        return box.top + box.height / 2;
-      });
-
+      const stepEls = g.stepEls;
+      const centers = g.centers;
       let active = 0;
-      centers.forEach((c, idx) => {
-        const thresh = g.el === steps && satIdx >= 0 && idx > satIdx ? satLine : line;
-        if (c <= thresh) active = idx;
-      });
+      const isMain = g.el === steps;
 
-      if (g.el === steps && worldIdx >= 0 && globeIdx > worldIdx) {
-        const cWorld = centers[worldIdx];
-        const cGlobe = centers[globeIdx];
+      for (let idx = 0; idx < centers.length; idx++) {
+        const thresh = isMain && satIdx >= 0 && idx > satIdx ? satLine : line;
+        if (centers[idx] - sy <= thresh) active = idx;
+      }
+
+      if (isMain && worldIdx >= 0 && globeIdx > worldIdx) {
+        const cWorld = centers[worldIdx] - sy;
+        const cGlobe = centers[globeIdx] - sy;
         const launchStart = cWorld;
         const launchEnd = cGlobe - vh * 0.14;
         const span = Math.max(1, launchEnd - launchStart);
@@ -6791,19 +6954,20 @@
         updateWorldHeroPlane(u);
       }
 
-      if (g.el === steps && satHeroEl) {
-        const sr = satHeroEl.getBoundingClientRect();
-        satCoversNav = sr.top <= 48 && sr.bottom >= 24;
+      if (isMain && satHeroEl) {
+        const srTop = cachedSatTop - sy;
+        const srBottom = cachedSatBottom - sy;
+        satCoversNav = srTop <= 48 && srBottom >= 24;
         // Reveal the Seoul Survey person-icon scene smoothly underneath the lifting dark-blue curtain
-        if (active === satIdx && sr.bottom < vh * 0.76 && satIdx + 1 < S.length) {
+        if (active === satIdx && srBottom < vh * 0.76 && satIdx + 1 < S.length) {
           active = satIdx + 1;
         }
         if (satHeroBox) {
           if (reducedMotion.matches) {
             satHeroBox.style.opacity = "";
             satHeroBox.style.transform = "";
-          } else if (sr.top < vh + 80 && sr.bottom > -80) {
-            const p = Math.max(0, Math.min(1, (vh * 0.96 - sr.top) / Math.max(1, vh * 0.86)));
+          } else if (srTop < vh + 80 && srBottom > -80) {
+            const p = Math.max(0, Math.min(1, (vh * 0.96 - srTop) / Math.max(1, vh * 0.86)));
             const e = 1 - Math.pow(1 - p, 2.4);
             satHeroBox.style.opacity = (0.2 + 0.8 * e).toFixed(3);
             satHeroBox.style.transform = `translate3d(0, ${((1 - e) * 44).toFixed(1)}px, 0)`;
@@ -6811,30 +6975,52 @@
         }
       }
 
-      stepEls.forEach((el, idx) => el.classList.toggle("on", idx === active));
+      const nextActiveEl = stepEls[active] || null;
+      if (g.activeEl !== nextActiveEl) {
+        if (g.activeEl) g.activeEl.classList.remove("on");
+        if (nextActiveEl) nextActiveEl.classList.add("on");
+        g.activeEl = nextActiveEl;
+      }
 
       if (active !== g.i) {
-        g.i = active;
-        g.fn(active);
+        if (isMain && isFastScrolling && isHeavyStep(active)) {
+          pendingStep0 = active;
+          g.i = active;
+          if (fastScrollTimer) clearTimeout(fastScrollTimer);
+          fastScrollTimer = setTimeout(flushPendingStep, 68);
+        } else {
+          if (isMain) {
+            pendingStep0 = -1;
+            if (fastScrollTimer) {
+              clearTimeout(fastScrollTimer);
+              fastScrollTimer = 0;
+            }
+          }
+          g.i = active;
+          g.fn(active);
+        }
       }
 
       if (g.pf) {
+        const cAct = centers[active] - sy;
         const t =
           active < centers.length - 1
-            ? Math.max(0, Math.min(1, (line - centers[active]) / (centers[active + 1] - centers[active])))
+            ? Math.max(0, Math.min(1, (line - cAct) / Math.max(1, centers[active + 1] - centers[active])))
             : 0;
         g.pf(active, t);
       }
-    });
-
-    if (document.body) {
-      document.body.classList.toggle(
-        "nav-dark",
-        Boolean(viz1 && viz1.classList.contains("on-globe")) || satCoversNav || footCoversNav
-      );
     }
 
-    updateProgress();
+    if (document.body) {
+      const nextNavDark =
+        Boolean(viz1 && viz1.classList.contains("on-globe")) || satCoversNav || footCoversNav;
+      if (nextNavDark !== lastNavDark) {
+        lastNavDark = nextNavDark;
+        document.body.classList.toggle("nav-dark", nextNavDark);
+      }
+    }
+
+    updateProgress(sy, vh, isNarrow);
   }
 
   if ("IntersectionObserver" in window && groups[0] && groups[0].w) {
@@ -6862,30 +7048,55 @@
     if (!rafId) rafId = requestAnimationFrame(sync);
   };
 
-  let resizeWalkwayTimer = 0;
+  let resizeTimer = 0;
+  let bodyResizeTimer = 0;
+  if ("ResizeObserver" in window && document.body) {
+    new ResizeObserver(() => {
+      clearTimeout(bodyResizeTimer);
+      bodyResizeTimer = setTimeout(() => {
+        measureScrollMetrics();
+        requestSync();
+      }, 120);
+    }).observe(document.body);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measureScrollMetrics();
+      requestSync();
+    });
+  }
+
   window.addEventListener("scroll", requestSync, { passive: true });
-  window.addEventListener("load", measureScrollMetrics);
-  window.addEventListener("resize", () => {
+  window.addEventListener("load", () => {
     measureScrollMetrics();
     requestSync();
-    if (univWrap && univWrap.classList.contains("show")) {
-      layoutUniv(false);
-      redrawUniv();
-    }
-    if (globeWrap && globeWrap.classList.contains("show")) {
-      layoutGlobe();
-      redrawGlobe();
-    }
-    const activeStep = S[groups[0].i];
-    if (activeStep && activeStep.scene === "walkways" && !activeStep.alive) {
-      clearTimeout(resizeWalkwayTimer);
-      resizeWalkwayTimer = setTimeout(() => {
-        const cur = S[groups[0].i];
-        if (cur && cur.scene === "walkways" && !cur.alive) show(groups[0].i);
-      }, 120);
-    }
   });
-  window.addEventListener("load", requestSync);
+  window.addEventListener("resize", () => {
+    const nw = window.innerWidth || 0;
+    const nh = window.innerHeight || 0;
+    const widthChanged = nw !== lastMeasureW;
+    const bigHeightChange = Math.abs(nh - lastMeasureH) > 120;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      measureScrollMetrics();
+      requestSync();
+      // Ignore small mobile browser URL-bar height jitter so canvases don't flash mid-scroll
+      if (widthChanged || bigHeightChange) {
+        if (univWrap && univWrap.classList.contains("show")) {
+          layoutUniv(false);
+          redrawUniv();
+        }
+        if (globeWrap && globeWrap.classList.contains("show")) {
+          layoutGlobe();
+          redrawGlobe();
+        }
+        const activeStep = S[groups[0].i];
+        if (activeStep && activeStep.scene === "walkways" && !activeStep.alive) {
+          show(groups[0].i);
+        }
+      }
+    }, 90);
+  });
 
   /* ========================================================================
      Animated Hero Promenade Student Icons (4 Korean Roads, Doorways & Curbs)
@@ -7063,6 +7274,8 @@
     let heroVisible = true;
     let heroRaf = 0;
     let heroLast = performance.now();
+    const heroWingsVisible = () =>
+      !reducedMotion.matches && window.innerWidth / Math.max(1, window.innerHeight) >= 0.92;
 
     function releaseHeroPair(p, now) {
       const other = p.partner;
@@ -7077,7 +7290,7 @@
     }
 
     function tickHero(now) {
-      if (!heroVisible || document.hidden) {
+      if (!heroVisible || document.hidden || !heroWingsVisible()) {
         heroRaf = 0;
         return;
       }
@@ -7251,7 +7464,7 @@
       const io = new IntersectionObserver(
         (entries) => {
           heroVisible = Boolean(entries[0] && entries[0].isIntersecting);
-          if (heroVisible && !heroRaf) {
+          if (heroVisible && heroWingsVisible() && !heroRaf) {
             heroLast = performance.now();
             heroRaf = requestAnimationFrame(tickHero);
           }
@@ -7262,13 +7475,22 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && heroVisible && !heroRaf) {
+      if (!document.hidden && heroVisible && heroWingsVisible() && !heroRaf) {
         heroLast = performance.now();
         heroRaf = requestAnimationFrame(tickHero);
       }
     });
 
-    heroRaf = requestAnimationFrame(tickHero);
+    window.addEventListener("resize", () => {
+      if (heroVisible && heroWingsVisible() && !heroRaf) {
+        heroLast = performance.now();
+        heroRaf = requestAnimationFrame(tickHero);
+      }
+    });
+
+    if (heroWingsVisible()) {
+      heroRaf = requestAnimationFrame(tickHero);
+    }
   })();
 
   // Ensure initial state renders cleanly even on short viewports

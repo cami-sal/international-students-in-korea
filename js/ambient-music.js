@@ -1,3 +1,7 @@
+/*!
+ * International Students in Korea — Generative Web Audio Ambient Soundtrack
+ * Copyright © 2026 Camila Saldivia. All rights reserved.
+ */
 (() => {
   "use strict";
 
